@@ -65,6 +65,41 @@ test('team entry uses "we" and names no teammate', async ({ page }) => {
   await expect(page.locator('main')).toContainText('Not a winner');
 });
 
+test.describe('real project images on case pages', () => {
+  const withImage = ['laimer', 'scouting', 'blindside'];
+  for (const id of withImage) {
+    test(`${id} shows one project image with alt text and a pinned source`, async ({ page }) => {
+      await page.goto(`/projects/${id}/`);
+      const fig = page.locator('[data-case-image]');
+      await expect(fig).toHaveCount(1);
+      const img = fig.locator('img').first();
+      await img.scrollIntoViewIfNeeded();
+      await expect(img).toHaveAttribute('alt', /.{80,}/);
+      await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+      await expect(fig.locator('a', { hasText: 'Source' })).toHaveAttribute('href', /\/blob\/[0-9a-f]{40}\//);
+    });
+  }
+
+  test('the Laimer report image carries the StatsBomb logo', async ({ page }) => {
+    await page.goto('/projects/laimer/');
+    await expect(page.locator('[data-case-image] img[alt="StatsBomb"]')).toHaveCount(1);
+    await expect(page.locator('[data-case-image] a[href$="report/report.pdf"]').first()).toBeVisible();
+  });
+
+  test('the scout report image is marked fictional', async ({ page }) => {
+    await page.goto('/projects/scouting/');
+    await expect(page.locator('[data-case-image] .fictional')).toContainText('Fictional demo');
+    await expect(page.locator('[data-case-image] figcaption')).toContainText('do not exist');
+  });
+
+  test('other cases and the homepage show no project image', async ({ page }) => {
+    for (const path of ['/', '/projects/', ...cases.map((c) => c.id).filter((id) => !withImage.includes(id)).map((id) => `/projects/${id}/`)]) {
+      await page.goto(path);
+      await expect(page.locator('[data-case-image]'), path).toHaveCount(0);
+    }
+  });
+});
+
 test('OpticalPitch links to its website, not to the private repository', async ({ page }) => {
   await page.goto('/projects/opticalpitch/');
   await expect(page.locator('main a[href^="https://opticalpitch.com"]')).toHaveCount(1);

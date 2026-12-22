@@ -13,6 +13,8 @@ import BlindsideKappa from '../../components/figures/BlindsideKappa.astro';
 import ScoutReportAnatomy from '../../components/figures/ScoutReportAnatomy.astro';
 import OpticalPitchPhase1 from '../../components/figures/OpticalPitchPhase1.astro';
 import CvLink from '../../components/CvLink.astro';
+import CaseImage from '../../components/CaseImage.astro';
+import { caseImages } from '../../data/case-images';
 import { laimerSample } from '../../data/charts/laimer-pressing';
 import { awiSample } from '../../data/charts/body-intelligence-awi';
 import { pitchControlSample } from '../../data/charts/pitch-control-validation';
@@ -72,6 +74,12 @@ const samples: Record<string, string> = {
       </aside>
     </div>
 
+    {caseImages[entry.id] && (
+      <div class="wrap shot-wrap">
+        <CaseImage item={caseImages[entry.id]!} />
+      </div>
+    )}
+
     <div class="wrap body prose">
       <Content />
 
@@ -110,6 +118,7 @@ const samples: Record<string, string> = {
   .evidence { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--space-6); align-items: start; padding-bottom: var(--space-7); }
   .strip { display: grid; gap: var(--space-4); border-top: 1px solid var(--ink); padding-top: var(--space-4); font-size: 0.9375rem; }
   .strip .label { margin-bottom: 2px; }
+  .shot-wrap { padding-bottom: var(--space-6); }
   .body { padding-bottom: var(--space-7); }
   .body :global(h2), .body h2 { font: 400 var(--step-2) / 1.2 var(--font-question); margin: var(--space-7) 0 var(--space-3); }
   .body :global(p) { margin-bottom: var(--space-4); }
