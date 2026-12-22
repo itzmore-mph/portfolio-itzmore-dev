@@ -52,7 +52,7 @@ Astro 7 runs `astro preview` as a background daemon with a lock file. The Playwr
 
 ## Release and deployment
 
-Release checks: `npm run verify`, then Lighthouse (command above). Deployment, domain switch and rollback are described in `../docs/2026-12-22-migration-plan.md` and need explicit approval. `netlify.toml` redirects the old routes `/impressum`, `/privacy` and the old CV asset URL.
+Release checks: `npm run verify`, then Lighthouse (command above). After a deploy, `scripts/check-deploy.sh <base-url>` checks every page, the 404 status, the redirects, the security headers and all homepage assets from outside. Redirects and headers come from `netlify.toml`, so they only pass on Netlify, not on `astro preview`. Deployment, domain switch and rollback are described in `../docs/2026-12-22-migration-plan.md` and need explicit approval. `netlify.toml` redirects the old routes `/impressum`, `/privacy` and the old CV asset URL.
 
 ## Security headers
 
