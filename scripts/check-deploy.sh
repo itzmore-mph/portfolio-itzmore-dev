@@ -40,6 +40,10 @@ done
 # Fonts are cached for a year; HTML is not.
 check "font cache header" 1 "$(curl -sI -m 20 "$BASE/fonts/source-sans-3-normal-400-700-latin.woff2" | tr 'A-Z' 'a-z' | grep -c 'max-age=31536000' | sed 's/[1-9][0-9]*/1/')"
 
+# The "Powered by Netlify" badge is switched off in the project settings. If Netlify
+# injects its script again, the CSP blocks it and every page logs console errors.
+check "no Netlify badge script" 0 "$(curl -s -m 20 "$BASE/" | grep -c '/.netlify/scripts/hud' | tr -d ' ')"
+
 # Every built asset referenced by the homepage loads.
 for a in $(curl -s -m 20 "$BASE/" | grep -oE '/_astro/[^"'"'"' ,]+' | sort -u); do
   check "200 $a" 200 "$(status "$a")"

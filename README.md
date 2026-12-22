@@ -52,7 +52,7 @@ Astro 7 runs `astro preview` as a background daemon with a lock file. The Playwr
 
 ## Release and deployment
 
-Release checks: `npm run verify`, then Lighthouse (command above). After a deploy, `scripts/check-deploy.sh <base-url>` checks every page, the 404 status, the redirects, the security headers and all homepage assets from outside. Redirects and headers come from `netlify.toml`, so they only pass on Netlify, not on `astro preview`. Deployment, domain switch and rollback are described in `../docs/2026-12-22-migration-plan.md` and need explicit approval. `netlify.toml` redirects the old routes `/impressum`, `/privacy` and the old CV asset URL.
+Release checks: `npm run verify`, then Lighthouse (command above). After a deploy, `scripts/check-deploy.sh <base-url>` checks every page, the 404 status, the redirects, the security headers, the absence of the Netlify badge script and all homepage assets from outside. Redirects and headers come from `netlify.toml`, so they only pass on Netlify, not on `astro preview`. Deployment, domain switch and rollback are described in `../docs/2026-12-22-migration-plan.md` and need explicit approval. `netlify.toml` redirects the old routes `/impressum`, `/privacy` and the old CV asset URL.
 
 ## Security headers
 
@@ -66,5 +66,5 @@ Release checks: `npm run verify`, then Lighthouse (command above). After a deplo
 - LinkedIn answers automated requests with status 999; check the profile link by hand.
 - `https://itzmore.dev/...` URLs (canonical, og:image) are skipped by the link check until the site is deployed.
 - `npm audit` reports moderate advisories in build-time dependencies (via astro and linkinator). The static output ships no runtime JavaScript dependencies beyond the bundled comparison script.
-- Impressum and privacy text are written for the planned Netlify hosting and have not had a legal review.
+- Impressum and privacy text are written for Netlify hosting and have not had a legal review. The privacy text assumes the "Powered by Netlify" badge is switched off (Project configuration > General > Powered by Netlify badge). On the free plan this is only possible for teams created before 2026-10-30. With the badge on, the CSP blocks its script, every page logs two console errors and the privacy text would need a sentence on local storage.
 - `public/cv.pdf` is supplied by Moritz and contains his phone number and portrait by choice. The site itself shows no phone number (`tests/pages.spec.ts`).
