@@ -10,7 +10,7 @@
 body { width: 1200px; height: 630px; background: #f6f5ee; color: #102e28; font-family: 'Source Sans 3'; display: grid; grid-template-columns: 1.25fr 1fr; overflow: hidden; }
 .left { padding: 72px 64px; display: flex; flex-direction: column; justify-content: space-between; }
 .brand { display: flex; align-items: center; font-weight: 700; font-size: 28px; letter-spacing: -0.5px; }
-.mark { width: 40px; height: 23px; margin-right: 16px; background: repeating-linear-gradient(110deg, #a8441c 0 8px, transparent 8px 12px); }
+.mark { width: 30px; height: 30px; margin-right: 16px; fill: #102e28; }
 h1 { font: italic 400 64px/1.05 'Source Serif 4'; letter-spacing: -1.5px; }
 .kicker { font: 18px 'IBM Plex Mono'; letter-spacing: 2px; text-transform: uppercase; }
 .right { background: #103a31; display: flex; align-items: center; justify-content: center; padding: 40px; }
@@ -18,7 +18,7 @@ svg { width: 100%; }
 </style></head>
 <body>
   <div class="left">
-    <div class="brand"><span class="mark"></span>Moritz Philipp Haaf</div>
+    <div class="brand"><svg class="mark" viewBox="6 6 20 20"><path d="M6 14V6H14V8.5H8.5V14ZM26 18V26H18V23.5H23.5V18Z"/><circle cx="16" cy="16" r="2.7"/></svg>Moritz Philipp Haaf</div>
     <h1>From the camera to the decision.</h1>
     <p class="kicker">Football Data Scientist · Vienna</p>
   </div>
