@@ -1,5 +1,7 @@
 ---
+import { Picture } from 'astro:assets';
 import CvLink from './CvLink.astro';
+import portrait from '../assets/portrait.jpg';
 import { site, highlights } from '../data/site';
 ---
 <section class="hero" id="home" aria-labelledby="hero-h">
@@ -13,6 +15,17 @@ import { site, highlights } from '../data/site';
         <CvLink variant="secondary" />
       </div>
     </div>
+    <div class="side">
+      <Picture
+        class="portrait"
+        src={portrait}
+        alt={`Portrait of ${site.name}`}
+        formats={['avif', 'webp']}
+        widths={[280, 420, 560, 840]}
+        sizes="(max-width: 780px) 160px, 280px"
+        loading="eager"
+        fetchpriority="high"
+      />
     <ul role="list" class="highlights" aria-label="Highlights">
       {highlights.map((h) => (
         <li>
@@ -21,6 +34,7 @@ import { site, highlights } from '../data/site';
         </li>
       ))}
     </ul>
+    </div>
   </div>
 </section>
 
@@ -31,6 +45,7 @@ import { site, highlights } from '../data/site';
   h1 { font: 400 var(--step-5) / 1.04 var(--font-question); letter-spacing: -0.03em; max-width: 15ch; }
   .lede { font-size: var(--step-1); max-width: 46ch; margin: var(--space-5) 0 var(--space-6); }
   .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .portrait { display: block; width: 100%; max-width: 280px; height: auto; aspect-ratio: 4 / 5; object-fit: cover; margin-bottom: var(--space-5); border-radius: 2px; }
   .highlights { border-top: 1px solid var(--rule); font-size: 0.9375rem; }
   .highlights li { padding: var(--space-3) 0; border-bottom: 1px solid var(--rule); }
   .highlights .label { display: block; font-size: 0.6875rem; }
@@ -38,5 +53,6 @@ import { site, highlights } from '../data/site';
   @media (max-width: 780px) {
     .hero { padding: var(--space-6) 0 var(--space-6); }
     .grid { grid-template-columns: 1fr; gap: var(--space-6); }
+    .portrait { max-width: 160px; }
   }
 </style>

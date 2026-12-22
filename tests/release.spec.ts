@@ -133,3 +133,14 @@ for (const path of ['/', '/projects/laimer/']) {
     await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
   });
 }
+
+test('the hero portrait has alt text, loads and keeps the first screen readable on phones', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const img = page.locator('#home picture img');
+  await expect(img).toHaveAttribute('alt', 'Portrait of Moritz Philipp Haaf');
+  await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+  // Role, CV and the way to the work stay above the portrait on a phone.
+  const imgTop = (await img.boundingBox())!.y;
+  expect((await page.locator('#home .actions').boundingBox())!.y).toBeLessThan(imgTop);
+});
