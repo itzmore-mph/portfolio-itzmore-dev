@@ -9,45 +9,36 @@ const stages = ['Video in', 'Camera cuts', 'People and ball', 'Tracking', 'Teams
 const met = phase1Lines.filter((l) => l.met === true).length;
 const targeted = phase1Lines.filter((l) => l.met !== null).length;
 ---
-<figure class="op plate" data-opticalpitch>
-  <p class="label chart-title">Broadcast engine, Phase 1</p>
+<figure class="op" data-opticalpitch>
+  <p class="chart-title">What the pipeline does, and how accurately</p>
   <ol role="list" class="stages" aria-label="Engine stages">
-    {stages.map((s, i) => <li class={i === 0 || i === stages.length - 1 ? 'end' : ''}>{s}</li>)}
+    {stages.map((s) => <li>{s}</li>)}
   </ol>
   <p class="out">Output: versioned tables of frames, detections, tracks, teams, calibration and ball, with a provenance record of the footage and model weights each run used. Pitch metres only where the calibration is valid.</p>
 
-  <table class="table">
-    <caption class="label">Measured once on {phase1Sample.split} ({phase1Sample.clips} clips, {phase1Sample.games} games), pooled. Targets set before the reading. {met} of {targeted} targets met.</caption>
+  <table class="data-table">
+    <caption>Measured once on {phase1Sample.split} ({phase1Sample.clips} clips, {phase1Sample.games} games), pooled. Targets set before the reading. {met} of {targeted} targets met.</caption>
     <thead><tr><th scope="col">Line</th><th scope="col">Measured</th><th scope="col">Target</th></tr></thead>
     <tbody>
       {phase1Lines.map((l) => (
         <tr>
           <th scope="row">{l.line}</th>
-          <td class="tnum">{l.measured}</td>
+          <td class="num">{l.measured}</td>
           <td>{l.target}</td>
         </tr>
       ))}
     </tbody>
   </table>
-  <figcaption>
-    Pooled over three games. One game alone would miss three targets. Runtime, ten 60 s windows: {phase1Sample.runtimeCold} cold, {phase1Sample.runtimeWarm} warm. No possession number exists yet. Source: research repository, commit {opticalPitchSource.commit.slice(0, 7)} (private).
+  <figcaption class="viz-note">
+    Pooled over three games. One game alone would miss three targets. Runtime, ten 60 s windows: {phase1Sample.runtimeCold} cold, {phase1Sample.runtimeWarm} warm. There is no validated possession result yet. Source: research repository, commit {opticalPitchSource.commit.slice(0, 7)} (private).
   </figcaption>
 </figure>
 
 <style>
-  .op { padding: var(--space-5); }
-  .chart-title { margin-bottom: var(--space-3); }
-  .stages { display: flex; flex-wrap: wrap; gap: 6px; }
-  .stages li { font: 0.75rem / 1 var(--font-label); letter-spacing: 0.04em; border: 1px solid var(--plate-rule); padding: 8px 10px; }
-  .stages li:not(:last-child)::after { content: '→'; margin-left: 10px; color: var(--plate-muted); }
-  .stages .end { border-color: var(--select); color: var(--select); }
-  .out { font-size: 0.875rem; color: var(--plate-muted); margin-top: var(--space-3); max-width: 60ch; }
-  .table { width: 100%; margin-top: var(--space-5); font-size: 0.8125rem; }
-  .table caption { text-align: left; padding-bottom: 6px; }
-  .table th, .table td { text-align: left; font-weight: 400; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--plate-rule); vertical-align: top; }
-  .table thead th { color: var(--plate-muted); }
-  .table td:nth-child(2), .table td:nth-child(3) { white-space: nowrap; }
-  figcaption { font: 0.75rem / 1.6 var(--font-label); color: var(--plate-muted); margin-top: var(--space-3); }
-  figcaption a { color: var(--plate-ink); }
-  @media (max-width: 780px) { .op { padding: var(--space-4) 14px; } .table td:nth-child(3) { white-space: normal; } }
+  .chart-title { font-weight: 550; margin-bottom: var(--space-3); }
+  .stages { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-size: var(--text-sm); }
+  .stages li:not(:last-child)::after { content: '→'; margin-left: var(--space-3); color: var(--muted); }
+  .out { font-size: var(--text-sm); color: var(--muted); margin-top: var(--space-3); max-width: 66ch; }
+  .data-table { margin-top: var(--space-5); }
+  figcaption { margin-top: var(--space-4); }
 </style>

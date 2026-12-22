@@ -5,23 +5,28 @@ import { site } from '../data/site';
 
 const host = (href: string) => new URL(href).hostname.replace(/^www\./, '');
 ---
-<BaseLayout title={`Writing · ${site.name}`} description="Articles, the MSc thesis and co-authored World Cup analyses by Moritz Philipp Haaf, each with its authorship.">
+<BaseLayout title={`Writing · ${site.name}, ${site.role}`} description="Articles, the MSc thesis and co-authored World Cup analyses by Moritz Philipp Haaf on computer vision, pitch control and match analysis.">
   <header class="wrap head">
-    <p class="label">Writing</p>
-    <h1 class="section-title page-title">Articles, a thesis and co-authored match analyses</h1>
-    <p class="intro prose">Each entry states who wrote it and where it lives.</p>
+    <h1>Writing</h1>
+    <p class="lede">Articles and research on football data and computer vision.</p>
   </header>
-
-  <section class="wrap list-wrap" aria-labelledby="list-h">
+  <section class="wrap" aria-labelledby="list-h">
     <h2 id="list-h" class="visually-hidden">All writing</h2>
     <ol role="list" class="items">
       {writing.map((w) => (
-        <li class="item">
-          <p class="label">{w.kind} · {w.where} · {w.authorship}</p>
-          <h3 class="item-title"><a href={w.href}>{w.title} <span class="ext">{host(w.href)} ↗</span></a></h3>
-          <p class="summary">{w.summary}</p>
-          {w.note && <p class="note">{w.note}</p>}
-          {w.related && <p class="link-row"><a href={w.related.href}>{w.related.label}</a></p>}
+        <li>
+          <div class="meta">
+            <p><strong>{w.where}</strong></p>
+            {w.date && <p><time datetime={w.date.label.split(' ').length > 2 ? w.date.iso : w.date.iso.slice(0, 7)}>{w.date.label}</time></p>}
+            <p>{w.kind}, {w.topic.toLowerCase()}</p>
+            <p>{w.authorship}</p>
+          </div>
+          <div>
+            <h3><a href={w.href}>{w.title}</a></h3>
+            <p>{w.summary}</p>
+            {w.note && <p class="muted">{w.note}</p>}
+            <p class="links"><a class="go" href={w.href} aria-label={`Read on ${host(w.href)}: ${w.title}`}>Read on {host(w.href)}</a>{w.related && <a class="go" href={w.related.href}>{w.related.label}</a>}</p>
+          </div>
         </li>
       ))}
     </ol>
@@ -29,18 +34,17 @@ const host = (href: string) => new URL(href).hostname.replace(/^www\./, '');
 </BaseLayout>
 
 <style>
-  .head { padding: var(--space-8) 0 var(--space-6); }
-  .page-title { font-size: var(--step-4); margin: var(--space-3) 0 var(--space-4); }
-  .intro { font-size: var(--step-1); }
-  .list-wrap { padding-bottom: var(--space-8); }
-  .items { border-top: 2px solid var(--ink); }
-  .item { padding: var(--space-5) 0; border-bottom: 1px solid var(--rule); max-width: 80ch; }
-  .item-title { font: 400 var(--step-2) / 1.25 var(--font-question); margin: var(--space-2) 0; }
-  .item-title a { text-decoration: none; }
-  .item-title a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
-  /* Long host names wrap on narrow screens instead of overflowing. */
-  .item-title .ext { white-space: normal; overflow-wrap: anywhere; }
-  .summary { max-width: var(--prose); }
-  .note { font-size: 0.875rem; color: var(--ink-muted); margin-top: var(--space-1); }
-  @media (max-width: 780px) { .head { padding: var(--space-6) 0 var(--space-5); } }
+  .head { padding: var(--space-8) 0 var(--space-7); }
+  h1 { font-size: var(--text-hero); letter-spacing: -0.055em; line-height: 0.95; }
+  .lede { font-size: var(--text-xl); font-weight: 500; letter-spacing: -0.02em; line-height: 1.3; margin-top: var(--space-4); }
+  .items { border-top: 1px solid var(--line); margin-bottom: var(--space-9); }
+  li { display: grid; gap: var(--space-4) var(--gap); padding: var(--space-6) 0; border-bottom: 1px solid var(--line); }
+  .meta { font-size: var(--text-sm); color: var(--muted); }
+  .meta strong { color: var(--fg); font-weight: 600; }
+  h3 { font-size: var(--text-2xl); max-width: 26ch; margin-bottom: var(--space-3); }
+  h3 a { text-decoration: none; }
+  h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  h3 + p, .muted { max-width: var(--prose); }
+  .links { margin-top: var(--space-2); }
+  @media (min-width: 1000px) { li { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
 </style>

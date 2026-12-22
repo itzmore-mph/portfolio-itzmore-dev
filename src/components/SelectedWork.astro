@@ -1,0 +1,60 @@
+---
+/** Four featured projects in an offset two-column gallery, then the remaining work as a compact list. */
+import { getEntry } from 'astro:content';
+import ProjectCard from './ProjectCard.astro';
+import BlindsideShare from './figures/BlindsideShare.astro';
+import ControlError from './figures/ControlError.astro';
+import LaimerComparison from './LaimerComparison.astro';
+import HeadScan from './figures/HeadScan.astro';
+
+const [blindside, control, laimer, body, scouting] = await Promise.all(
+  (['blindside', 'pitch-control', 'laimer', 'body-intelligence', 'scouting'] as const).map(async (id) => (await getEntry('projects', id))!),
+);
+---
+<section class="work" id="projects" aria-labelledby="work-h">
+  <div class="wrap">
+    <h2 id="work-h" class="h-section">Selected work</h2>
+    <div class="gallery">
+      <div class="a"><ProjectCard entry={blindside!}><div class="panel dark"><BlindsideShare /></div></ProjectCard></div>
+      <!-- The capture diagram that used to sit on the homepage now lives in this case. The old anchor still lands on its card. -->
+      <div class="b"><ProjectCard entry={control!} id="camera-to-decision"><div class="panel dark on-pitch"><ControlError /></div></ProjectCard></div>
+      <div class="c"><ProjectCard entry={laimer!}><div class="panel light"><LaimerComparison /></div></ProjectCard></div>
+      <div class="d"><ProjectCard entry={body!} id="recognition"><div class="panel dark"><HeadScan /></div></ProjectCard></div>
+    </div>
+    <div class="other">
+      <h3>More work</h3>
+      <ul role="list">
+        <li><a href="/projects/scouting/">{scouting!.data.title}</a><span>{scouting!.data.subtitle}</span></li>
+        <li><a href="/projects/#archive">Earlier projects</a><span>Expected goals, passing networks and more</span></li>
+      </ul>
+      <p><a class="btn btn-secondary" href="/projects/">View all projects</a></p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .work { padding: var(--space-9) 0; }
+  .gallery { display: grid; gap: var(--space-8) var(--gap); margin-top: var(--space-7); }
+  .panel { padding: clamp(18px, 2.6vw, 40px); }
+  .light { background: var(--surface); --bg-card: var(--surface); }
+  /* Offset columns: each card starts below its neighbour, so the page never falls into even rows. */
+  @media (min-width: 1000px) {
+    .gallery { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-9) var(--gap); }
+    .a { grid-area: 1 / 1 / 2 / 8; }
+    .b { grid-area: 1 / 8 / 3 / 13; }
+    .c { grid-area: 2 / 1 / 4 / 7; }
+    .d { grid-area: 3 / 7 / 4 / 13; }
+  }
+  .other { display: grid; gap: var(--space-4) var(--gap); margin-top: var(--space-9); padding-top: var(--space-5); border-top: 1px solid var(--line); }
+  .other h3 { font-size: var(--text-xl); }
+  .other li { display: grid; gap: 0 var(--gap); padding: var(--space-2) 0; }
+  .other li a { display: inline-flex; align-items: center; min-height: var(--target); font-weight: 550; }
+  .other li span { color: var(--muted); }
+  @media (min-width: 1000px) {
+    .other { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; }
+    .other h3 { grid-column: span 3; padding-top: 14px; }
+    .other ul { grid-column: span 6; }
+    .other p { grid-column: span 3; justify-self: end; padding-top: 6px; }
+    .other li { grid-template-columns: 200px 1fr; align-items: center; }
+  }
+</style>

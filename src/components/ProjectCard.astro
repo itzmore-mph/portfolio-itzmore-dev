@@ -1,0 +1,26 @@
+---
+/** One featured project: visualisation first, then title, two or three sentences and the way to the case. */
+import type { CollectionEntry } from 'astro:content';
+interface Props { entry: CollectionEntry<'projects'>; id?: string }
+const { entry, id } = Astro.props;
+const d = entry.data;
+---
+<article class="card" id={id} aria-labelledby={`card-${entry.id}`}>
+  <div class="visual"><slot /></div>
+  <div class="text">
+    <p class="meta">{d.kicker} · {d.status}</p>
+    <h3 id={`card-${entry.id}`}><a href={`/projects/${entry.id}/`}>{d.title}</a></h3>
+    <p class="teaser">{d.teaser}</p>
+    <p><a class="go" href={`/projects/${entry.id}/`} aria-label={`View case study: ${d.title}`}>View case study</a></p>
+  </div>
+</article>
+
+<style>
+  .card { display: flex; flex-direction: column; }
+  .text { padding-top: var(--space-5); }
+  .meta { font-size: var(--text-sm); color: var(--muted); }
+  h3 { font-size: var(--text-2xl); margin: var(--space-2) 0 var(--space-3); }
+  h3 a { text-decoration: none; }
+  h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  .teaser { max-width: 58ch; margin-bottom: var(--space-2); }
+</style>

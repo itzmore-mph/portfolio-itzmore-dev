@@ -37,7 +37,8 @@ for (const path of pages) {
         if (!el || el === document.body) return null;
         const s = getComputedStyle(el);
         return {
-          id: `${el.tagName}|${el.getAttribute('href') ?? ''}|${el.getAttribute('name') ?? ''}|${el.textContent?.trim().slice(0, 40)}`,
+          // Position in the document tells two neighbouring links with the same text and target apart.
+          id: `${[...document.querySelectorAll('*')].indexOf(el)}|${el.tagName}|${el.getAttribute('href') ?? ''}|${el.getAttribute('name') ?? ''}|${el.textContent?.trim().slice(0, 40)}`,
           href: el.getAttribute('href'),
           inFooter: !!el.closest('footer'),
           visible: s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2,
@@ -60,7 +61,9 @@ for (const path of pages) {
         [...document.querySelectorAll<HTMLElement>('main *, header *, footer *')]
           .filter((el) => {
             if (el.closest('.visually-hidden, .skip-link, svg')) return false;
-            if (!el.textContent?.trim() || el.getClientRects().length === 0) return false;
+            // Labels drawn inside an SVG scene do not count: the scene is a window on a larger pitch by design.
+            const text = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()) || [...el.querySelectorAll('*')].some((c) => !c.closest('svg') && [...c.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()));
+            if (!text || el.getClientRects().length === 0) return false;
             const s = getComputedStyle(el);
             const clips = /hidden|clip/.test(s.overflowX) || s.textOverflow === 'ellipsis';
             return clips && el.scrollWidth > el.clientWidth + 1;
@@ -134,13 +137,11 @@ for (const path of ['/', '/projects/laimer/']) {
   });
 }
 
-test('the hero portrait has alt text, loads and keeps the first screen readable on phones', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test('the portrait has alt text and loads, and the first screen shows analysis instead of a photo', async ({ page }) => {
   await page.goto('/');
-  const img = page.locator('#home picture img');
-  await expect(img).toHaveAttribute('alt', 'Portrait of Moritz Philipp Haaf');
+  await expect(page.locator('#home img')).toHaveCount(0);
+  const img = page.locator('#about picture img');
+  await expect(img).toHaveAttribute('alt', /Moritz Philipp Haaf/);
+  await img.scrollIntoViewIfNeeded();
   await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
-  // Role, CV and the way to the work stay above the portrait on a phone.
-  const imgTop = (await img.boundingBox())!.y;
-  expect((await page.locator('#home .actions').boundingBox())!.y).toBeLessThan(imgTop);
 });

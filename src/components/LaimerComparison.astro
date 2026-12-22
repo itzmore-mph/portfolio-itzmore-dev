@@ -1,56 +1,61 @@
 ---
 /**
- * Laimer against the midfield median. Complete without JavaScript (default state, plus the full table on the case page);
- * the script adds the three-state toggle and the what-if steps for the regain rate.
- * `withTable` adds the baseline table for the case page, as in the other evidence figures. The homepage teaser stays compact.
+ * Laimer among 55 midfielders, one dot per player, for three measures. Complete without JavaScript in its
+ * default state (volume); the script adds the measure toggle, the player lookup and the what-if steps.
+ * `withTable` adds the baseline table and the full cohort for the case page.
  */
+import cohort from '../data/viz/laimer-cohort.json';
 import { pressingMeasures, laimerSample, regainSteps } from '../data/charts/laimer-pressing';
+import { swarm } from '../lib/viz/swarm';
 
 interface Props { withTable?: boolean }
 const { withTable = false } = Astro.props;
 
 const first = pressingMeasures[0]!;
-const w = (v: number, max: number) => ((v / max) * 100).toFixed(2);
 const fmt = (v: number, unit: string) => `${v.toFixed(1)}${unit}`;
+const W = 420, R = 5.2, PAD = 12;
+const x = (v: number, max: number) => PAD + (v / max) * (W - 2 * PAD);
+// The axis runs past the highest value in the group, so no player is cut off.
+const max = { volume: 40, rate: 40, regains90: 10 };
+const xs = cohort.players.map((p) => x(p.v, max.volume));
+const ys = swarm(xs, R);
+const order = cohort.players.map((p, i) => ({ ...p, x: xs[i]!, y: ys[i]!, me: p.n === 'Konrad Laimer' })).sort((a, b) => Number(a.me) - Number(b.me));
+const me = order.at(-1)!;
 ---
-<figure class="laimer plate" data-laimer>
+<figure class="laimer" data-laimer>
   <div class="tabs" role="group" aria-label="Choose a measure" data-tabs hidden>
     {pressingMeasures.map((m, i) => (
-      <button type="button" data-measure={m.key} aria-pressed={i === 0 ? 'true' : 'false'}>{m.label}</button>
+      <button type="button" class="ctl" data-measure={m.key} aria-pressed={i === 0 ? 'true' : 'false'}>{m.label}</button>
     ))}
   </div>
-  <div class="body" aria-live="polite">
-    <p class="label chart-title" data-title>{first.title}</p>
-    <div class="row is-player">
-      <span class="name">Konrad Laimer</span>
-      <span class="value tnum" data-player>{fmt(first.laimer, first.unit)}</span>
-      <svg class="track" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <rect class="bg" width="100" height="14" />
-        <rect class="fill" data-player-bar height="14" width={w(first.laimer, first.scaleMax)} />
-        <path class="whisker" data-ci d="" visibility="hidden" />
-      </svg>
-    </div>
-    <div class="row is-median">
-      <span class="name">Median, {laimerSample.cohortSize} midfielders</span>
-      <span class="value tnum" data-median>{fmt(first.median, first.unit)}</span>
-      <svg class="track" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <rect class="bg" width="100" height="14" />
-        <rect class="fill" data-median-bar height="14" width={w(first.median, first.scaleMax)} />
-      </svg>
-    </div>
-    <p class="scale label" data-scale>Scale 0 to {first.scaleMax}{first.unit}</p>
-    <p class="note" data-note>{first.note}</p>
-    <div class="whatif" data-whatif hidden>
-      <p class="whatif-q">What if one pressure more or fewer had led to a regain?</p>
-      <div class="whatif-btns" role="group" aria-label="Regains out of 61 pressures">
-        {regainSteps.map((n) => (
-          <button type="button" data-regains={n} aria-pressed={n === 8 ? 'true' : 'false'}>{n} of 61{n === 8 ? ' (actual)' : ''}</button>
-        ))}
-      </div>
+  <p class="chart-title" data-title>{first.title}</p>
+  <dl class="values">
+    <div class="is-me"><dt>Konrad Laimer</dt><dd class="num" data-player>{fmt(first.laimer, first.unit)}</dd></div>
+    <div><dt>Median</dt><dd class="num" data-median>{fmt(first.median, first.unit)}</dd></div>
+    <div><dt>Rank</dt><dd class="num" data-rank>{first.rank} of {first.of}</dd></div>
+  </dl>
+  <svg class="swarm" viewBox={`0 0 ${W} 170`} role="img" aria-label={`One dot per midfielder, ${laimerSample.cohortSize} in total, on a scale from low to high. Laimer and the median are marked.`}>
+    <path class="axis" d={`M${PAD} 142H${W - PAD}`} />
+    <g data-ticks>{[0, 0.25, 0.5, 0.75, 1].map((f) => <text class="tick" x={x(f, 1)} y="162" text-anchor="middle">{f * max.volume}</text>)}</g>
+    <path class="median" data-median-line d={`M${x(first.median, max.volume).toFixed(1)} 14V142`} />
+    <path class="ci" data-ci d="" visibility="hidden" />
+    <g transform="translate(0 78)">
+      {order.map((p) => <circle class:list={['dot', { me: p.me }]} data-dot={p.n} r={p.me ? 7.5 : R - 0.6} cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} />)}
+      <path class="lead" data-lead d={`M${me.x.toFixed(1)} ${(me.y - 9).toFixed(1)}V-46`} />
+      <text class="me-label" data-me-label x={me.x.toFixed(1)} y="-52" text-anchor="middle">Laimer</text>
+    </g>
+  </svg>
+  <p class="readout" aria-live="polite"><span data-note>{first.note}</span></p>
+  <div class="whatif" data-whatif hidden>
+    <p>One regain more or fewer moves the rate by about 1.6 points:</p>
+    <div class="steps" role="group" aria-label="Regains out of 61 pressures">
+      {regainSteps.map((n) => (
+        <button type="button" class="ctl" data-regains={n} aria-pressed={n === 8 ? 'true' : 'false'}>{n} of 61{n === 8 ? ' (actual)' : ''}</button>
+      ))}
     </div>
   </div>
-  {withTable && <table class="table">
-    <caption class="label">Laimer against the median of {laimerSample.cohort}</caption>
+  {withTable && <table class="data-table base">
+    <caption>Laimer against the median of {laimerSample.cohort}</caption>
     <thead>
       <tr><th scope="col">Measure</th><th scope="col">Laimer</th><th scope="col">Median</th><th scope="col">Rank</th></tr>
     </thead>
@@ -58,24 +63,29 @@ const fmt = (v: number, unit: string) => `${v.toFixed(1)}${unit}`;
       {pressingMeasures.map((m) => (
         <tr>
           <th scope="row">{m.title}</th>
-          <td class="tnum">{fmt(m.laimer, m.unit)}{m.numerator !== undefined && <> <span class="nowrap">({m.numerator} of {m.denominator})</span></>}</td>
-          <td class="tnum">{fmt(m.median, m.unit)}</td>
-          <td class="tnum">{m.rank} of {m.of}</td>
+          <td>{fmt(m.laimer, m.unit)}{m.numerator !== undefined && <> <span class="nowrap">({m.numerator} of {m.denominator})</span></>}</td>
+          <td>{fmt(m.median, m.unit)}</td>
+          <td>{m.rank} of {m.of}</td>
         </tr>
       ))}
     </tbody>
   </table>}
-  <figcaption>
-    {laimerSample.matches} matches · {laimerSample.minutes} minutes · {laimerSample.competition} · Data: <a href={laimerSample.dataUrl}>{laimerSample.data}</a>
+  <figcaption class="viz-note">
+    <span>{laimerSample.matches} matches, {laimerSample.minutes} minutes, {laimerSample.competition}. Data: <a href={laimerSample.dataUrl}>{laimerSample.data}</a></span>
     <!-- The StatsBomb Public Data User Agreement (clause 1.4) requires the StatsBomb logo on published analysis. -->
     <span class="sb-credit"><img src="/brand/statsbomb-logo.png" alt="StatsBomb" width="100" height="16" loading="lazy" decoding="async" /></span>
   </figcaption>
 </figure>
 
 <script>
+  import cohort from '../data/viz/laimer-cohort.json';
   import { pressingMeasures, regainRate } from '../data/charts/laimer-pressing';
+  import { swarm } from '../lib/viz/swarm';
 
-  const w = (v: number, max: number) => ((v / max) * 100).toFixed(2);
+  const W = 420, R = 5.2, PAD = 12;
+  const max: Record<string, number> = { volume: 40, rate: 40, regains90: 10 };
+  const field = { volume: 'v', rate: 'r', regains90: 'g' } as const;
+  const x = (v: number, m: number) => PAD + (v / m) * (W - 2 * PAD);
 
   for (const root of document.querySelectorAll<HTMLElement>('[data-laimer]')) {
     const q = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
@@ -83,83 +93,118 @@ const fmt = (v: number, unit: string) => `${v.toFixed(1)}${unit}`;
     const whatif = q('[data-whatif]');
     const tabButtons = [...tabs.querySelectorAll<HTMLButtonElement>('button')];
     const stepButtons = [...whatif.querySelectorAll<HTMLButtonElement>('button')];
+    const dots = [...root.querySelectorAll<SVGCircleElement>('[data-dot]')];
+    const svg = q<SVGSVGElement>('.swarm');
+    const note = q('[data-note]');
+    let key: keyof typeof field = 'volume';
+    let resting = note.textContent!;
+    const say = (text: string) => { resting = text; note.textContent = text; };
+    const measure = () => pressingMeasures.find((m) => m.key === key)!;
 
-    const setPlayer = (value: number, unit: string, max: number) => {
-      q('[data-player]').textContent = `${value.toFixed(1)}${unit}`;
-      q<SVGRectElement>('[data-player-bar]').setAttribute('width', w(value, max));
+    /** Lays the dots out for the current measure. `mine` overrides Laimer's value in the what-if steps. */
+    const layout = (mine?: number) => {
+      const m = max[key]!;
+      const xs = cohort.players.map((p) => x(p.n === 'Konrad Laimer' && mine !== undefined ? mine : p[field[key]], m));
+      const ys = swarm(xs, R);
+      cohort.players.forEach((p, i) => {
+        const dot = dots.find((d) => d.dataset.dot === p.n)!;
+        dot.setAttribute('cx', xs[i]!.toFixed(1));
+        dot.setAttribute('cy', ys[i]!.toFixed(1));
+        if (p.n !== 'Konrad Laimer') return;
+        q('[data-lead]').setAttribute('d', `M${xs[i]!.toFixed(1)} ${(ys[i]! - 9).toFixed(1)}V-46`);
+        q('[data-me-label]').setAttribute('x', xs[i]!.toFixed(1));
+      });
     };
 
     const showRegains = (n: number) => {
       const rate = pressingMeasures.find((m) => m.key === 'rate')!;
       const value = regainRate(n, rate.denominator);
       stepButtons.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.regains) === n)));
-      setPlayer(value, '%', rate.scaleMax);
-      q<SVGPathElement>('[data-ci]').setAttribute('visibility', n === rate.numerator ? 'visible' : 'hidden');
-      q('[data-note]').textContent =
-        n === rate.numerator
-          ? rate.note
-          : `${n} of 61 would read ${value.toFixed(1)}%, a change of ${Math.abs(value - rate.laimer).toFixed(1)} percentage points. Four matches cannot separate him from the median.`;
+      q('[data-player]').textContent = `${value.toFixed(1)}%`;
+      q('[data-rank]').textContent = n === rate.numerator ? `${rate.rank} of ${rate.of}` : 'What if';
+      q('[data-ci]').setAttribute('visibility', n === rate.numerator ? 'visible' : 'hidden');
+      layout(value);
+      say(n === rate.numerator ? rate.note : `${n} of 61 would read ${value.toFixed(1)}%. Four matches cannot separate him from the median.`);
     };
 
-    const show = (key: string) => {
-      const m = pressingMeasures.find((x) => x.key === key)!;
+    const show = (next: keyof typeof field) => {
+      key = next;
+      const m = measure();
+      const top = max[key]!;
       tabButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.measure === key)));
       q('[data-title]').textContent = m.title;
-      setPlayer(m.laimer, m.unit, m.scaleMax);
+      q('[data-player]').textContent = `${m.laimer.toFixed(1)}${m.unit}`;
       q('[data-median]').textContent = `${m.median.toFixed(1)}${m.unit}`;
-      q<SVGRectElement>('[data-median-bar]').setAttribute('width', w(m.median, m.scaleMax));
-      q('[data-scale]').textContent = `Scale 0 to ${m.scaleMax}${m.unit}`;
-      q('[data-note]').textContent = m.note;
-      const ci = q<SVGPathElement>('[data-ci]');
+      q('[data-rank]').textContent = `${m.rank} of ${m.of}`;
+      q('[data-median-line]').setAttribute('d', `M${x(m.median, top).toFixed(1)} 14V142`);
+      [...root.querySelectorAll('[data-ticks] text')].forEach((t, i) => { t.textContent = `${(i / 4) * top}${m.unit}`; });
+      const ci = q('[data-ci]');
       ci.setAttribute('visibility', m.interval ? 'visible' : 'hidden');
       if (m.interval) {
-        const [a, b] = m.interval.map((v) => w(v, m.scaleMax));
-        ci.setAttribute('d', `M${a} 1V13M${b} 1V13M${a} 7H${b}`);
+        const [a, b] = m.interval.map((v) => x(v, top).toFixed(1));
+        ci.setAttribute('d', `M${a} 126V138M${b} 126V138M${a} 132H${b}`);
       }
       whatif.hidden = key !== 'rate';
       if (key === 'rate') showRegains(m.numerator!);
+      else { layout(); say(m.note); }
     };
 
-    tabButtons.forEach((b) => b.addEventListener('click', () => show(b.dataset.measure!)));
+    tabButtons.forEach((b) => b.addEventListener('click', () => show(b.dataset.measure as keyof typeof field)));
     stepButtons.forEach((b) => b.addEventListener('click', () => showRegains(Number(b.dataset.regains))));
+
+    // Pointer lookup: the nearest dot within reach names its player. The case page has the same values as a table.
+    svg.addEventListener('pointermove', (e) => {
+      const box = svg.getBoundingClientRect();
+      const s = W / box.width;
+      const [px, py] = [(e.clientX - box.left) * s, (e.clientY - box.top) * s - 78];
+      let best: SVGCircleElement | undefined;
+      let reach = 14;
+      for (const d of dots) {
+        const dist = Math.hypot(Number(d.getAttribute('cx')) - px, Number(d.getAttribute('cy')) - py);
+        if (dist < reach) { best = d; reach = dist; }
+      }
+      dots.forEach((d) => d.classList.toggle('hover', d === best));
+      const p = best && cohort.players.find((c) => c.n === best!.dataset.dot)!;
+      note.textContent = p ? `${p.n}, ${p.t}: ${p[field[key]].toFixed(1)}${measure().unit} in ${p.m} minutes.` : resting;
+    });
+    svg.addEventListener('pointerleave', () => { dots.forEach((d) => d.classList.remove('hover')); note.textContent = resting; });
     tabs.hidden = false;
   }
 </script>
 
 <style>
-  .laimer { padding: var(--space-5); }
-  .tabs { display: flex; flex-wrap: wrap; margin-bottom: var(--space-5); }
-  button {
-    font: 600 0.875rem / 1 var(--font-fact); color: inherit; background: none; cursor: pointer;
-    border: 1px solid var(--plate-rule); min-height: var(--target); padding: 0 14px;
-    transition: background-color var(--ease), color var(--ease);
+  .tabs, .steps { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .tabs { margin-bottom: var(--space-5); }
+  .tabs[hidden] { display: flex !important; visibility: hidden; }
+  .chart-title { font-weight: 550; }
+  .values { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin-top: var(--space-4); }
+  .values div { display: flex; flex-direction: column-reverse; }
+  .values dt { font-size: var(--text-sm); color: var(--muted); }
+  .values dd { font-size: 1.75rem; font-weight: 600; letter-spacing: -0.04em; line-height: 1.15; white-space: nowrap; }
+  .values .is-me dt { color: var(--fg); }
+  .values .is-me dd { color: var(--mark); }
+  .swarm { width: 100%; max-width: 760px; margin-top: var(--space-3); overflow: visible; }
+  .axis { stroke: var(--mark-quiet); }
+  .tick { fill: var(--muted); font: 11.5px var(--font-sans); }
+  .median { stroke: var(--fg); stroke-dasharray: 2 4; }
+  .ci { fill: none; stroke: var(--mark); stroke-width: 2; }
+  .dot { fill: var(--mark-quiet); transition: cx 300ms ease, cy 300ms ease; }
+  .dot.hover { fill: var(--fg); }
+  .dot.me { fill: var(--mark); stroke: var(--bg-card, var(--bg)); stroke-width: 2; }
+  .lead { stroke: var(--mark); }
+  .me-label { fill: var(--mark); font: 600 13px var(--font-sans); }
+  .readout { font-size: var(--text-sm); min-height: 4.7em; margin-top: var(--space-3); max-width: 62ch; }
+  .whatif { margin-bottom: var(--space-4); font-size: var(--text-sm); }
+  .steps { margin-top: var(--space-2); }
+  .base { margin-top: var(--space-5); }
+  .nowrap, .base td:nth-child(3), .base td:nth-child(4) { white-space: nowrap; }
+  figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-5); margin-top: var(--space-4); }
+  .sb-credit { padding: 6px 8px; background: #fff; }
+  .sb-credit img { width: 100px; }
+  /* Three equal buttons in one row on phones; larger axis text because the chart is scaled down. */
+  @media (max-width: 480px) {
+    .tabs { display: grid; grid-template-columns: repeat(3, auto); gap: 6px; }
+    .tabs .ctl { padding: 0 6px; }
+    .tick { font-size: 15px; } .me-label { font-size: 17px; }
   }
-  button:hover { border-color: var(--plate-muted); }
-  button[aria-pressed='true'] { background: var(--select); color: var(--select-ink); border-color: var(--select); }
-  .chart-title { margin-bottom: var(--space-4); }
-  .row { display: grid; grid-template-columns: 1fr auto; gap: 6px var(--space-3); margin-bottom: var(--space-4); }
-  .name { font-size: 0.9375rem; }
-  .value { font-size: 1.375rem; font-weight: 700; line-height: 1.2; }
-  .is-player .value { color: var(--select); }
-  .track { grid-column: 1 / -1; display: block; width: 100%; height: 14px; overflow: visible; }
-  .bg { fill: var(--track); }
-  .fill { fill: var(--select); }
-  .is-median .fill { fill: var(--median); }
-  .whisker { stroke: var(--plate-ink); stroke-width: 2; fill: none; vector-effect: non-scaling-stroke; }
-  .scale { margin-top: -6px; }
-  .note { font-size: 0.875rem; color: var(--plate-muted); min-height: 3em; margin-top: var(--space-2); }
-  .whatif { margin-top: var(--space-3); }
-  .whatif-q { font-size: 0.875rem; margin-bottom: var(--space-2); }
-  .whatif-btns { display: flex; flex-wrap: wrap; }
-  .table { width: 100%; margin-top: var(--space-5); font-size: 0.8125rem; }
-  .table caption { text-align: left; padding-bottom: 6px; }
-  .table th, .table td { text-align: left; font-weight: 400; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--plate-rule); vertical-align: top; }
-  .table thead th { color: var(--plate-muted); }
-  .table td:nth-child(3), .table td:nth-child(4), .table .nowrap { white-space: nowrap; }
-  figcaption { font: 0.75rem / 1.6 var(--font-label); color: var(--plate-muted); margin-top: var(--space-3); }
-  figcaption a { color: var(--plate-ink); }
-  /* The colour logo needs a light ground on the green plate. */
-  .sb-credit { display: flex; width: fit-content; margin-top: var(--space-2); padding: 6px 8px; background: #fff; border-radius: 2px; }
-  .sb-credit img { display: block; width: 100px; height: auto; }
-  @media (max-width: 780px) { .laimer { padding: var(--space-4) 14px; } }
 </style>

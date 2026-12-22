@@ -17,7 +17,7 @@ const email = 'itzmore.dev@gmail.com';
 export const cv: CvConfig = {
   mode: 'file',
   href: '/cv.pdf',
-  label: 'CV (PDF)',
+  label: 'Download CV',
   note: 'One-page CV as PDF.',
 };
 
@@ -29,19 +29,17 @@ export const site = {
   email,
   linkedin: 'https://www.linkedin.com/in/moritz-philipp-haaf/',
   github: 'https://github.com/itzmore-mph',
-  claim: 'I know how football data is made, and how far to trust it.',
-  lede: 'I turn match video, tracking and event data into evidence that coaches and scouts can check. From the camera to the decision.',
-  availability: 'Open to roles in Vienna, remote or hybrid across the EU and UK',
-  workMode: 'Remote or hybrid with regular on-site time',
+  lede: 'I analyse how players move, press and control space using tracking data, event data and computer vision.',
+  availability: 'Based in Vienna and open to remote roles with regular on-site time',
   description:
-    'Moritz Philipp Haaf, football data scientist in Vienna. Match video, tracking and event data turned into evidence coaches and scouts can check.',
+    'Moritz Philipp Haaf is a Football Data Scientist in Vienna. Projects on pressing, pitch control and player movement from tracking data, event data and computer vision.',
   cv,
 } as const;
 
-export const highlights = [
-  { label: 'Recognition', text: 'Finalist, AWS World Sports Innovation Cup 2026', href: '#recognition' },
-  { label: 'Stadium', text: 'Former VAR systems operator, Hawk-Eye Innovations', href: '#camera-to-decision' },
-  { label: 'Availability', text: site.availability },
+/** Shown once on the first screen. The About section carries the longer version. */
+export const credentials = [
+  'AWS World Sports Innovation Cup 2026 finalist',
+  'Former VAR systems operator at Hawk-Eye',
 ] as const;
 
 /**

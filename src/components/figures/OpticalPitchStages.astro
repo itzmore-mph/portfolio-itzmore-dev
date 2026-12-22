@@ -1,0 +1,143 @@
+---
+/**
+ * One free kick through three stages of the pipeline: boxes in the image, tracks over time, positions on the pitch.
+ * All marks are the pipeline's own unsmoothed output. The footage itself is not shown. Without JavaScript the
+ * figure shows the last stage, which is what the pipeline is for.
+ */
+import data from '../../data/viz/opticalpitch-stages.json';
+import PlayerControls from '../PlayerControls.astro';
+import { pitchLines, corners } from '../../lib/viz/pitch';
+import { mark, path, pitchTransform, stageNames, CANVAS, FOLLOW, type StageData } from '../../lib/viz/stages';
+
+const d = data as StageData;
+const still = 4;
+const players = d.frames[0]!.map((_, k) => k).sort((a, b) => Number(a === FOLLOW) - Number(b === FOLLOW));
+const note = 'Each box becomes a position in metres.';
+---
+<figure class="op" data-op-stages data-stage="2">
+  <div class="steps" role="group" aria-label="Pipeline stage">
+    {stageNames.map((s, i) => <button type="button" class="step" data-step={i} aria-pressed={i === 2 ? 'true' : 'false'}><span class="n num">{i + 1}</span>{s}</button>)}
+  </div>
+  <div class="stage">
+    <svg viewBox={`0 0 ${CANVAS.w} ${CANVAS.h}`} role="img" aria-label="Positions of 22 people at a free kick, as the pipeline detects them in the image, follows them over time and places them on the pitch.">
+      <g class="pitch" transform={pitchTransform}><path d={pitchLines} /></g>
+      <path class="image-frame" d="M20 150V120H50M1150 120H1180V150M1180 460V490H1150M50 490H20V460" />
+      {players.map((k) => {
+        const p = mark(d, k, still, 1);
+        const at = p ? `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})` : '';
+        const box = p ?? { w: 12, h: 30 };
+        return (
+          <g class:list={['player', { follow: k === FOLLOW }]} data-k={k}>
+            <path class="trail" d={path(d, k, still, 1)} />
+            <g class="at" transform={at}>
+              <rect class="box" x={-box.w / 2} y={-box.h} width={box.w} height={box.h} />
+              <circle class="dot" r={k === FOLLOW ? 8 : 6} />
+              {k === FOLLOW && <path class="lock" d={corners(17, 8)} />}
+            </g>
+          </g>
+        );
+      })}
+    </svg>
+  </div>
+  <p class="says" data-says aria-live="polite">{note}</p>
+  <PlayerControls duration={(d.frames.length - 1) / d.fps} still={still} label="Time in the free kick" />
+  <figcaption class="viz-note">Unsmoothed output for one free kick, with one player followed. Match footage is not shown. Source video: SoccerTrack v2, Scott et al., CC BY 4.0; boxes, tracks and positions are derived from it.</figcaption>
+</figure>
+
+<script>
+  import { createPlayer } from '../../lib/viz/player';
+  import { mark, path, stageNames, type StageData } from '../../lib/viz/stages';
+
+  const says = [
+    'The detector finds each person in the image. Boxes have no identity yet.',
+    'Boxes are linked over time, so each player gets a path.',
+    'Each box becomes a position in metres.',
+  ];
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-op-stages]')) {
+    const start = async () => {
+      const d = (await import('../../data/viz/opticalpitch-stages.json')).default as StageData;
+      const steps = [...root.querySelectorAll<HTMLButtonElement>('[data-step]')];
+      const text = root.querySelector('[data-says]')!;
+      const players = [...root.querySelectorAll<SVGElement>('[data-k]')].map((g) => ({
+        k: Number(g.dataset.k), g, at: g.querySelector('.at')!, trail: g.querySelector('.trail')!, box: g.querySelector('.box')!,
+      }));
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      let stage = 2;
+      let m = 1;
+      let t = 4;
+      let chosen = false;
+      let raf = 0;
+
+      const draw = () => {
+        for (const p of players) {
+          const s = mark(d, p.k, t, m);
+          p.g.setAttribute('visibility', s ? 'visible' : 'hidden');
+          if (!s) continue;
+          p.at.setAttribute('transform', `translate(${s.x.toFixed(1)} ${s.y.toFixed(1)})`);
+          p.box.setAttribute('x', (-s.w / 2).toFixed(1));
+          p.box.setAttribute('y', (-s.h).toFixed(1));
+          p.box.setAttribute('width', s.w.toFixed(1));
+          p.box.setAttribute('height', s.h.toFixed(1));
+          p.trail.setAttribute('d', path(d, p.k, t, m));
+        }
+      };
+      const go = (next: number) => {
+        stage = next;
+        root.dataset.stage = String(next);
+        steps.forEach((b, i) => b.setAttribute('aria-pressed', String(i === next)));
+        text.textContent = says[next]!;
+        const goal = next === 2 ? 1 : 0;
+        cancelAnimationFrame(raf);
+        if (reduced.matches) { m = goal; draw(); return; }
+        const from = m;
+        const t0 = performance.now();
+        const move = (now: number) => {
+          const f = Math.min((now - t0) / 700, 1);
+          m = from + (goal - from) * (1 - (1 - f) ** 3);
+          draw();
+          if (f < 1) raf = requestAnimationFrame(move);
+        };
+        raf = requestAnimationFrame(move);
+      };
+      steps.forEach((b, i) => b.addEventListener('click', () => { chosen = true; go(i); }));
+      // Until the visitor picks a stage, each repeat moves on to the next one.
+      createPlayer({
+        root, duration: (d.frames.length - 1) / d.fps, still: 4, speed: 1, hold: 1.2,
+        draw: (now) => { t = now; draw(); },
+        onLoop: () => { if (!chosen) go((stage + 1) % stageNames.length); },
+      });
+    };
+    const near = new IntersectionObserver(([e]) => { if (e!.isIntersecting) { near.disconnect(); start(); } }, { rootMargin: '400px' });
+    near.observe(root);
+  }
+</script>
+
+<style>
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); }
+  .step { position: relative; min-height: 52px; padding: 0 var(--space-2) 0 0; text-align: left; font-size: var(--text-sm); font-weight: 500; line-height: 1.2; color: var(--muted); background: none; border: 0; cursor: pointer; transition: color var(--ease); }
+  .step:hover, .step[aria-pressed='true'] { color: var(--fg); }
+  .step[aria-pressed='true']::after { content: ''; position: absolute; left: 0; right: var(--space-4); bottom: -1px; height: 3px; background: var(--accent); }
+  .n { margin-right: 8px; color: var(--muted); }
+  .stage { position: relative; overflow: hidden; height: 320px; }
+  /* On phones the canvas stays larger than the screen and is centred on the free kick. */
+  .stage svg { position: absolute; max-width: none; width: 660px; left: calc(50% - 385px); top: -5px; }
+  .pitch { fill: none; stroke: var(--pitch-line); stroke-width: 2; opacity: 0; transition: opacity 500ms ease; }
+  [data-stage='2'] .pitch { opacity: 1; }
+  .image-frame { fill: none; stroke: var(--mark-quiet); stroke-width: 2; transition: opacity 300ms ease; }
+  [data-stage='2'] .image-frame { opacity: 0; }
+  .trail { fill: none; stroke: var(--mark-quiet); stroke-width: 2; opacity: 1; transition: opacity 300ms ease; }
+  [data-stage='0'] .trail { opacity: 0; }
+  .box { fill: none; stroke: #c3d0c9; stroke-width: 2; transition: opacity 300ms ease; }
+  .dot { fill: #c3d0c9; opacity: 0; transition: opacity 300ms ease; }
+  [data-stage='2'] .box { opacity: 0; }
+  [data-stage='2'] .dot { opacity: 1; }
+  .follow .trail { stroke: var(--data-focus); stroke-width: 3; }
+  .follow .box { stroke: var(--data-focus); stroke-width: 3; }
+  .follow .dot { fill: var(--data-focus); }
+  .lock { fill: none; stroke: var(--data-focus); stroke-width: 2.5; opacity: 0; }
+  [data-stage='2'] .lock { opacity: 1; }
+  .says { font-weight: 500; margin: var(--space-3) 0; min-height: 3.2em; }
+  figcaption { margin-top: var(--space-3); }
+  @media (min-width: 700px) { .stage { height: auto; } .stage svg { position: static; width: 100%; } .says { min-height: 1.6em; } }
+</style>

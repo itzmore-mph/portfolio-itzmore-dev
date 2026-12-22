@@ -1,21 +1,27 @@
 ---
-title: Pitch control from broadcast video
-order: 3
-kicker: MSc thesis · Computer vision
-question: Who controls the space around a corner?
-teaser: I derived pitch control from broadcast video for 33 set pieces and evaluated 21 of them, 651 frames, against SoccerNet reference positions. Distributions match at cohort level. In the crowded penalty box the model can hand control to the wrong team. That is where I would check the footage first.
+title: Pitch Control from Broadcast Video
+order: 2
+kicker: MSc thesis
+question: Is broadcast footage enough to estimate who controls the space at a set piece?
+teaser: My MSc thesis estimates space control at set pieces from broadcast video alone. Four of five measures were statistically indistinguishable from annotated positions. In the crowded penalty box, the pipeline gives attackers too much space.
+subtitle: Space control at set pieces, measured without tracking data
+tags: [Computer vision, Pitch control, Validation]
+keyFindings:
+  - { value: 4 of 5, text: 'control measures showed no significant difference from annotated positions across 21 set pieces.' }
+  - { value: 48.6% vs 28.2%, text: 'attacking control of the penalty box, from the video pipeline and from annotated positions.' }
+  - { value: 8.1 vs 10.5, text: 'defenders found per frame by the pipeline and in the annotations. Missing defenders leave space the model hands to the attack.' }
+related: [opticalpitch, laimer]
 category: [video, tracking]
 status: Academic research
 draft: false
-teaserFigure: pitch-control-schematic
 result: Graded 100 of 100 points. MSc final grade 10/10.
 audience: Computer vision and tracking roles, and set-piece analysts who have broadcast footage but no tracking data.
-contribution: Sole author of the MSc final project (MSc AI Applied to Sports, Sports Data Campus), covering the pipeline, calibration, validation design, statistics and the report.
-finding: At clip level, four of five control measures are statistically indistinguishable from the SoccerNet reference on 21 clips. Penalty-box control is not. The pipeline hands the box to the attackers where defenders hold it, a bias of +0.20 (95% interval +0.10 to +0.32).
-action: Compare control at the ball and across the whole pitch between corners. Do not use penalty-box control from this pipeline, and check crowded-box frames on video first.
+contribution: Sole author of the pipeline, calibration, validation design, statistics and report.
+finding: Video alone was enough for a usable picture of space control across a group of set pieces. Inside the crowded penalty box it was not, because the pipeline often gave the attackers space that the defenders held.
+action: Compare control at the ball and across the whole pitch between groups of set pieces. Leave out penalty-box control from this pipeline, and check crowded frames on video.
 actionLabel: For the analyst
 baseline: SoccerNet Game State Reconstruction reference positions for the same frames, run through the same pitch control model. A second, deliberately strong baseline predicts the reference mean for every frame.
-dataRights: SoccerNet GSR under its NDA, for academic, non-commercial research. Video and positions derived from the video are not redistributed. The diagram on this page is an original schematic with invented positions; the numbers come from the graded thesis.
+dataRights: SoccerNet GSR under its NDA, for academic, non-commercial research. No video frame and no individual player position is shown here. The error map is an average over 21 set pieces, published with the thesis for academic, non-commercial use. The other numbers come from the graded thesis.
 validation:
   - Reference positions come from SoccerNet’s annotations, independent of the pipeline. The reference side also uses the annotated ball, so it does not inherit pipeline errors.
   - Frames within a clip are nearly identical (ICC 0.89 to 0.93), so inference uses one value per clip, a paired bias with a bootstrap 95% interval and a Wilcoxon signed-rank test on 21 clips.
@@ -43,32 +49,28 @@ links:
   - { label: Code, href: 'https://github.com/itzmore-mph/soccernet-setpiece-vision', kind: code }
 ---
 
-## From broadcast frames to a control surface
+## How the pipeline works
 
-Most clubs have match video but no tracking data. The thesis asks whether broadcast footage of a set piece is enough to estimate who controls which part of the pitch. The pipeline runs on the first 31 frames of each corner or direct free kick, on a laptop CPU:
+It uses the first 31 frames of each corner or direct free kick and runs on a laptop.
 
 1. Detect players, referees and the ball (Soccana, a football-tuned YOLOv11n).
-2. Track them across frames (ByteTrack).
-3. Assign teams by shirt colour (k-means on colour features over the whole clip).
-4. Calibrate the camera onto a 105 × 68 m pitch (TVCalib).
+2. Follow them across frames (ByteTrack).
+3. Assign teams by shirt colour (k-means over the whole clip).
+4. Map the camera image onto a 105 × 68 m pitch (TVCalib).
 5. Compute pitch control on a 60 × 40 grid (Laurie Shaw’s time-to-intercept model).
 
-No tracking hardware and no manual annotation are needed at run time.
+## Where position errors turn into control errors
 
-## How a position error becomes a control error
+Pitch control asks which team would reach each point first, so every position error moves control somewhere else. A missed defender leaves space that goes to the attackers. A wrong team label is worse, because it moves a player’s whole area to the other side.
 
-Pitch control asks which team would reach each point first. Every error in where a player stands therefore moves control somewhere else. A missed defender leaves space that the model gives to the attackers. A metre of calibration error moves a player by half a cell to a cell, and near the ball, where control changes fastest, that matters most. A wrong team label is the worst case: it moves a player’s whole zone to the other side.
+In the error map above, the average gap is 21 to 22 percentage points in the own and middle thirds and 29 in the attacking third. It peaks at 49 in front of the goal, where players overlap and shirt colours blur together.
 
-The error map in the thesis shows exactly that pattern. The mean error per cell is 0.23 in the own and middle thirds, 0.29 in the attacking third, and up to 0.49 in the penalty box and the wide channels, where bodies overlap and colours blur.
+## What the comparison can and cannot show
 
-## Reference positions are not ground truth for control
+SoccerNet provides annotated positions, not measured control. Both sides of the comparison run through the same model, so the test shows how much the video positions change the answer. It does not show whether the model describes football correctly.
 
-SoccerNet supplies annotated positions, not control. Both sides of the comparison run through the same model. The validation therefore measures how far the pipeline’s positions change the model’s answer. It does not test whether the model itself is right about football, and no outcome such as a goal or a first contact is used.
+The 31 frames of one set piece are almost identical. I therefore count each clip once, instead of treating 651 frames as independent observations.
 
-## Why one clip counts once
+## After the thesis
 
-The 31 frames of a set piece barely change, so they are not 31 observations. With an intraclass correlation of about 0.9, the 651 frames carry the information of roughly one observation per clip. Frame-level tests reject every measure. At clip level only the penalty box differs, which is the honest reading.
-
-## From thesis to research project
-
-The thesis is frozen at the graded version. The pipeline continues as a separate research project, [OpticalPitch](/projects/opticalpitch/), which measures each component on its own and has not yet produced a possession result.
+The thesis stays frozen at its graded version. The work continues in [OpticalPitch](/projects/opticalpitch/), where each part of the pipeline is measured separately.

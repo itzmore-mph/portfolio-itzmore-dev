@@ -1,0 +1,28 @@
+---
+import OpticalPitchStages from './figures/OpticalPitchStages.astro';
+---
+<section class="building dark on-pitch" id="building" aria-labelledby="build-h">
+  <div class="wrap grid">
+    <div class="text">
+      <h2 id="build-h" class="h-section">Currently building: OpticalPitch</h2>
+      <p class="lede">I’m building a computer vision pipeline that extracts player and ball tracking data from football footage. My current focus is understanding where the extracted data is reliable enough for match analysis.</p>
+      <dl>
+        <div><dt>Measured</dt><dd>Detection, tracking, teams and camera calibration on 49 test clips</dd></div>
+        <div><dt>In progress</dt><dd>Possession, with no validated result yet</dd></div>
+        <div><dt>Status</dt><dd>Experimental research</dd></div>
+      </dl>
+      <p><a class="go" href="/projects/opticalpitch/">See the development status</a></p>
+    </div>
+    <OpticalPitchStages />
+  </div>
+</section>
+
+<style>
+  .building { padding: var(--space-9) 0; }
+  .grid { display: grid; gap: var(--space-7) var(--gap); }
+  .lede { font-size: var(--text-lg); margin: var(--space-5) 0; max-width: 46ch; }
+  dl { border-top: 1px solid var(--line); margin-bottom: var(--space-4); font-size: var(--text-sm); }
+  dl div { display: grid; grid-template-columns: 96px 1fr; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+  dt { color: var(--muted); }
+  @media (min-width: 1000px) { .grid { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: center; gap: var(--space-8); } }
+</style>

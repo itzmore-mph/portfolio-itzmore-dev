@@ -13,12 +13,15 @@ for (const path of ['/', '/projects/laimer/']) {
       await expect(tabs.nth(0)).toHaveAttribute('aria-pressed', 'true');
       await expect(root.locator('[data-player]')).toHaveText('24.3');
       await expect(root.locator('[data-median]')).toHaveText('15.9');
+      await expect(root.locator('[data-rank]')).toHaveText('7 of 55');
+      await expect(root.locator('[data-dot]')).toHaveCount(55);
 
       await tabs.nth(1).click();
       await expect(tabs.nth(1)).toHaveAttribute('aria-pressed', 'true');
       await expect(tabs.nth(0)).toHaveAttribute('aria-pressed', 'false');
       await expect(root.locator('[data-player]')).toHaveText('13.1%');
       await expect(root.locator('[data-median]')).toHaveText('15.0%');
+      await expect(root.locator('[data-rank]')).toHaveText('30 of 55');
       await expect(root.locator('[data-ci]')).toHaveAttribute('visibility', 'visible');
       await expect(root.locator('[data-whatif]')).toBeVisible();
 
@@ -55,6 +58,18 @@ for (const path of ['/', '/projects/laimer/']) {
       await expect(tabs.nth(2)).toHaveAttribute('aria-pressed', 'true');
     });
 
+    test('pointing at a dot names the player and leaving restores the note', async ({ page }) => {
+      await page.goto(path);
+      const root = page.locator(fig);
+      await root.locator('.swarm').scrollIntoViewIfNeeded();
+      const note = root.locator('[data-note]');
+      const before = await note.innerText();
+      await root.locator('[data-dot="Nicolas Seiwald"]').hover({ force: true });
+      await expect(note).toContainText(/, .+: \d+\.\d in \d+ minutes\./);
+      await page.mouse.move(2, 2);
+      await expect(note).toHaveText(before);
+    });
+
     test(path === '/' ? 'homepage teaser leaves the table to the case page' : 'table matches the reviewed data file', async ({ page }) => {
       await page.goto(path);
       if (path === '/') {
@@ -87,14 +102,18 @@ test.describe('without JavaScript', () => {
 
 test('case page states the required case fields and a pinned source', async ({ page }) => {
   await page.goto('/projects/laimer/');
-  await expect(page.locator('h1')).toHaveText('What sets Konrad Laimer’s pressing apart?');
-  for (const heading of ['How I checked it', 'Limits', 'Data and sources']) {
-    await expect(page.getByRole('heading', { name: heading })).toBeVisible();
-  }
-  for (const label of ['For', 'My role', 'Baseline', 'Main limit', 'For the coach', 'Sample']) {
-    await expect(page.locator('.label', { hasText: new RegExp(`^${label}$`) }).first()).toBeVisible();
-  }
+  await expect(page.locator('h1')).toHaveText('Konrad Laimer Pressing Analysis');
+  await expect(page.locator('.head .status')).toContainText('Course project');
+  await expect(page.locator('.action')).toContainText('for the coach');
   await expect(page.locator('body')).toContainText('Soccermatics Pro');
   await expect(page.locator('body')).toContainText('commit faa753c');
   await expect(page.locator('body')).toContainText('Hudl StatsBomb Open Data');
+});
+
+test('the pressure map shows 61 pressures, 8 of them regains', async ({ page }) => {
+  await page.goto('/projects/laimer/');
+  const map = page.locator('[data-pressure-map]');
+  await expect(map.locator('svg circle')).toHaveCount(61);
+  await expect(map.locator('svg circle.hit')).toHaveCount(8);
+  await expect(map.locator('img[alt="StatsBomb"]')).toHaveCount(1);
 });

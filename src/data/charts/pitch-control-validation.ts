@@ -14,6 +14,14 @@ export const thesisSource: ChartSource = {
   reviewedOn: '2026-12-22',
 };
 
+/** Same tag: the published error map, as figure and as outputs/spatial_pc_error.parquet. */
+export const thesisErrorMap: ChartSource = {
+  label: 'Graded thesis (tag v1.0-thesis), per-cell error map',
+  url: `${repo}/${commit}/outputs/figures/17_spatial_pc_error.png`,
+  commit,
+  reviewedOn: '2026-12-22',
+};
+
 export const thesisReadme: ChartSource = {
   label: 'Repository README, data and licensing',
   url: `${repo}/${commit}/README.md`,

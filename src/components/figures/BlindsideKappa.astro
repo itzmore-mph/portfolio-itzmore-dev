@@ -5,14 +5,15 @@ import { kappaBySpeed, blindsideSource, blindsideFacts, blindsideAgreement } fro
 interface Props { withTable?: boolean }
 const { withTable = false } = Astro.props;
 
-const x0 = 48, w = 44, gap = 22, base = 100, h = 80;
+const x0 = 40, w = 46, gap = 18, base = 112, h = 150;
 const bars = kappaBySpeed.map((k, i) => ({ ...k, x: x0 + 8 + i * (w + gap), height: k.kappa * h }));
 ---
-<figure class:list={['plate', withTable ? 'full' : 'mini']} data-blindside-kappa>
-  <svg viewBox="0 0 320 128" role="img" aria-labelledby="bs-title bs-desc">
+<figure data-blindside-kappa>
+  <p class="chart-title">Agreement between the two labels, by carrier speed in m/s</p>
+  <svg viewBox="0 0 320 142" role="img" aria-labelledby="bs-title bs-desc">
     <title id="bs-title">Agreement between the movement proxy and head pose, by carrier speed</title>
     <desc id="bs-desc">{kappaBySpeed.map((k) => `${k.band} m/s: kappa ${k.kappa}`).join('; ')}.</desc>
-    <path class="axis" d={`M${x0} ${base}H312M${x0} 18V${base}`} />
+    <path class="axis" d={`M${x0} ${base}H312M${x0} 14V${base}`} />
     <path class="grid" d={`M${x0} ${base - 0.5 * h}H312`} />
     <text class="tick" x={x0 - 6} y={base + 4} text-anchor="end">0</text>
     <text class="tick" x={x0 - 6} y={base - 0.5 * h + 4} text-anchor="end">0.5</text>
@@ -25,34 +26,27 @@ const bars = kappaBySpeed.map((k, i) => ({ ...k, x: x0 + 8 + i * (w + gap), heig
     ))}
   </svg>
   {withTable && (
-    <table class="table">
-      <caption class="label">Cohen’s kappa between the XY proxy and the head-pose label, by carrier speed</caption>
+    <table class="data-table">
+      <caption>Cohen’s kappa between the XY proxy and the head-pose label, by carrier speed</caption>
       <thead><tr><th scope="col">Carrier speed (m/s)</th><th scope="col">Kappa</th></tr></thead>
       <tbody>
-        {kappaBySpeed.map((k) => <tr><th scope="row">{k.band}</th><td class="tnum">{k.kappa.toFixed(2)}</td></tr>)}
-        <tr><th scope="row">All speeds</th><td class="tnum">{blindsideAgreement.overallKappa.toFixed(2)} <span class="nowrap">(95% interval {blindsideAgreement.overallKappaCi[0].toFixed(2)} to {blindsideAgreement.overallKappaCi[1].toFixed(2)})</span></td></tr>
+        {kappaBySpeed.map((k) => <tr><th scope="row">{k.band}</th><td class="num">{k.kappa.toFixed(2)}</td></tr>)}
+        <tr><th scope="row">All speeds</th><td class="num">{blindsideAgreement.overallKappa.toFixed(2)} <span class="nowrap">(95% interval {blindsideAgreement.overallKappaCi[0].toFixed(2)} to {blindsideAgreement.overallKappaCi[1].toFixed(2)})</span></td></tr>
       </tbody>
     </table>
   )}
-  <figcaption>Cohen’s kappa by carrier speed (m/s). Agreement, not accuracy: neither label shows gaze. {withTable ? `${blindsideFacts.engagements.toLocaleString('en-GB')} on-ball engagements in ${blindsideFacts.matches} matches, SkillCorner open data.` : 'Two matches, SkillCorner open data.'} <a href={blindsideSource.url}>Source</a></figcaption>
+  <figcaption class="viz-note">Cohen’s kappa: 0 is chance, 1 is full agreement. It does not say which label is right, and neither shows gaze. {withTable ? `${blindsideFacts.engagements.toLocaleString('en-GB')} on-ball engagements in ${blindsideFacts.matches} matches, SkillCorner open data.` : 'Two matches, SkillCorner open data.'} <a href={blindsideSource.url}>Source</a></figcaption>
 </figure>
 
 <style>
-  .mini { padding: 14px; }
-  .full { padding: var(--space-5); }
-  svg { max-width: 420px; }
-  .full svg { max-width: 560px; }
-  .table { width: 100%; margin-top: var(--space-4); font-size: 0.8125rem; }
-  .table caption { text-align: left; padding-bottom: 6px; }
-  .table th, .table td { text-align: left; font-weight: 400; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--plate-rule); }
-  .table thead th { color: var(--plate-muted); }
+  .chart-title { font-weight: 550; margin-bottom: var(--space-4); }
+  svg { width: 100%; max-width: 560px; }
+  .data-table { margin-top: var(--space-5); }
   .nowrap { white-space: nowrap; }
-  .axis, .grid { stroke: var(--plate-muted); fill: none; }
-  .grid { stroke-dasharray: 2 4; opacity: 0.6; }
-  .tick { fill: var(--plate-muted); font: 10px var(--font-label); }
-  .val { fill: var(--plate-ink); font: 11px var(--font-label); }
-  .lo { fill: var(--median); }
-  .hi { fill: var(--select); }
-  figcaption { font: 0.75rem / 1.6 var(--font-label); color: var(--plate-muted); margin-top: var(--space-2); }
-  figcaption a { color: var(--plate-ink); }
+  .axis, .grid { stroke: var(--line); fill: none; }
+  .tick { fill: var(--muted); font: 10px var(--font-sans); }
+  .val { fill: var(--fg); font: 600 12px var(--font-sans); }
+  .lo { fill: var(--mark-quiet); }
+  .hi { fill: var(--data-focus); }
+  figcaption { margin-top: var(--space-4); }
 </style>

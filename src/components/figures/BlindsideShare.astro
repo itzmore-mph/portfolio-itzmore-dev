@@ -1,0 +1,45 @@
+---
+/** Share of presses called blind-side by each label. One dot is 0.5% of the 1,875 presses. */
+import { blindsideFacts, blindsideSource } from '../../data/charts/blindside-kappa';
+
+const cols = 20, rows = 10, step = 14;
+const n = blindsideFacts.engagements.toLocaleString('en-GB');
+const labels = [
+  { key: 'move', name: 'By movement direction', share: blindsideFacts.xyBlindShare },
+  { key: 'head', name: 'By head orientation', share: blindsideFacts.headBlindShare },
+] as const;
+const dots = (share: number) => Array.from({ length: cols * rows }, (_, i) => ({
+  x: Math.floor(i / rows) * step + step / 2, y: (rows - 1 - (i % rows)) * step + step / 2, on: i < Math.round(share * 2),
+}));
+---
+<figure class="share" data-blindside-share>
+  <p class="title">Presses called blind-side</p>
+  <div class="pair">
+    {labels.map((l) => (
+      <div class={`one is-${l.key}`}>
+        <p class="value num">{l.share.toFixed(1)}%</p>
+        <p class="name">{l.name}</p>
+        <svg viewBox={`0 0 ${cols * step} ${rows * step}`} aria-hidden="true" focusable="false">
+          {dots(l.share).map((d) => <circle class={d.on ? 'on' : 'off'} cx={d.x} cy={d.y} r={d.on ? 5 : 2} />)}
+        </svg>
+      </div>
+    ))}
+  </div>
+  <figcaption class="viz-note">Same {n} presses in both. One dot is 0.5%. {blindsideFacts.matches} matches, <a href={blindsideSource.url}>SkillCorner open data</a>.</figcaption>
+</figure>
+
+<style>
+  .title { font-weight: 550; margin-bottom: var(--space-5); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--gap); }
+  .value { font-size: clamp(2.25rem, 1.4rem + 2.6vw, 3.75rem); font-weight: 600; letter-spacing: -0.05em; line-height: 1; }
+  .is-move .value { color: var(--data-compare); }
+  .is-head .value { color: var(--data-focus); }
+  .name { font-size: var(--text-sm); margin: var(--space-2) 0 var(--space-5); }
+  svg { width: 100%; }
+  .off { fill: var(--mark-quiet); opacity: 0.6; }
+  .is-move .on { fill: var(--data-compare); }
+  .is-head .on { fill: var(--data-focus); }
+  /* Panels share their rows, so both dot grids stay level when a label wraps. */
+  .one { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+  figcaption { margin-top: var(--space-5); }
+</style>

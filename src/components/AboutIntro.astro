@@ -1,0 +1,43 @@
+---
+import { Picture } from 'astro:assets';
+import CvLink from './CvLink.astro';
+import { finalistPhoto } from '../data/photos';
+---
+<section class="about" id="about" aria-labelledby="about-h">
+  <div class="wrap grid">
+    <figure>
+      <Picture src={finalistPhoto.image} alt={finalistPhoto.alt} formats={['avif', 'webp']} widths={[360, 560, 840]} sizes="(max-width: 999px) 90vw, 440px" loading="lazy" decoding="async" />
+      {finalistPhoto.caption && <figcaption class="viz-note">{finalistPhoto.caption}</figcaption>}
+    </figure>
+    <div class="text">
+      <h2 id="about-h" class="h-section">Hi, I’m Moritz.</h2>
+      <p class="lede">I’m a data analyst and Football Data Scientist based in Vienna.</p>
+      <p>I learned how football data is captured inside stadiums, where I operated VAR systems for Hawk-Eye at UEFA and Austrian Bundesliga matches. I have also worked in analytics at Sportradar, Red Bull Media House and Publicis Media, and I completed an MSc in AI Applied to Sports.</p>
+      <ul role="list" class="creds" id="skills">
+        <li><strong>AWS World Sports Innovation Cup 2026</strong><span>Finalist</span></li>
+        <li><strong>MSc AI Applied to Sports</strong><span>Final grade 10/10</span></li>
+        <li><strong>Hawk-Eye Innovations</strong><span>Former Football Systems Operator</span></li>
+      </ul>
+      <p class="links" id="experience"><a class="go" href="/about/">More about me</a><a class="go" href="/experience/">Experience</a><CvLink variant="plain" /></p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about { padding: var(--space-9) 0; }
+  .grid { display: grid; gap: var(--space-6) var(--gap); }
+  figure :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  figcaption { margin-top: var(--space-2); }
+  .lede { font-size: var(--text-xl); font-weight: 500; letter-spacing: -0.02em; line-height: 1.3; margin: var(--space-4) 0 var(--space-5); }
+  .text > p { max-width: 60ch; margin-bottom: var(--space-4); }
+  .creds { border-top: 1px solid var(--line); margin: var(--space-6) 0 var(--space-4); }
+  .creds li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-5); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+  .creds strong { font-weight: 600; }
+  .creds span { color: var(--muted); }
+  @media (max-width: 999px) { figure { max-width: 340px; } }
+  @media (min-width: 1000px) {
+    .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; }
+    figure { grid-column: 2 / span 4; }
+    .text { grid-column: 7 / span 6; }
+  }
+</style>

@@ -38,7 +38,7 @@ for h in "content-security-policy: frame-ancestors 'none'" "x-content-type-optio
 done
 
 # Fonts are cached for a year; HTML is not.
-check "font cache header" 1 "$(curl -sI -m 20 "$BASE/fonts/source-sans-3-normal-400-700-latin.woff2" | tr 'A-Z' 'a-z' | grep -c 'max-age=31536000' | sed 's/[1-9][0-9]*/1/')"
+check "font cache header" 1 "$(curl -sI -m 20 "$BASE/fonts/geist-normal-100-900-latin.woff2" | tr 'A-Z' 'a-z' | grep -c 'max-age=31536000' | sed 's/[1-9][0-9]*/1/')"
 
 # The "Powered by Netlify" badge is switched off in the project settings. If Netlify
 # injects its script again, the CSP blocks it and every page logs console errors.

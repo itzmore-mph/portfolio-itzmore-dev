@@ -1,0 +1,51 @@
+---
+/**
+ * The thesis' published error map: how far pitch control from video is from pitch control on annotated positions.
+ * Attacking half only. The two values below it are means over the same map.
+ */
+import map from '../../data/viz/pitch-control-error.json';
+import { pitchControlSample, thesisErrorMap } from '../../data/charts/pitch-control-validation';
+import { bands, boxAndRest, halfPitchBands } from '../../lib/viz/contour';
+
+const paths = halfPitchBands(map);
+const { box, rest } = boxAndRest(map);
+const points = (v: number) => Math.round(v * 100);
+// Half a pitch, goal at the top, in decimetres.
+const lines = 'M0 0H680V525H0ZM138.4 0V165H541.6V0M248.4 0V55H431.6V0M266.9 165A91.5 91.5 0 0 0 413.1 165M248.5 525A91.5 91.5 0 0 1 431.5 525M303.4 0V-14H376.6V0';
+---
+<figure class="ce" data-control-error>
+  <p class="chart-title">Where control from video goes wrong</p>
+  <svg class="map" viewBox="-2 -16 684 544" role="img" aria-label={`Attacking half of a pitch. The error is largest in the penalty box, close to the goal, and out to one wing. It averages ${points(box)} points in the box and ${points(rest)} on the rest of the pitch.`}>
+    <clipPath id="half-pitch"><path d="M0 0H680V525H0Z" /></clipPath>
+    <g clip-path="url(#half-pitch)">{paths.map((d, i) => <path class={`b${i}`} d={d} />)}</g>
+    <path class="lines" d={lines} />
+    <path class="box" d="M138.4 0V165H541.6V0" />
+  </svg>
+  <div class="key" aria-hidden="true">
+    <svg viewBox="0 0 80 6" preserveAspectRatio="none">{bands.map((_, i) => <rect class={`b${i}`} x={i * 10} width="10.2" height="6" />)}</svg>
+    <span>under 15 points</span><span>45 and more</span>
+  </div>
+  <dl>
+    <div class="hit"><dt>Penalty box</dt><dd class="num">{points(box)} <small>points</small></dd></div>
+    <div><dt>Rest of the pitch</dt><dd class="num">{points(rest)} <small>points</small></dd></div>
+  </dl>
+  <figcaption class="viz-note">Average gap between control estimated from video and from annotated positions, in percentage points, whichever team gains. {map.frames} frames from {pitchControlSample.clipsEvaluated} set pieces. Data: SoccerNet GSR. <a href={thesisErrorMap.url}>Source</a></figcaption>
+</figure>
+
+<style>
+  .chart-title { font-weight: 550; margin-bottom: var(--space-4); }
+  .map { width: 100%; }
+  /* One hue, dark to light, ending at the alert colour that marks the penalty box in the table chart. */
+  .b0 { fill: #14211b; } .b1 { fill: #2e2c22; } .b2 { fill: #4c3627; } .b3 { fill: #70452f; }
+  .b4 { fill: #97583a; } .b5 { fill: #bb6d48; } .b6 { fill: #de8559; } .b7 { fill: #ffa678; }
+  .lines { fill: none; stroke: #fff; stroke-opacity: 0.4; stroke-width: 2.4; }
+  .box { fill: none; stroke: #fff; stroke-width: 3.4; }
+  .key { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-3); margin-top: var(--space-3); font-size: var(--text-xs); }
+  .key svg { flex: 0 0 100%; height: 6px; }
+  dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--gap); margin: var(--space-5) 0 var(--space-4); }
+  dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+  dt { font-size: var(--text-sm); }
+  dd { font-size: clamp(1.75rem, 1.2rem + 1.7vw, 2.75rem); font-weight: 600; letter-spacing: -0.045em; line-height: 1.1; }
+  small { font-size: var(--text-sm); font-weight: 400; letter-spacing: 0; }
+  .hit dd { color: var(--data-alert); }
+</style>

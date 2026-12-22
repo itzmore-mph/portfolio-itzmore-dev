@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 // 720 px approximates 1440 px at 200% zoom.
-const widths = [360, 390, 720, 768, 1440];
+const widths = [360, 390, 720, 768, 1024, 1280, 1440];
 
 const casePaths = ['laimer', 'body-intelligence', 'pitch-control', 'blindside', 'scouting', 'opticalpitch'].map((id) => `/projects/${id}/`);
 

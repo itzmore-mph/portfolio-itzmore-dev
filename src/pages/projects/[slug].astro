@@ -1,139 +1,250 @@
 ---
-import { linkTag } from '../../lib/links';
 /**
- * Case page for every published (non-draft) project. Structure is shared; the evidence figure is per case.
+ * Case page for every published project. The reading order is shared (summary, main visualisation, question,
+ * findings, use, method, limits, sources). Ground, layout and figures differ per case and are set in `views`.
  */
+import { Picture } from 'astro:assets';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import StatusLabel from '../../components/StatusLabel.astro';
 import LaimerComparison from '../../components/LaimerComparison.astro';
+import CameraToDecision from '../../components/CameraToDecision.astro';
+import CaseImage from '../../components/CaseImage.astro';
+import PressingSequence from '../../components/figures/PressingSequence.astro';
+import ControlError from '../../components/figures/ControlError.astro';
+import HeadScan from '../../components/figures/HeadScan.astro';
+import OpticalPitchStages from '../../components/figures/OpticalPitchStages.astro';
+import PressureMap from '../../components/figures/PressureMap.astro';
 import AwiByPosition from '../../components/figures/AwiByPosition.astro';
 import PitchControlEvidence from '../../components/figures/PitchControlEvidence.astro';
 import BlindsideKappa from '../../components/figures/BlindsideKappa.astro';
 import ScoutReportAnatomy from '../../components/figures/ScoutReportAnatomy.astro';
 import OpticalPitchPhase1 from '../../components/figures/OpticalPitchPhase1.astro';
-import CvLink from '../../components/CvLink.astro';
-import CaseImage from '../../components/CaseImage.astro';
 import { caseImages } from '../../data/case-images';
+import { eventPhoto } from '../../data/photos';
 import { laimerSample } from '../../data/charts/laimer-pressing';
 import { awiSample } from '../../data/charts/body-intelligence-awi';
 import { pitchControlSample } from '../../data/charts/pitch-control-validation';
 import { blindsideFacts } from '../../data/charts/blindside-kappa';
 import { phase1Sample } from '../../data/charts/opticalpitch-phase1';
+import { linkTag } from '../../lib/links';
 import { site } from '../../data/site';
 
 export async function getStaticPaths() {
   const entries = await getCollection('projects', (e) => !e.data.draft);
-  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry, all: entries } }));
 }
 
-interface Props { entry: CollectionEntry<'projects'> }
-const { entry } = Astro.props;
+interface Props { entry: CollectionEntry<'projects'>; all: CollectionEntry<'projects'>[] }
+const { entry, all } = Astro.props;
 const d = entry.data;
+const id = entry.id;
 const { Content } = await render(entry);
-// One evidence figure per case, each reading its own reviewed data file.
-const figures: Record<string, (props: { withTable?: boolean }) => unknown> = {
-  laimer: LaimerComparison,
-  'body-intelligence': AwiByPosition,
-  'pitch-control': PitchControlEvidence,
-  blindside: BlindsideKappa,
-  scouting: ScoutReportAnatomy,
-  opticalpitch: OpticalPitchPhase1,
+
+const views: Record<string, { ground: string; layout: 'stack' | 'split'; sample: string }> = {
+  blindside: { ground: 'dark', layout: 'stack', sample: `${blindsideFacts.engagements.toLocaleString('en-GB')} presses in ${blindsideFacts.matches} A-League matches` },
+  'pitch-control': { ground: 'dark on-pitch', layout: 'split', sample: `${pitchControlSample.clipsProcessed} set pieces processed, ${pitchControlSample.clipsEvaluated} evaluated over ${pitchControlSample.framesEvaluated} frames` },
+  laimer: { ground: 'paper', layout: 'split', sample: `${laimerSample.matches} matches, ${laimerSample.minutes} minutes, compared with ${laimerSample.cohort}` },
+  'body-intelligence': { ground: 'dark', layout: 'stack', sample: `${awiSample.matches} Bundesliga matches, ${awiSample.activeRows} player-halves tracked for at least ${awiSample.coverageMin}% of the half` },
+  opticalpitch: { ground: 'dark on-pitch', layout: 'stack', sample: `${phase1Sample.clips} SoccerNet test clips from ${phase1Sample.games} games` },
+  scouting: { ground: 'paper', layout: 'split', sample: 'One fictional player and a fictional league export' },
 };
-const Figure = figures[entry.id];
-if (!Figure) throw new Error(`Published case "${entry.id}" has no evidence figure.`);
-const samples: Record<string, string> = {
-  laimer: `${laimerSample.matches} matches, ${laimerSample.minutes} minutes. ${laimerSample.cohort}.`,
-  'body-intelligence': `${awiSample.matches} Bundesliga matches, ${awiSample.phaseRows} player-halves, ${awiSample.activeRows} of them tracked for at least ${awiSample.coverageMin}% of the half.`,
-  'pitch-control': `${pitchControlSample.clipsProcessed} set pieces processed, ${pitchControlSample.clipsEvaluated} evaluated, ${pitchControlSample.framesEvaluated} frames. About ${pitchControlSample.effectiveN} effective observations.`,
-  blindside: `${blindsideFacts.engagements.toLocaleString('en-GB')} on-ball engagements in ${blindsideFacts.matches} matches.`,
-  scouting: 'One fictional player and a fictional league export. No real player data.',
-  opticalpitch: `${phase1Sample.clips} SoccerNet test clips from ${phase1Sample.games} games, read once.`,
-};
+const view = views[id];
+if (!view) throw new Error(`Published case "${id}" has no view.`);
+const image = caseImages[id];
+const related = d.related?.map((r) => all.find((e) => e.id === r)!) ?? [];
 ---
-<BaseLayout title={`${d.question} · ${site.name}`} description={d.teaser}>
+<BaseLayout title={`${d.title} · ${site.name}, ${site.role}`} description={d.teaser}>
   <article class="case">
-    <header class="wrap head">
-      <p class="label"><a href="/projects/">Projects</a> / {d.kicker} · <StatusLabel status={d.status} /></p>
-      <h1 class="question">{d.question}</h1>
-      <p class="finding">{d.finding}</p>
-      <dl class="meta">
-        <div><dt class="label">For</dt><dd>{d.audience}</dd></div>
-        <div><dt class="label">My role</dt><dd>{d.contribution}</dd></div>
-        <div><dt class="label">Baseline</dt><dd>{d.baseline}</dd></div>
+    <div class:list={['top', view.ground, view.layout]}>
+      <div class="wrap top-grid">
+        <header class="head">
+          <p class="crumb"><a href="/projects/">Work</a> / <span>{d.kicker}</span></p>
+          <h1>{d.title}</h1>
+          <p class="sub">{d.subtitle}</p>
+          <p class="summary">{d.teaser}</p>
+          <p class="status">{d.status}{d.result && <span>{d.result}</span>}</p>
+        </header>
+        <div class="lead" data-lead-visual>
+          {id === 'blindside' && <PressingSequence sequence="slow" />}
+          {id === 'pitch-control' && <ControlError />}
+          {id === 'laimer' && <LaimerComparison withTable />}
+          {id === 'body-intelligence' && <HeadScan />}
+          {id === 'opticalpitch' && <OpticalPitchStages />}
+          {id === 'scouting' && <CaseImage item={image!} />}
+        </div>
+      </div>
+    </div>
+
+    <section class="wrap brief" aria-labelledby="q-h">
+      <div>
+        <h2 id="q-h">The question</h2>
+        <p class="question">{d.question}</p>
+        <p class="finding">{d.finding}</p>
+      </div>
+      <dl class="facts">
+        <div><dt>{d.teamEntry ? 'Our role' : 'My role'}</dt><dd>{d.contribution}</dd></div>
+        <div><dt>Sample</dt><dd>{view.sample}.</dd></div>
+        <div><dt>Useful for</dt><dd>{d.audience}</dd></div>
       </dl>
-    </header>
+    </section>
+
+    <section class="wrap key" aria-labelledby="key-h">
+      <h2 id="key-h">{d.status === 'Workflow template' ? 'What it does' : 'Key findings'}</h2>
+      <ul role="list">
+        {d.keyFindings?.map((k) => <li><p class="value">{k.value}</p><p>{k.text}</p></li>)}
+      </ul>
+      <div class="action"><h3>In practice, {d.actionLabel.replace(/^For/, 'for')}</h3><p>{d.action}</p></div>
+    </section>
 
     <div class="wrap evidence">
-      <Figure withTable />
-      <aside class="strip" aria-label="Key facts">
-        {samples[entry.id] && <div><p class="label">Sample</p><p>{samples[entry.id]}</p></div>}
-        <div><p class="label">Main limit</p><p>{d.limits?.[0]}</p></div>
-        {d.result && <div><p class="label">Result</p><p>{d.result}</p></div>}
-        <div><p class="label">{d.actionLabel}</p><p>{d.action}</p></div>
+      {id === 'blindside' && <>
+        <section class="band dark" aria-labelledby="run-h">
+          <h2 id="run-h">The same comparison with a running carrier</h2>
+          <p class="intro">At 4.6 m/s the carrier faces the way they run. Both labels call this press blind-side.</p>
+          <PressingSequence sequence="running" />
+        </section>
+        <div class="two"><BlindsideKappa withTable /><CaseImage item={image!} /></div>
+      </>}
+      {id === 'pitch-control' && <>
+        <PitchControlEvidence />
+        <section class="band dark" aria-labelledby="cam-h">
+          <h2 id="cam-h">Why camera coverage matters</h2>
+          <p class="intro">Broadcast cameras follow the ball. A run that starts outside the frame is missing from the data, whatever the model does afterwards.</p>
+          <CameraToDecision />
+        </section>
+      </>}
+      {id === 'laimer' && <div class="two"><PressureMap /><CaseImage item={image!} /></div>}
+      {id === 'body-intelligence' && <>
+        <AwiByPosition />
+        <figure class="photo">
+          <Picture src={eventPhoto.image} alt={eventPhoto.alt} formats={['avif', 'webp']} widths={[480, 800, 1200]} sizes="(max-width: 700px) 90vw, 620px" loading="lazy" decoding="async" />
+          <figcaption class="viz-note">{eventPhoto.caption}</figcaption>
+        </figure>
+      </>}
+      {id === 'opticalpitch' && <OpticalPitchPhase1 />}
+      {id === 'scouting' && <ScoutReportAnatomy />}
+    </div>
+
+    <div class="wrap body">
+      <div class="text"><Content /></div>
+      <aside class="limits" aria-labelledby="lim-h">
+        <h2 id="lim-h">Limits</h2>
+        <ul>{d.limits?.map((l) => <li>{l}</li>)}</ul>
       </aside>
     </div>
 
-    {caseImages[entry.id] && (
-      <div class="wrap shot-wrap">
-        <CaseImage item={caseImages[entry.id]!} />
-      </div>
-    )}
-
-    <div class="wrap body prose">
-      <Content />
-
-      <h2>{d.teamEntry ? 'How we checked it' : 'How I checked it'}</h2>
-      <ul>{d.validation?.map((v) => <li>{v}</li>)}</ul>
-
-      <h2>Limits</h2>
-      <ul>{d.limits?.map((l) => <li>{l}</li>)}</ul>
-
-      <h2>Data and sources</h2>
-      <p>{d.dataRights}</p>
-      <ul class="sources">
-        {d.sources?.map((s) => (
-          <li>{s.url ? <a href={s.url}>{s.label}</a> : s.label} <span class="label">commit {s.commit?.slice(0, 7)}{s.private && ' · private repository'} · reviewed {s.reviewedOn}</span></li>
-        ))}
-      </ul>
-
-      <p class="link-row">{d.links.map((l) => <a href={l.href}>{l.label} <span class="ext">{linkTag(l)}</span></a>)}</p>
+    <div class="wrap details">
+      <details class="more">
+        <summary><h2>{d.teamEntry ? 'How we checked it' : 'How I checked it'}</h2></summary>
+        <div class="in">
+          <p><strong>Baseline.</strong> {d.baseline}</p>
+          <ul>{d.validation?.map((v) => <li>{v}</li>)}</ul>
+        </div>
+      </details>
+      <details class="more">
+        <summary><h2>Data and sources</h2></summary>
+        <div class="in">
+          <p>{d.dataRights}</p>
+          <ul role="list" class="sources">
+            {d.sources?.map((s) => (
+              <li>{s.url ? <a href={s.url}>{s.label}</a> : s.label} <span class="mono muted">commit {s.commit?.slice(0, 7)}{s.private && ', private repository'}, reviewed {s.reviewedOn}</span></li>
+            ))}
+          </ul>
+        </div>
+      </details>
+      <p class="links project-links">{d.links.map((l) => <a class="go" href={l.href} aria-label={`${l.label} (${linkTag(l).replace(' ↗', '').replace('↗', 'external')})`}>{l.label}</a>)}</p>
     </div>
 
-    <footer class="wrap next">
-      <p>Hiring a football data scientist?</p>
-      <p class="actions"><a class="btn btn-primary" href={`mailto:${site.email}`}>Email me</a><CvLink variant="secondary" /></p>
-    </footer>
+    <nav class="wrap related" aria-labelledby="rel-h">
+      <h2 id="rel-h">Related projects</h2>
+      <ul role="list">
+        {related.map((r) => <li><a href={`/projects/${r.id}/`}><strong>{r.data.title}</strong><span>{r.data.subtitle}</span></a></li>)}
+      </ul>
+    </nav>
   </article>
 </BaseLayout>
 
 <style>
-  .head { padding: var(--space-8) 0 var(--space-6); }
-  .head .label a { text-decoration: none; }
-  .head .label a:hover { text-decoration: underline; }
-  h1 { font-size: var(--step-5); max-width: 18ch; margin: var(--space-4) 0 var(--space-5); }
-  .finding { font-size: var(--step-1); max-width: 56ch; margin-bottom: var(--space-6); }
-  .meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-5); border-top: 2px solid var(--ink); padding-top: var(--space-4); font-size: 0.9375rem; }
-  .meta dt { margin-bottom: var(--space-1); }
-  .evidence { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--space-6); align-items: start; padding-bottom: var(--space-7); }
-  .strip { display: grid; gap: var(--space-4); border-top: 1px solid var(--ink); padding-top: var(--space-4); font-size: 0.9375rem; }
-  .strip .label { margin-bottom: 2px; }
-  .shot-wrap { padding-bottom: var(--space-6); }
-  .body { padding-bottom: var(--space-7); }
-  .body :global(h2), .body h2 { font: 400 var(--step-2) / 1.2 var(--font-question); margin: var(--space-7) 0 var(--space-3); }
-  .body :global(p) { margin-bottom: var(--space-4); }
-  .body :global(ul) { padding-left: 1.2em; margin-bottom: var(--space-4); }
-  .body :global(li) { margin-bottom: var(--space-2); }
-  .body :global(table) { width: 100%; font-size: 0.9375rem; margin: var(--space-4) 0; }
-  .body :global(th), .body :global(td) { text-align: left; vertical-align: top; padding: var(--space-2) var(--space-3) var(--space-2) 0; border-bottom: 1px solid var(--rule); }
-  .body :global(thead th) { font: 0.75rem var(--font-label); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); }
-  .sources { list-style: none; padding: 0 !important; }
-  .sources .label { display: block; }
-  .next { border-top: 2px solid var(--ink); padding: var(--space-6) 0 var(--space-8); }
-  .next p:first-child { font: italic 400 var(--step-2) / 1.2 var(--font-question); margin-bottom: var(--space-4); }
-  .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
-  @media (max-width: 780px) {
-    .head { padding: var(--space-6) 0 var(--space-5); }
-    .meta, .evidence { grid-template-columns: 1fr; }
+  .top { padding: var(--space-7) 0 var(--space-8); }
+  .paper { background: var(--surface); --bg-card: var(--surface); border-bottom: 1px solid var(--line); }
+  .top-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-7) var(--gap); }
+  .crumb { font-size: var(--text-sm); color: var(--muted); margin-bottom: var(--space-5); }
+  .crumb a { display: inline-flex; align-items: center; min-height: 32px; color: var(--fg); }
+  h1 { font-size: clamp(2.375rem, 1.6rem + 3.2vw, 4.5rem); letter-spacing: -0.05em; line-height: 0.98; }
+  .sub { font-size: var(--text-xl); font-weight: 500; letter-spacing: -0.02em; line-height: 1.3; margin-top: var(--space-4); }
+  .summary { font-size: var(--text-lg); line-height: 1.5; max-width: 58ch; margin-top: var(--space-5); }
+  .status { font-size: var(--text-sm); color: var(--muted); margin-top: var(--space-4); }
+  .status span::before { content: ' · '; }
+  @media (min-width: 1000px) {
+    .split .top-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-8); align-items: start; }
+    .split .head { position: sticky; top: calc(var(--header) + var(--space-7)); }
+    .stack .head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0 var(--gap); }
+    .stack .crumb { grid-column: 1 / -1; }
+    .stack .sub { grid-column: 1; }
+    .stack .summary { grid-column: 2; grid-row: 2 / span 2; margin-top: 0; }
+    .stack .status { grid-column: 2; }
   }
+
+  h2 { font-size: var(--text-2xl); }
+  .brief { display: grid; gap: var(--space-6) var(--gap); padding: var(--space-8) 0; }
+  .brief h2, .key h2 { font-size: var(--text-lg); letter-spacing: -0.02em; }
+  .question { font-size: var(--text-2xl); font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; max-width: 26ch; margin: var(--space-3) 0 var(--space-5); text-wrap: balance; }
+  .finding { font-size: var(--text-lg); max-width: 58ch; }
+  .facts { font-size: var(--text-sm); border-top: 1px solid var(--line); align-self: start; }
+  .facts div { padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+  .facts dt { font-weight: 600; }
+  .facts dd { color: var(--muted); }
+
+  .key ul { display: grid; gap: var(--space-5) var(--gap); margin-top: var(--space-4); }
+  .key li { border-top: 3px solid var(--fg); padding-top: var(--space-4); max-width: 44ch; }
+  .value { font-size: var(--text-2xl); font-weight: 600; letter-spacing: -0.045em; line-height: 1.1; margin-bottom: var(--space-2); }
+  .action { margin-top: var(--space-7); padding: var(--space-5) clamp(18px, 2.4vw, 32px); background: #e6eee6; }
+  .action h3 { font-size: var(--text-lg); margin-bottom: var(--space-2); }
+  .action p { max-width: 72ch; }
+
+  .evidence { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); padding: var(--space-8) 0; }
+  .evidence > :global(figure) { max-width: 920px; }
+  .band { padding: clamp(20px, 3.4vw, 56px); }
+  .intro { max-width: 58ch; margin: var(--space-3) 0 var(--space-6); }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-7) var(--gap); align-items: start; }
+
+  .body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-7) var(--gap); }
+  .text { max-width: var(--prose); }
+  .text :global(h2) { font-size: var(--text-xl); margin: var(--space-7) 0 var(--space-3); }
+  .text :global(h2:first-child) { margin-top: 0; }
+  .text :global(p), .text :global(ol), .text :global(ul) { margin-bottom: var(--space-4); }
+  .text :global(ol), .text :global(ul), .limits ul, .in ul:not(.sources) { padding-left: 1.2em; }
+  .text :global(li) { margin-bottom: var(--space-1); }
+  .text :global(table) { width: 100%; margin-bottom: var(--space-5); font-size: var(--text-sm); }
+  .text :global(th), .text :global(td) { text-align: left; vertical-align: top; padding: 10px var(--space-4) 10px 0; border-bottom: 1px solid var(--line); }
+  .text :global(th) { color: var(--muted); font-weight: 500; }
+  .text :global(td:first-child) { font-weight: 600; }
+  .text :global(code) { font: 0.9em var(--font-mono); }
+  .limits { font-size: var(--text-sm); align-self: start; border-top: 3px solid var(--fg); padding-top: var(--space-4); }
+  .limits h2 { font-size: var(--text-xl); margin-bottom: var(--space-3); }
+  .limits li { margin-bottom: var(--space-3); }
+
+  .details { padding: var(--space-8) 0; }
+  .details h2 { font-size: var(--text-lg); letter-spacing: -0.02em; }
+  .in { max-width: 78ch; padding: 0 0 var(--space-5); }
+  .in p, .in li { margin-bottom: var(--space-3); }
+  .sources li { display: grid; }
+  .project-links { margin-top: var(--space-5); }
+
+  .related { padding: 0 0 var(--space-9); }
+  .related h2 { font-size: var(--text-xl); }
+  .related ul { display: grid; gap: 0 var(--gap); margin-top: var(--space-4); }
+  .related a { display: grid; padding: var(--space-4) 0; border-top: 1px solid var(--line); text-decoration: none; }
+  .related strong { font-size: var(--text-xl); font-weight: 600; letter-spacing: -0.03em; }
+  .related a:hover strong { text-decoration: underline; text-decoration-thickness: 1px; }
+  .related span { color: var(--muted); }
+
+  @media (min-width: 1000px) {
+    .brief, .body { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: var(--space-8); }
+    .key ul { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+    .two, .related ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .two { gap: var(--space-8); }
+  }
+  .evidence > .photo { max-width: 620px; }
+  .photo figcaption { margin-top: var(--space-3); }
 </style>

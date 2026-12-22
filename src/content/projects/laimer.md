@@ -1,16 +1,23 @@
 ---
-title: Konrad Laimer pressing analysis
-order: 1
-kicker: Coaching report · EURO 2024
-question: What sets Konrad Laimer’s pressing apart?
-teaser: He ranked 7th of 55 midfielders for pressing volume. Austria won the ball back within five seconds after 8 of his 61 pressures, close to the midfield median. His edge is workload, not hit rate.
+title: Konrad Laimer Pressing Analysis
+order: 3
+kicker: Player analysis
+question: How often did Laimer press at EURO 2024, and how often did Austria win the ball back straight after?
+teaser: Laimer pressed more often than most midfielders at EURO 2024, ranking 7th of 55. Austria regained the ball within five seconds after 13.1% of those presses, close to the midfield median.
+subtitle: Pressing volume and quick regains at EURO 2024
+tags: [Event data, Pressing, Coach report]
+keyFindings:
+  - { value: 7th of 55, text: 'midfielders for pressing volume, with 24.3 adjusted pressures per 90 against a median of 15.9.' }
+  - { value: 13.1%, text: 'of his pressures led to a team regain within five seconds, 8 of 61. The median is 15.0%.' }
+  - { value: 4 matches, text: 'cannot separate his regain rate from the median. The 95% interval runs from 6.8% to 23.8%.' }
+related: [blindside, scouting]
 category: [coaching]
 status: Course project
 draft: false
 audience: Coaches and heads of analysis assessing a midfielder’s pressing.
-contribution: Sole author of the question, hypotheses, regain rule, analysis, validation and the two-page coach report. Project 1 of Twelve Football’s Soccermatics Pro course.
-finding: Laimer presses at a volume few midfielders reach, 7th of 55. Quick regains follow his pressures at a typical rate, 30th of 55, and four matches cannot separate that rate from the median.
-action: Pick him for workload rather than hit rate, judge him together with Nicolas Seiwald, and review on video what his high pressures forced when no regain followed.
+contribution: Sole author of the question, regain rule, analysis, validation and coach report. Project 1 of Twelve Football’s Soccermatics Pro course.
+finding: Laimer’s pressing volume at EURO 2024 was among the highest in midfield. His quick-regain rate was ordinary, and four matches are too few to call it better or worse than that.
+action: Read volume and regain rate separately, and look at Laimer together with Nicolas Seiwald, who pressed just as often. Use video to see what the high presses forced when no regain followed.
 baseline: Median of 55 central and defensive midfielders at EURO 2024 with at least 180 minutes, per 90 and adjusted to 50% possession. Team context from all 24 teams.
 dataRights: Hudl StatsBomb Open Data, used under the StatsBomb Open Data terms with attribution on every figure. No proprietary data.
 validation:
@@ -39,30 +46,27 @@ links:
   - { label: Method and notebook, href: 'https://github.com/itzmore-mph/laimer-pressing-analysis', kind: code }
 ---
 
-## Two measures, two different stories
+## Volume and regains
 
-Pressing volume counts how often Laimer closed down an opponent who had the ball. The quick-regain rate asks how often Austria then won the ball within five seconds. The two measures rank him 7th and 30th of 55 midfielders.
+The volume measure counts how often Laimer closed down an opponent on the ball, adjusted to equal possession. The regain rate asks how often Austria then won the ball within five seconds.
 
-The volume is clear: 24.3 adjusted pressures per 90 against a median of 15.9. The rate is not. Eight regains from 61 pressures give 13.1%, and one regain more or fewer moves that by about 1.6 percentage points. The interval around his rate includes the median, so the data does not show that he is better or worse than a typical midfielder at winning the ball back. It only shows that four matches cannot tell.
+One regain more or fewer moves his rate by about 1.6 percentage points. That is why the chart shows an interval and lets you try 7 or 9 regains instead of 8.
 
-## A team outcome, not individual credit
-
-A quick regain belongs to the team. Laimer made the ball-winning action himself in four of the eight. His pressure may have forced the pass that a teammate intercepted, or the regain may have happened despite it. Event data cannot separate the two.
+A quick regain also belongs to the team. Laimer made the ball-winning action himself in four of the eight. In the others his pressure may have forced the mistake, or the regain may have happened anyway. Event data cannot tell the two apart.
 
 ## The team around him
 
-Austria pressed more than almost anyone at the tournament: 3rd of 24 teams for adjusted volume, behind only Croatia and Spain. Inside that system Laimer was 3rd of 12 Austrian outfield players, and Nicolas Seiwald pressed just as much (24.4 per 90, 15.2% regain rate). For a coach this means judging him as part of a high-volume pair, not as a lone outlier.
+Austria ranked 3rd of 24 teams for adjusted pressing volume, behind Croatia and Spain. Within the squad, Laimer was 3rd of 12 outfield players. Nicolas Seiwald had almost the same volume (24.4 per 90) and a 15.2% regain rate.
 
 ## What I would check on video
 
-Four of the eight quick regains came in one 37-minute spell on the right wing against France. That looks striking, but midfielders regain at a similar rate in every third of the pitch, so it is a lead, not a pattern. I would review those sequences together with the unsuccessful pressures: who closed the next passing lane, how the support angles behind him looked, and whether his high pressures forced long balls or rushed decisions without an immediate regain. The report appendix lists the eight regains with match clock times.
+Four of the eight regains came in one 37-minute spell on the right wing against France. Midfielders regain at a similar rate in every third of the pitch, so I would treat that as something to look at, not as a pattern. The report lists all eight with match clock times. I would watch them next to the presses that led nowhere: who closed the next pass, and whether the press forced a long ball.
 
-## How the measures are defined
+## Definitions
 
 | Term | Definition |
 |---|---|
-| Pressure | StatsBomb *Pressure* event: a player closes down an opponent who is receiving, carrying or releasing the ball. It need not win the ball. |
-| Quick regain | After a pressure made while the opponent has the ball, the pressing team wins the ball within 5 seconds and starts the next possession, with no opponent shot in between. |
-| Quick-regain rate | Pressures followed by a quick regain, divided by pressures made while the opponent had the ball. |
+| Pressure | StatsBomb *Pressure* event: a player closes down an opponent who is receiving, carrying or releasing the ball. |
+| Quick regain | After a pressure made while the opponent has the ball, the pressing team wins it within 5 seconds and starts the next possession, with no opponent shot in between. |
 | Possession adjustment | Per match: pressures × 0.5 / the opponent’s share of passes. |
 | Comparison group | Players whose most frequent position was central or defensive midfield, with at least 180 minutes (n = 55). |

@@ -1,16 +1,22 @@
 ---
 title: Scout Report Kit
-order: 5
-kicker: Recruitment workflow
-question: How much of a scout report can be automated?
-teaser: A template that turns Wyscout exports into two-page reports, while the scout’s video judgement stays in writing. Demo with a fictional player.
+order: 6
+kicker: Recruitment tool
+question: Which parts of a scouting report can be filled in from data, and which need a scout?
+teaser: A template that turns a Wyscout export into a two-page player report. Data fills in the profile and comparisons. Ratings, projection and recommendation stay with the scout.
+subtitle: Two-page player reports from Wyscout exports
+tags: [Scouting, Python, Reporting]
+keyFindings:
+  - { value: 2 pages, text: 'one with the recommendation for a sporting director, one with the evidence behind it.' }
+  - { value: Never drafted, text: 'ratings, projection, fit and next step stay empty until the scout has watched the player.' }
+related: [laimer, body-intelligence]
 category: [recruitment]
 status: Workflow template
 draft: false
 audience: Recruitment staff, heads of scouting and sporting directors.
-contribution: Sole author of the template, covering the report design, the data pipeline, the role score, the drafting rules and the fictional demo.
-finding: A scout report splits into what an export can compute (percentiles, role score, comparison players, factual risks) and what only video can supply (ratings, projection, fit, traits). The template drafts the first and never drafts the second.
-action: Read page one as the scout’s decision and page two as its evidence. Treat every percentile as a statement about the comparison pool, and ask which pool was used before comparing two reports.
+contribution: Sole author of the report design, data pipeline, role score, drafting rules and fictional demo.
+finding: The template computes percentiles, a role score and comparison players from the export. Everything that needs video is left for the scout and is visibly marked until it is written.
+action: Read page one as the scout’s decision and page two as the evidence. Before comparing two reports, check which comparison group each one used.
 actionLabel: For recruitment
 baseline: Each metric is ranked against a comparison pool the scout chooses, made of players in the listed leagues and the same position group above a minutes threshold. A percentile of 50 is the pool average.
 dataRights: Wyscout data is licensed, so real exports, real reports and personal settings are kept out of the repository. The public demo uses a fictional player and a fictional league export.
@@ -38,24 +44,16 @@ links:
   - { label: Code and demo, href: 'https://github.com/itzmore-mph/scout-report-template', kind: code }
 ---
 
-## Two pages, two readers
+## Two scales
 
-A recruitment meeting needs a decision first and evidence second. Page one works on its own for a sporting director: recommendation, current and potential rating against the club’s level, projection, fit and next step, with a data profile alongside. Page two is for the people who will challenge it: grades in four areas, a log of the matches watched with an evidence rating, scatter plots against comparison players, traits with clip references, and each interpretation tagged “Video + data”, “Video only” or “Data only”.
-
-The demo player, Jonas Brandt, is fictional, and so are the clubs and the league. The diagram shows where each block comes from. It is not a screenshot and shows no percentiles.
-
-## Where the scout decides, and where the pool decides
-
-Everything the scout grades uses one scale from 1 to 7, measured against the club’s own level, so a 4 means good enough for this club. Everything computed from data uses 0 to 100, measured against the comparison pool, so a 90 means better than most players in that pool, in that league and role. The two scales answer different questions and the report never mixes them.
-
-The template fills in the parts that an export can support and leaves the rest visibly empty. A scout cannot accidentally send a report whose projection was written by the data.
+Everything the scout grades runs from 1 to 7, measured against the club’s own level. A 4 means good enough for this club. Everything computed from data runs from 0 to 100, measured against the comparison group. A 90 means better than most players in that group, league and role. The report keeps the two apart.
 
 ## The role score
 
-For each metric of a position template, the role score takes the distance from the pool mean in standard deviations and averages these with the weights of a role, for example a ball-playing centre-back. It is shown as a percentile with a rank. Averaging distances rather than percentiles keeps a clear lead worth more than a narrow one.
+For each metric, the score takes the distance from the group average in standard deviations and weights it for a role, such as a ball-playing centre-back. It is shown as a percentile with a rank.
 
-The data profile is a pizza chart rather than a radar. For one player against one pool, percentiles share a single scale, and the order of the slices does not change the impression.
+The demo player, Jonas Brandt, is fictional, and so are the clubs and the league.
 
-## What I would test before using it on a shortlist
+## Next step
 
-Change one role weight and count how many of the top ten change. Until that has been run, a ranking is a starting point for video, not a result.
+Change one role weight and count how many of the top ten change. Until that has been tested, a ranking is a starting point for video work.

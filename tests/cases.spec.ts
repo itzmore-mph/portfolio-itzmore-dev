@@ -17,18 +17,22 @@ for (const c of published) {
     const res = await page.goto(`/projects/${c.id}/`);
     expect(res?.status()).toBe(200);
     await expect(page.locator('h1')).toHaveCount(1);
-    for (const heading of [/How (I|we) checked it/, /^Limits$/, /^Data and sources$/]) {
+    for (const heading of ['The question', /^(Key findings|What it does)$/, 'Limits', /How (I|we) checked it/, /^Data and sources$/, 'Related projects']) {
       await expect(page.getByRole('heading', { name: heading })).toBeVisible();
     }
-    for (const label of ['For', 'My role', 'Baseline', 'Main limit', 'Sample']) {
-      await expect(page.locator('.label', { hasText: new RegExp(`^${label}$`) }).first()).toBeVisible();
+    for (const label of [/^(My|Our) role$/, 'Sample', 'Useful for']) {
+      await expect(page.locator('.facts dt', { hasText: label })).toBeVisible();
     }
-    await expect(page.locator('.head .status')).toHaveCount(1);
+    await expect(page.locator('.head .status')).toContainText(/^status: (.+)$/m.exec(c.text)![1]!);
+    await expect(page.locator('[data-lead-visual] figure, [data-lead-visual] [data-pressing]').first()).toBeVisible();
+    // Method and sources are folded, and open without a script.
+    await page.getByRole('heading', { name: 'Data and sources' }).click();
+    await expect(page.locator('.sources li').first()).toBeVisible();
     await expect(page.locator('.sources li').first()).toContainText(/commit [0-9a-f]{7}/);
-    // Every evidence figure carries a data table, except the scout report diagram, which shows no numbers.
-    const figure = page.locator('.evidence figure').first();
-    await expect(figure).toBeVisible();
-    if (c.id !== 'scouting') await expect(figure.locator('table')).toHaveCount(1);
+    await page.getByRole('heading', { name: /How (I|we) checked it/ }).click();
+    await expect(page.getByText('Baseline.', { exact: true })).toBeVisible();
+    // Every case with measured results has a data table, the scouting template shows no numbers.
+    if (c.id !== 'scouting') await expect(page.locator('main figure table')).toHaveCount(1);
   });
 }
 
@@ -52,17 +56,17 @@ test('project index lists six cases, category anchors and the archive', async ({
 
 test('homepage teasers link to every published case and to the index', async ({ page }) => {
   await page.goto('/');
-  for (const c of published) await expect(page.locator(`#projects a[href="/projects/${c.id}/"]`).first()).toBeVisible();
+  for (const c of published) await expect(page.locator(`#projects a[href="/projects/${c.id}/"], #building a[href="/projects/${c.id}/"]`).first()).toBeVisible();
   await expect(page.locator('#projects a[href="/projects/"]')).toHaveCount(1);
-  await expect(page.locator('#about a[href="/projects/pitch-control/"]')).toHaveCount(1);
-  await expect(page.locator('#recognition a[href="/projects/body-intelligence/"]')).toHaveCount(1);
 });
 
 test('team entry uses "we" and names no teammate', async ({ page }) => {
   await page.goto('/projects/body-intelligence/');
   await expect(page.getByRole('heading', { name: 'How we checked it' })).toBeVisible();
   await expect(page.locator('main')).not.toContainText('Naly');
-  await expect(page.locator('main')).toContainText('Not a winner');
+  await expect(page.locator('main')).toContainText('Finalist, AWS World Sports Innovation Cup 2026');
+  await expect(page.locator('main')).not.toContainText(/\b(winner|won the (cup|final|competition|challenge|award))\b/i);
+  await expect(page.locator('main')).toContainText('experimental');
 });
 
 test.describe('real project images on case pages', () => {
@@ -103,7 +107,7 @@ test.describe('real project images on case pages', () => {
 test('OpticalPitch links to its website, not to the private repository', async ({ page }) => {
   await page.goto('/projects/opticalpitch/');
   await expect(page.locator('main a[href^="https://opticalpitch.com"]')).toHaveCount(1);
-  await expect(page.locator('main')).toContainText('private repository');
+  await expect(page.locator('main .sources')).toContainText('private repository');
   for (const path of ['/', '/projects/', '/projects/opticalpitch/', '/projects/pitch-control/', '/about/']) {
     await page.goto(path);
     await expect(page.locator('a[href*="github.com/OpticalPitch"]'), path).toHaveCount(0);
@@ -127,7 +131,17 @@ test.describe('without JavaScript', () => {
   for (const c of published) {
     test(`${c.id} renders its figure without JavaScript`, async ({ page }) => {
       await page.goto(`/projects/${c.id}/`);
+      await expect(page.locator('[data-lead-visual] svg, [data-lead-visual] img').first()).toBeVisible();
       await expect(page.locator('.evidence figure').first()).toBeVisible();
     });
   }
+});
+
+test('the camera coverage diagram sits in the pitch control case and is labelled illustrative', async ({ page }) => {
+  await page.goto('/projects/pitch-control/#camera-to-decision');
+  const fig = page.locator('#camera-to-decision');
+  await expect(fig).toBeInViewport();
+  await expect(fig.locator('figcaption')).toContainText('Illustrative corner with invented positions');
+  await expect(fig.locator('svg')).toHaveCount(3);
+  for (const svg of await fig.locator('svg').all()) await expect(svg).toHaveAttribute('aria-hidden', 'true');
 });

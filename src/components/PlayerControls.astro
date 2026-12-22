@@ -1,0 +1,23 @@
+---
+/** Play, replay and time slider for the animated figures. Hidden until the figure's script runs. */
+interface Props { duration: number; still: number; label: string }
+const { duration, still, label } = Astro.props;
+---
+<div class="player" data-controls hidden>
+  <button type="button" class="ctl play" data-play data-state="playing">
+    <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path class="i-pause" d="M2 1H5V11H2ZM7 1H10V11H7Z" /><path class="i-play" d="M2 1L11 6L2 11Z" /></svg>
+    <span data-play-label>Pause</span>
+  </button>
+  <button type="button" class="ctl" data-replay>Replay</button>
+  <input type="range" data-scrub min="0" max={duration} step="0.02" value={still} aria-label={label} />
+</div>
+
+<style>
+  .player { display: flex; align-items: center; gap: var(--space-2); }
+  /* Keeps its space before the script runs, so nothing jumps. */
+  .player[hidden] { display: flex !important; visibility: hidden; }
+  .play { min-width: 96px; }
+  svg { fill: currentColor; }
+  [data-state='playing'] .i-play, [data-state='paused'] .i-pause { display: none; }
+  input { flex: 1; min-width: 60px; height: var(--target); margin: 0 0 0 var(--space-2); accent-color: var(--accent); cursor: pointer; }
+</style>

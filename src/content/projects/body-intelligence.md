@@ -1,18 +1,25 @@
 ---
 title: Football Body Intelligence
 order: 4
-kicker: AWS finalist · 3D skeleton tracking
+kicker: AWS World Sports Innovation Cup
 question: What can 3D skeleton data add to player analysis?
-teaser: Two experimental metrics, AWI for head scanning and PQI for pressing mechanics, from TRACAB 3D skeleton data of five Bundesliga matches.
+teaser: Using 3D skeletons from five Bundesliga matches, we built an experimental measure of how often players turn their head to scan. Scan rates held steady between halves. The entry reached the final of the AWS World Sports Innovation Cup 2026.
+subtitle: Head scanning and pressing posture from 3D skeleton data
+tags: [3D pose data, AWS, Team project]
+keyFindings:
+  - { value: 16.0 per minute, text: 'head scans for defensive midfielders, the highest of all position groups. Goalkeepers are lowest at 5.9.' }
+  - { value: r = 0.854, text: 'between a player’s scan rate in the first and second half, over 69 player-matches.' }
+  - { value: +59%, text: 'scan rate in the five seconds before a pass, compared with the player’s own rate over the half.' }
+related: [blindside, pitch-control]
 category: [tracking]
 status: Competition entry
 draft: false
 teamEntry: true
-result: Finalist, AWS World Sports Innovation Cup 2026. Not a winner.
+result: Finalist, AWS World Sports Innovation Cup 2026.
 audience: Heads of analysis and data teams with access to skeleton or pose tracking.
 contribution: Team entry for Challenge 2, “Unlock the Power of 3D Football Data”. We built the AWS pipeline, both metrics, the tests, the analysis and the dashboard.
-finding: From 3D skeletons we count head scans per minute (AWI). The rate holds between halves (r = 0.854 over 69 player-matches) and follows the expected position order, with defensive midfielders highest and goalkeepers lowest. That shows a consistent measure. It does not show that AWI measures awareness.
-action: Use AWI to compare scanning habits within one position group, never across positions, and confirm on video before calling a player aware or unaware.
+finding: Players differ in how often they turn their head to scan, and they do so consistently from one half to the next. We have not shown that a higher scan rate means better awareness.
+action: Compare scan rates within one position group, not across positions, and use video before drawing a conclusion about a player.
 actionLabel: For the analyst
 baseline: Each value is read against the mean of its position group, from 168 player-halves tracked for at least 50% of the half. Published pre-reception scan rates (Jordet et al., 2020, about 26 per minute in the ten seconds before receiving) serve as a range check, not as a like-for-like baseline.
 dataRights: TRACAB 3D skeleton data of five Bundesliga matches, provided to participants for the competition. Under its data rules derived metrics may be published and raw tracking data may not. This page shows derived, aggregated values only, and the public repository holds no match data or result files.
@@ -46,28 +53,30 @@ links:
   - { label: Competition recap, href: 'https://www.linkedin.com/feed/update/urn:li:activity:7510275272487936000/', kind: video }
 ---
 
-## Two metrics from one skeleton
+## The competition
 
-Optical tracking usually gives a dot per player. TRACAB’s skeleton data adds joints: nose, neck, ears, shoulders, hips and knees, 50 times a second. We used them for two questions a video analyst asks by eye.
+The entry answered Challenge 2, “Unlock the Power of 3D Football Data”. It was one of 138 projects from 370 students at 117 universities. We presented it at the DFB Campus in Frankfurt in June 2026, to a jury from adidas, DFL, AWS and Slalom.
 
-**AWI, the Awareness Index,** counts head scans per minute. The head direction comes from the nose and neck, with the ears as a fallback. A scan is a turn of at least 45° within half a second.
+## The two metrics
 
-**PQI, the Pressure Quality Index,** scores body mechanics while a player presses, from 0 to 100. A press is any spell of at least 0.2 seconds within 5 metres of the ball carrier. The score weights orientation to the carrier at 40%, knee stance at 30% (best at a knee angle of 130°) and distance at 30%.
+TRACAB’s skeleton data adds joints to the usual player position, among them the nose, neck, ears, shoulders, hips and knees, 50 times a second.
 
-Both are experimental. Neither has been checked against what a coach would see on video.
+**AWI (Awareness Index)** counts head scans per minute. A scan is a head turn of at least 45° within half a second. The direction comes from the nose and neck, with the ears as a fallback.
 
-## What the stability number says, and what it does not
+**PQI (Pressure Quality Index)** scores body posture while a player presses, from 0 to 100. It combines orientation to the ball carrier (40%), knee stance (30%) and distance (30%), for every spell of at least 0.2 seconds within 5 metres.
 
-A player who scans a lot in the first half also scans a lot in the second: r = 0.854 across 69 player-matches. That rules out a metric that is mostly noise. It does not rule out a metric that measures the wrong thing consistently, for example head movement that follows the ball rather than looks for space. The rise before passes points towards scanning for a decision, but it is the same data, not a second source.
+Both are experimental, and neither has been compared with a coach’s view of the same scenes.
 
-## Scanning and pressing are different skills
+## What the results mean
 
-Across all 198 player-halves where both are defined, AWI and PQI barely move together (r = −0.11). With the same coverage filter as the stability check the relationship is significant but still weak (r = −0.25). Knowing how often a player scans tells you little about how that player presses, so the two should be read side by side, not combined into one score.
+A stable value between halves rules out a measure that is mostly noise. The measure could still be consistent about the wrong thing, such as heads following the ball. The rise before passes suggests scanning for a decision, but it comes from the same data.
 
-## Built to run a season
+Scanning and pressing posture are only weakly related (r = −0.11 over 198 player-halves, r = −0.25 with the stricter coverage filter). We would read them side by side and not merge them into one score.
 
-Each match is about 4 GB of skeleton data, about 141 million data points. The pipeline streams it from S3 and runs ten SageMaker jobs in parallel, one per match and metric, and finished the five matches in 15 to 20 minutes end to end. A full season would mean more jobs, not new code. Cost per season has not been measured.
+## Processing
 
-## What I would check next
+Each match is about 4 GB, or 141 million data points. The pipeline reads it from S3 and runs ten SageMaker jobs in parallel. Five matches took 15 to 20 minutes. We have not measured the cost of a full season.
 
-Hand-code scans on video for a sample of player-halves in every position group and compare them with AWI. Then join the pre-pass scans to pass outcomes, to see whether more scanning before a pass goes with better passes. Until then, AWI is a screening signal for the video room, not a rating.
+## Next step
+
+Code head scans by hand on video for players from every position group and compare them with AWI.
