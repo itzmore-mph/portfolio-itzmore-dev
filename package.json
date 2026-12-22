@@ -14,7 +14,7 @@
     "test": "playwright test",
     "test:unit": "UNIT=1 playwright test tests/schema.spec.ts tests/data.spec.ts",
     "validate:html": "html-validate \"dist/**/*.html\"",
-    "links": "linkinator ./dist --recurse --skip \"^https://itzmore\\\\.dev\" --skip \"^https://medium\\\\.com\"",
+    "links": "linkinator ./dist --recurse --skip \"^https://medium\\\\.com\"",
     "og:render": "\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --headless=new --hide-scrollbars --allow-file-access-from-files --window-size=1200,630 --screenshot=public/og/default.png \"file://$PWD/scripts/og/default.html\"",
     "assets:excluded": "node scripts/check-excluded-assets.mjs",
     "verify": "npm run check && npm run build && npm run assets:excluded && npm run validate:html && npm run links && npm run test"

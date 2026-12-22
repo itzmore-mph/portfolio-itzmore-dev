@@ -64,7 +64,7 @@ Release checks: `npm run verify`, then Lighthouse (command above). After a deplo
 - The pitch control and Body Intelligence pages show original schematics and aggregates only. No SoccerNet frames, video-derived positions or raw TRACAB data are used.
 - Medium often blocks automated requests (403), so the Medium link is skipped by `npm run links`. A manual curl with a browser user agent returned 200 on 2026-12-22.
 - LinkedIn answers automated requests with status 999; check the profile link by hand.
-- `https://itzmore.dev/...` URLs (canonical, og:image) are skipped by the link check until the site is deployed.
+- `npm run links` also checks the `https://itzmore.dev/...` URLs (canonical, og:image, sitemap) against the live site, so it needs network access and reports links that are not deployed yet.
 - `npm audit` reports moderate advisories in build-time dependencies (via astro and linkinator). The static output ships no runtime JavaScript dependencies beyond the bundled comparison script.
 - Impressum and privacy text are written for Netlify hosting and have not had a legal review. The privacy text assumes the "Powered by Netlify" badge is switched off (Project configuration > General > Powered by Netlify badge). On the free plan this is only possible for teams created before 2026-10-30. With the badge on, the CSP blocks its script, every page logs two console errors and the privacy text would need a sentence on local storage.
 - `public/cv.pdf` is supplied by Moritz and contains his phone number and portrait by choice. The site itself shows no phone number (`tests/pages.spec.ts`).
