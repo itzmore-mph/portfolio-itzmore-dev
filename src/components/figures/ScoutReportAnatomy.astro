@@ -1,0 +1,60 @@
+---
+/**
+ * The two report pages as a labelled diagram. Every block names its source in text, not by colour alone.
+ * The demo player is fictional; the label says so at the top and in the caption.
+ */
+import { reportPages, sourceLabel, scoutSources, type BlockSource } from '../../data/scout-report-anatomy';
+
+const order: BlockSource[] = ['scout', 'cohort', 'facts'];
+---
+<figure class="srk plate" data-scout-anatomy>
+  <p class="fictional label">Fictional demo · Jonas Brandt, the clubs and the league do not exist</p>
+  <ul role="list" class="legend" aria-label="Block sources">
+    {order.map((s) => <li class={`key is-${s}`}><span class="swatch" aria-hidden="true"></span>{sourceLabel[s]}</li>)}
+  </ul>
+  <div class="pages">
+    {reportPages.map((p) => (
+      <section class="page" aria-label={`${p.page}: ${p.purpose}`}>
+        <p class="label page-name">{p.page}</p>
+        <p class="purpose">{p.purpose}</p>
+        <ul role="list" class="blocks">
+          {p.blocks.map((b) => (
+            <li class={`block is-${b.source}`}>
+              <p class="block-title">{b.title} <span class="tag">{sourceLabel[b.source]}</span></p>
+              {b.demo && <p class="demo"><span class="demo-tag">Fictional demo</span> {b.demo}</p>}
+              {b.note && <p class="note">{b.note}</p>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+  <figcaption>
+    Structure of the generated report, rebuilt as a diagram from the README and the fictional demo file. Not a screenshot; no percentile or role score is shown. <a href={scoutSources[0].url}>Source</a>
+  </figcaption>
+</figure>
+
+<style>
+  .srk { padding: var(--space-5); }
+  .fictional { color: var(--warm) !important; margin-bottom: var(--space-3); }
+  .legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); font-size: 0.8125rem; margin-bottom: var(--space-4); }
+  .key { display: inline-flex; align-items: center; gap: 8px; }
+  .swatch { width: 18px; height: 12px; border: 2px solid var(--plate-muted); }
+  .key.is-scout .swatch, .block.is-scout { border-color: var(--select); }
+  .key.is-cohort .swatch, .block.is-cohort { border-style: dashed; border-color: var(--warm); }
+  .key.is-facts .swatch, .block.is-facts { border-color: var(--plate-rule); }
+  .pages { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+  .page { background: var(--plate-deep); padding: var(--space-4); }
+  .page-name { margin-bottom: 2px; }
+  .purpose { font: italic 1.0625rem / 1.3 var(--font-question); margin-bottom: var(--space-3); }
+  .blocks { display: grid; gap: var(--space-2); }
+  .block { border: 2px solid; padding: 8px 10px; }
+  .block-title { font-weight: 700; font-size: 0.9375rem; line-height: 1.3; }
+  .tag { display: block; font: 400 0.6875rem / 1.6 var(--font-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--plate-muted); }
+  .demo { font-size: 0.875rem; margin-top: 4px; }
+  .demo-tag { font: 0.6875rem var(--font-label); color: var(--warm); text-transform: uppercase; letter-spacing: 0.06em; margin-right: 4px; }
+  .note { font-size: 0.8125rem; color: var(--plate-muted); margin-top: 2px; }
+  figcaption { font: 0.75rem / 1.6 var(--font-label); color: var(--plate-muted); margin-top: var(--space-4); }
+  figcaption a { color: var(--plate-ink); }
+  @media (max-width: 780px) { .srk { padding: var(--space-4) 14px; } .pages { grid-template-columns: 1fr; } }
+</style>

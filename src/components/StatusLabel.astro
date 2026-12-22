@@ -1,0 +1,9 @@
+---
+import type { CaseEntry } from '../lib/case-schema';
+interface Props { status: CaseEntry['status'] }
+---
+<span class="status">{Astro.props.status}</span>
+
+<style>
+  .status { display: inline-block; border: 1px solid currentColor; padding: 0 6px; font-size: 0.6875rem; line-height: 1.6; white-space: nowrap; }
+</style>

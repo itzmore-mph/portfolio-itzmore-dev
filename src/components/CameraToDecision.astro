@@ -1,0 +1,75 @@
+---
+/**
+ * Signature diagram. Positions are invented for the schematic; no match observation or model output.
+ * Independent research illustration: it does not describe any employer's workflow or systems.
+ * Renders without JavaScript. Decorative SVGs are hidden from assistive technology; the text carries the meaning.
+ */
+interface Props { caseHref: string; caseLabel: string }
+const { caseHref, caseLabel } = Astro.props;
+const pitch = 'M22 208V16H338V208M50 16V142H310V16M119 16V62H241V16M154 16V6H206V16M140 142Q180 178 220 142M322 16Q322 32 338 32';
+const defenders = [[175, 25], [134, 51], [206, 63], [240, 89], [161, 100]] as const;
+const attackers = [[120, 76], [188, 94], [328, 26]] as const;
+const stages = [
+  { n: '01', name: 'Capture', q: 'What can the camera see?', text: 'Before analysing a corner, I check whether the camera shows the start of the run. Here the runner starts outside the frame.' },
+  { n: '02', name: 'Track', q: 'Where did the run start?', text: 'I map visible players onto the pitch. The dashed line shows one possible route through the gap in coverage. Miss the runner, and the analysis misses the threat.' },
+  { n: '03', name: 'Review', q: 'Who covers the near post?', text: 'I would replay the corner with the coach: does the defender follow the runner, or hold the space in front of goal?' },
+];
+---
+<div class="c2d">
+<figure id="camera-to-decision">
+  <ol role="list" class="sequence">
+    {stages.map((s, i) => (
+      <li>
+        <svg class="pitch" viewBox="0 0 360 200" aria-hidden="true" focusable="false">
+          <path class="pl" d={pitch} /><circle class="spot" cx="180" cy="106" r="2" />
+          {defenders.map(([x, y], j) => <rect class={i === 2 && j === 2 ? 'def def-focus' : 'def'} x={x} y={y} width="10" height="10" />)}
+          {attackers.map(([x, y]) => <circle class="att" cx={x} cy={y} r="6" />)}
+          {i === 0 && <>
+            <circle class="att runner" cx="274" cy="124" r="6" />
+            <path class="mask" fill-rule="evenodd" d="M0 0H360V200H0Z M95 9H349V111H95Z" />
+            <path class="frame" d="M95 29V9H115M329 9H349V29M349 91V111H329M115 111H95V91" />
+            <circle class="hl" cx="274" cy="124" r="11" />
+          </>}
+          {i === 1 && <>
+            <path class="run" d="M270 114Q261 72 224 48" />
+            <circle class="runner-est" cx="274" cy="124" r="6" />
+          </>}
+          {i === 2 && <>
+            <circle class="att runner" cx="274" cy="124" r="6" />
+            <circle class="zone" cx="218" cy="45" r="29" />
+            <path class="run" d="M270 114Q261 72 224 48M236 49L224 48L227 60" />
+          </>}
+        </svg>
+        <p class="label"><span class="idx">{s.n}</span>{s.name}</p>
+        <h3 class="stage-q">{s.q}</h3>
+        <p>{s.text}</p>
+      </li>
+    ))}
+  </ol>
+  <figcaption class="illustrative">Illustrative corner with invented positions. Circles are attackers, squares are defenders. No match observation or model output is shown.</figcaption>
+</figure>
+<p class="link-row"><a href={caseHref}>{caseLabel}</a></p>
+</div>
+
+<style>
+  .sequence { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
+  .pitch { background: var(--plate); margin-bottom: var(--space-4); width: 100%; }
+  .pl { stroke: var(--pitch-line); stroke-width: 1.3; fill: none; }
+  .spot { fill: var(--pitch-line); }
+  .def { fill: var(--defender); }
+  .def-focus { stroke: var(--warm); stroke-width: 2; }
+  .att { fill: var(--attacker); }
+  .runner-est { fill: var(--plate); stroke: var(--attacker); stroke-width: 2; }
+  .mask { fill: var(--mask); opacity: 0.82; }
+  .frame { stroke: #fff; stroke-width: 2; fill: none; }
+  .hl { fill: none; stroke: var(--warm); stroke-width: 2; }
+  .run { fill: none; stroke: var(--warm); stroke-width: 3; stroke-dasharray: 5 5; }
+  .zone { fill: var(--warm); fill-opacity: 0.14; stroke: var(--warm); stroke-width: 2; }
+  .runner, .runner-est, .run { transition: filter var(--ease); }
+  .sequence:hover .runner, .sequence:hover .runner-est, .sequence:hover .run { filter: drop-shadow(0 0 4px var(--warm)); }
+  .label { margin-bottom: var(--space-2); }
+  .stage-q { font: 400 1.375rem / 1.2 var(--font-question); margin-bottom: var(--space-2); }
+  li > p:last-child { font-size: 1rem; }
+  .illustrative { font: 0.8125rem / 1.6 var(--font-label); color: var(--ink-muted); margin: var(--space-5) 0 var(--space-2); padding-left: var(--space-3); border-left: 3px solid var(--index); }
+  @media (max-width: 780px) { .sequence { grid-template-columns: 1fr; gap: var(--space-6); } }
+</style>

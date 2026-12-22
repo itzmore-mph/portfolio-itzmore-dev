@@ -1,0 +1,59 @@
+---
+/** Mean AWI by position group. Static: bars for the shape, the table for every value. */
+import { awiByPosition, awiScaleMax, awiSample, awiFacts, awiSource } from '../../data/charts/body-intelligence-awi';
+
+const w = (v: number) => ((v / awiScaleMax) * 100).toFixed(2);
+const shown = awiByPosition.reduce((sum, g) => sum + g.n, 0);
+---
+<figure class="awi plate" data-awi>
+  <p class="label chart-title">Head scans per minute (AWI), mean by position group</p>
+  <ol role="list" class="bars" aria-hidden="true">
+    {awiByPosition.map((g, i) => (
+      <li class={i === 0 ? 'row is-top' : 'row'}>
+        <span class="name">{g.group}</span>
+        <span class="value tnum">{g.mean.toFixed(1)}</span>
+        <svg class="track" viewBox="0 0 100 10" preserveAspectRatio="none" focusable="false">
+          <rect class="bg" width="100" height="10" />
+          <rect class="fill" width={w(g.mean)} height="10" />
+        </svg>
+      </li>
+    ))}
+  </ol>
+  <p class="scale label">Scale 0 to {awiScaleMax} scans per minute</p>
+  <table class="table">
+    <caption class="label">Mean AWI by position group, player-halves tracked for at least {awiSample.coverageMin}% of the half</caption>
+    <thead><tr><th scope="col">Position group</th><th scope="col">Mean AWI</th><th scope="col">Player-halves</th></tr></thead>
+    <tbody>
+      {awiByPosition.map((g) => (
+        <tr><th scope="row">{g.group}</th><td class="tnum">{g.mean.toFixed(1)}</td><td class="tnum">{g.n}</td></tr>
+      ))}
+    </tbody>
+  </table>
+  <figcaption>
+    {awiSample.matches} Bundesliga matches · {shown} of {awiSample.activeRows} tracked player-halves (the rest have no position code) ·
+    stable between halves, r = {awiFacts.crossHalfR} over {awiFacts.crossHalfPairs} player-matches ·
+    Experimental metric. <a href={awiSource.url}>Source</a>
+  </figcaption>
+</figure>
+
+<style>
+  .awi { padding: var(--space-5); }
+  .chart-title { margin-bottom: var(--space-4); }
+  .bars { display: grid; gap: var(--space-3); }
+  .row { display: grid; grid-template-columns: 1fr auto; gap: 4px var(--space-3); }
+  .name { font-size: 0.9375rem; }
+  .value { font-weight: 700; }
+  .is-top .value { color: var(--select); }
+  .track { grid-column: 1 / -1; width: 100%; height: 10px; }
+  .bg { fill: var(--track); }
+  .fill { fill: var(--median); }
+  .is-top .fill { fill: var(--select); }
+  .scale { margin-top: var(--space-3); }
+  .table { width: 100%; margin-top: var(--space-5); font-size: 0.8125rem; }
+  .table caption { text-align: left; padding-bottom: 6px; }
+  .table th, .table td { text-align: left; font-weight: 400; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--plate-rule); }
+  .table thead th { color: var(--plate-muted); }
+  figcaption { font: 0.75rem / 1.6 var(--font-label); color: var(--plate-muted); margin-top: var(--space-3); }
+  figcaption a { color: var(--plate-ink); }
+  @media (max-width: 780px) { .awi { padding: var(--space-4) 14px; } }
+</style>

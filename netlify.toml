@@ -1,0 +1,38 @@
+# Prepared for a later, separately approved Netlify project. Nothing is deployed from here.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "26.13.1"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    # script-src and style-src are emitted per page by Astro as hashes in a <meta> CSP.
+    Content-Security-Policy = "frame-ancestors 'none'; object-src 'none'"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# The CV URL of the old Lovable site, which may appear in earlier applications.
+[[redirects]]
+  from = "/__l5e/assets-v1/9114b34f-cc6d-4cf1-a01e-0ecd023b1cd1/CV_Moritz-Philipp-Haaf.pdf"
+  to = "/cv.pdf"
+  status = 301
+
+# Routes of the old site without a trailing slash. The new pages live at /impressum/ and /privacy/.
+[[redirects]]
+  from = "/impressum"
+  to = "/impressum/"
+  status = 301
+
+[[redirects]]
+  from = "/privacy"
+  to = "/privacy/"
+  status = 301

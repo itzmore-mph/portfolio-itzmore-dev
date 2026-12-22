@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { writing } from '../data/writing';
+import { site } from '../data/site';
+
+const host = (href: string) => new URL(href).hostname.replace(/^www\./, '');
+---
+<BaseLayout title={`Writing · ${site.name}`} description="Articles, the MSc thesis and co-authored World Cup analyses by Moritz Philipp Haaf, each with its authorship.">
+  <header class="wrap head">
+    <p class="label">Writing</p>
+    <h1 class="section-title page-title">Articles, a thesis and co-authored match analyses</h1>
+    <p class="intro prose">Each entry states who wrote it and where it lives.</p>
+  </header>
+
+  <section class="wrap list-wrap" aria-labelledby="list-h">
+    <h2 id="list-h" class="visually-hidden">All writing</h2>
+    <ol role="list" class="items">
+      {writing.map((w) => (
+        <li class="item">
+          <p class="label">{w.kind} · {w.where} · {w.authorship}</p>
+          <h3 class="item-title"><a href={w.href}>{w.title} <span class="ext">{host(w.href)} ↗</span></a></h3>
+          <p class="summary">{w.summary}</p>
+          {w.note && <p class="note">{w.note}</p>}
+          {w.related && <p class="link-row"><a href={w.related.href}>{w.related.label}</a></p>}
+        </li>
+      ))}
+    </ol>
+  </section>
+</BaseLayout>
+
+<style>
+  .head { padding: var(--space-8) 0 var(--space-6); }
+  .page-title { font-size: var(--step-4); margin: var(--space-3) 0 var(--space-4); }
+  .intro { font-size: var(--step-1); }
+  .list-wrap { padding-bottom: var(--space-8); }
+  .items { border-top: 2px solid var(--ink); }
+  .item { padding: var(--space-5) 0; border-bottom: 1px solid var(--rule); max-width: 80ch; }
+  .item-title { font: 400 var(--step-2) / 1.25 var(--font-question); margin: var(--space-2) 0; }
+  .item-title a { text-decoration: none; }
+  .item-title a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+  /* Long host names wrap on narrow screens instead of overflowing. */
+  .item-title .ext { white-space: normal; overflow-wrap: anywhere; }
+  .summary { max-width: var(--prose); }
+  .note { font-size: 0.875rem; color: var(--ink-muted); margin-top: var(--space-1); }
+  @media (max-width: 780px) { .head { padding: var(--space-6) 0 var(--space-5); } }
+</style>

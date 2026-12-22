@@ -1,0 +1,47 @@
+---
+/**
+ * Final navigation: Projects, Experience, Writing, About and CV.
+ * Below 780 px the links move to a second row, so every route stays one tap away without JavaScript.
+ */
+import CvLink from './CvLink.astro';
+import { site } from '../data/site';
+
+interface Props { onHome: boolean; path: string }
+const { onHome, path } = Astro.props;
+const items = [
+  { label: 'Projects', href: '/projects/' },
+  { label: 'Experience', href: '/experience/' },
+  { label: 'Writing', href: '/writing/' },
+  { label: 'About', href: '/about/' },
+];
+// "page" on the section's own page, "true" inside it (e.g. a case under /projects/).
+const current = (href: string) => (path === href ? 'page' : path.startsWith(href) ? 'true' : undefined);
+---
+<header class="site-header">
+  <div class="wrap row">
+    <a class="brand" href={onHome ? '#home' : '/'}><span class="mark" aria-hidden="true"></span>{site.name}</a>
+    <nav aria-label="Main">
+      <ul role="list">
+        {items.map((i) => <li class="nav-item"><a href={i.href} aria-current={current(i.href)}>{i.label}</a></li>)}
+      </ul>
+    </nav>
+    <CvLink variant="nav" />
+  </div>
+</header>
+
+<style>
+  .site-header { border-bottom: 2px solid var(--ink); }
+  .row { display: flex; align-items: center; gap: var(--space-2) var(--space-5); padding-block: 12px; }
+  .brand { display: inline-flex; align-items: center; min-height: var(--target); margin-right: auto; font-weight: 700; font-size: 1.0625rem; letter-spacing: -0.02em; text-decoration: none; }
+  .mark { width: 26px; height: 15px; margin-right: 10px; background: repeating-linear-gradient(110deg, var(--index) 0 5px, transparent 5px 8px); }
+  ul { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--space-5); }
+  .nav-item a { display: inline-flex; align-items: center; min-height: var(--target); text-decoration: none; font-size: 0.9375rem; }
+  .nav-item a:hover { text-decoration: underline; }
+  .nav-item a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--index); }
+  @media (max-width: 780px) {
+    .row { flex-wrap: wrap; padding-bottom: 0; row-gap: 0; }
+    nav { order: 3; flex-basis: 100%; border-top: 1px solid var(--rule); }
+    ul { gap: 0 var(--space-4); }
+    .nav-item a { font-size: 0.875rem; }
+  }
+</style>

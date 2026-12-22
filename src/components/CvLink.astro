@@ -1,0 +1,20 @@
+---
+/**
+ * The only component that renders CV access. Used in navigation, hero and contact.
+ * Reads the shared config, so all three places always point to the same destination.
+ */
+import { cv } from '../data/site';
+
+interface Props {
+  variant: 'nav' | 'primary' | 'secondary' | 'plain';
+}
+const { variant } = Astro.props;
+const label = variant === 'nav' ? cv.label : cv.mode === 'file' ? 'Download CV (PDF)' : 'Request CV by email';
+const cls = { nav: 'btn btn-secondary cv-nav', primary: 'btn btn-primary', secondary: 'btn btn-secondary', plain: 'cv-plain' }[variant];
+---
+<a class={cls} href={cv.href} data-cv-link={variant} {...(cv.mode === 'file' ? { download: '' } : {})}>{label}</a>
+
+<style>
+  .cv-nav { min-height: 40px; padding: 0 14px; font-size: 0.875rem; }
+  @media (max-width: 380px) { .cv-nav { padding: 0 10px; } }
+</style>

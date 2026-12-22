@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Page not found · Moritz Philipp Haaf" description="This page does not exist.">
+  <section class="wrap nf">
+    <p class="label">404</p>
+    <h1 class="question">This page is outside the frame.</h1>
+    <p>The address may have changed with the new site. <a href="/">Go to the homepage</a> or <a href="/#projects">see the work</a>.</p>
+  </section>
+</BaseLayout>
+<style>
+  .nf { padding: var(--space-9) 0; }
+  h1 { font-size: var(--step-4); margin: var(--space-3) 0 var(--space-4); }
+</style>

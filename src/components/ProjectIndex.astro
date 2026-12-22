@@ -1,0 +1,122 @@
+---
+import { linkTag } from '../lib/links';
+/**
+ * Six flagship projects from the `projects` collection, in `order`.
+ * 1: lead case with the interactive comparison. 2 to 3: teasers with a figure. 4 to 6: compact list.
+ * Published cases link to their case page; a draft has none yet and links to its verified external destinations.
+ */
+import { getCollection } from 'astro:content';
+import { categories } from '../lib/case-schema';
+import StatusLabel from './StatusLabel.astro';
+import LaimerComparison from './LaimerComparison.astro';
+import BlindsideKappa from './figures/BlindsideKappa.astro';
+import PitchControlSchematic from './figures/PitchControlSchematic.astro';
+
+const entries = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const [lead, ...rest] = entries;
+if (!lead || lead.data.draft) throw new Error('The lead project must be a published case.');
+const withFigure = rest.filter((e) => e.data.teaserFigure);
+const listed = rest.filter((e) => !e.data.teaserFigure);
+const figures = { 'blindside-kappa': BlindsideKappa, 'pitch-control-schematic': PitchControlSchematic };
+const caseHref = (id: string) => `/projects/${id}/`;
+const pad = (n: number) => String(n).padStart(2, '0');
+const catLabel: Record<(typeof categories)[number], string> = { video: 'Video', tracking: 'Tracking', coaching: 'Coaching', recruitment: 'Recruitment' };
+---
+<section class="work" id="projects" aria-labelledby="work-h">
+  <div class="wrap">
+    <p class="label"><span class="idx">01</span>Selected work</p>
+    <h2 id="work-h" class="section-title">Six football questions, each with its evidence and its limits</h2>
+
+    <article class="lead" aria-labelledby={`q-${lead.id}`}>
+      <div class="lead-text">
+        <p class="label"><span class="idx">{pad(lead.data.order)}</span>{lead.data.kicker} · <StatusLabel status={lead.data.status} /></p>
+        <h3 class="question lead-q" id={`q-${lead.id}`}><a href={caseHref(lead.id)}>{lead.data.question}</a></h3>
+        <p class="finding">{lead.data.teaser}</p>
+        <p class="coach"><strong>For the coach:</strong> {lead.data.action}</p>
+        <p class="link-row">
+          <a href={caseHref(lead.id)}>Read the case</a>
+          {lead.data.links.map((l) => <a href={l.href}>{l.label} <span class="ext">{linkTag(l)}</span></a>)}
+        </p>
+      </div>
+      <LaimerComparison />
+    </article>
+
+    <div class="teasers">
+      {withFigure.map((e) => {
+        const Figure = figures[e.data.teaserFigure!];
+        return (
+          <article class="teaser" aria-labelledby={`q-${e.id}`}>
+            <p class="label"><span class="idx">{pad(e.data.order)}</span>{e.data.kicker} · <StatusLabel status={e.data.status} /></p>
+            <h3 class="question teaser-q" id={`q-${e.id}`}>{e.data.draft ? e.data.question : <a href={caseHref(e.id)}>{e.data.question}</a>}</h3>
+            <p>{e.data.teaser}</p>
+            <Figure />
+            <p class="link-row">
+              {!e.data.draft && <a href={caseHref(e.id)}>Read the case</a>}
+              {e.data.links.map((l) => <a href={l.href}>{l.label} <span class="ext">{linkTag(l)}</span></a>)}
+            </p>
+          </article>
+        );
+      })}
+    </div>
+
+    <ol role="list" class="more" aria-label="More flagship projects">
+      {listed.map((e) => (
+        <li>
+          <span class="label idx-cell"><span class="idx">{pad(e.data.order)}</span></span>
+          <div>
+            <h3 class="more-title">{e.data.draft ? e.data.title : <a href={caseHref(e.id)}>{e.data.title}</a>}</h3>
+            <p class="label"><StatusLabel status={e.data.status} /></p>
+          </div>
+          <div class="more-desc">
+            <p><em class="more-q">{e.data.question}</em> {e.data.teaser}</p>
+            <p class="link-row">
+              {!e.data.draft && <a href={caseHref(e.id)}>Read the case</a>}
+              {e.data.pointer && <a href={e.data.pointer}>See the feature above</a>}
+              {e.data.links.filter((l) => l.kind === 'code').map((l) => <a href={l.href}>{l.label} <span class="ext">{linkTag(l)}</span></a>)}
+            </p>
+          </div>
+        </li>
+      ))}
+    </ol>
+
+    <nav class="all" aria-label="All projects">
+      <a class="btn btn-secondary" href="/projects/">All projects and archive</a>
+      <ul role="list" class="cat-links">
+        {categories.map((c) => <li><a href={`/projects/#${c}`}>{catLabel[c]}</a></li>)}
+      </ul>
+    </nav>
+  </div>
+</section>
+
+<style>
+  .work { padding: var(--space-8) 0 var(--space-7); }
+  .section-title { margin: var(--space-3) 0 var(--space-6); }
+  .lead { display: grid; grid-template-columns: 1fr 1.05fr; gap: var(--space-7); align-items: start; border-top: 2px solid var(--ink); padding-top: var(--space-6); margin-bottom: var(--space-8); }
+  .lead-q { font-size: var(--step-3); margin: var(--space-3) 0 var(--space-4); }
+  .lead-q a { text-decoration: none; }
+  .lead-q a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+  .finding { font-size: 1.1875rem; max-width: 46ch; margin-bottom: var(--space-4); }
+  .coach { max-width: 50ch; margin-bottom: var(--space-4); padding-left: 14px; border-left: 3px solid var(--index); }
+  .teasers { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-7); margin-bottom: var(--space-7); }
+  .teaser { display: flex; flex-direction: column; gap: var(--space-4); border-top: 1px solid var(--ink); padding-top: var(--space-5); }
+  .teaser > p:not(.label):not(.link-row) { font-size: 1rem; max-width: 56ch; }
+  .teaser-q { font-size: var(--step-2); }
+  .more { border-top: 1px solid var(--ink); }
+  .more li { display: grid; grid-template-columns: 44px 240px 1fr; gap: var(--space-4); padding: var(--space-4) 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+  .more-title { font: 400 1.3125rem / 1.25 var(--font-question); }
+  .more-desc { font-size: 0.9375rem; color: var(--ink-muted); }
+  .more-q { font-family: var(--font-question); font-size: 1.0625rem; color: var(--ink); }
+  .more .link-row { margin-top: var(--space-1); color: var(--ink); }
+  .more-title a, .teaser-q a { text-decoration: none; }
+  .more-title a:hover, .teaser-q a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+  .all { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); margin-top: var(--space-6); }
+  .cat-links { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
+  .cat-links a { display: inline-flex; align-items: center; min-height: var(--target); font-weight: 600; }
+  @media (max-width: 780px) {
+    .work { padding: var(--space-7) 0; }
+    .lead, .teasers { grid-template-columns: 1fr; gap: var(--space-6); }
+    .finding { font-size: 1.125rem; }
+    .more li { grid-template-columns: 32px 1fr; gap: var(--space-2) var(--space-3); }
+    .more-desc { grid-column: 2; }
+  }
+</style>

@@ -1,0 +1,130 @@
+---
+/**
+ * Project index: six flagship cases in homepage order, category anchors and a compact archive.
+ * A draft case has no page yet, so its entry links to its verified external destinations instead.
+ */
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StatusLabel from '../../components/StatusLabel.astro';
+import { categories } from '../../lib/case-schema';
+import { linkTag } from '../../lib/links';
+import { archive } from '../../data/archive';
+import { site } from '../../data/site';
+
+const entries = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const pad = (n: number) => String(n).padStart(2, '0');
+const caseHref = (id: string) => `/projects/${id}/`;
+const categoryName: Record<(typeof categories)[number], { title: string; blurb: string }> = {
+  video: { title: 'Match video', blurb: 'Data derived from broadcast and fixed cameras, and how far to trust it.' },
+  tracking: { title: 'Tracking and body pose', blurb: 'Positions, skeletons and orientation, with their measurement error.' },
+  coaching: { title: 'Coaching', blurb: 'Questions a coach asks about a player or a unit, answered with a baseline.' },
+  recruitment: { title: 'Recruitment', blurb: 'Reports and comparisons for scouting meetings.' },
+};
+---
+<BaseLayout title={`Projects · ${site.name}`} description="Six football analytics cases with their evidence and limits, grouped by match video, tracking, coaching and recruitment, plus earlier projects.">
+  <header class="wrap head">
+    <p class="label">Projects</p>
+    <h1 class="section-title page-title">Six football questions, each with its evidence and its limits</h1>
+    <nav class="cats" aria-label="Project categories">
+      <ul role="list">
+        {categories.map((c) => <li><a href={`#${c}`}>{categoryName[c].title}</a></li>)}
+        <li><a href="#archive">Archive</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="wrap flagship" aria-labelledby="flag-h">
+    <h2 id="flag-h" class="visually-hidden">Flagship cases</h2>
+    <ol role="list" class="cases">
+      {entries.map((e) => (
+        <li class="case-row">
+          <span class="label idx-cell"><span class="idx">{pad(e.data.order)}</span></span>
+          <div class="case-main">
+            <p class="label">{e.data.kicker} · <StatusLabel status={e.data.status} /></p>
+            <h3 class="question case-q">
+              {e.data.draft ? e.data.question : <a href={caseHref(e.id)}>{e.data.question}</a>}
+            </h3>
+            <p class="case-title">{e.data.title}</p>
+          </div>
+          <div class="case-desc">
+            <p>{e.data.teaser}</p>
+            {e.data.result && <p class="result">{e.data.result}</p>}
+            <p class="link-row">
+              {!e.data.draft && <a href={caseHref(e.id)}>Read the case</a>}
+              {e.data.draft && e.data.links.map((l) => <a href={l.href}>{l.label} <span class="ext">{linkTag(l)}</span></a>)}
+            </p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="wrap by-type" aria-labelledby="type-h">
+    <h2 id="type-h" class="sub-h">By type of question</h2>
+    <div class="type-grid">
+      {categories.map((c) => (
+        <section class="type" id={c} aria-labelledby={`${c}-h`}>
+          <h3 id={`${c}-h`} class="type-h">{categoryName[c].title}</h3>
+          <p class="type-blurb">{categoryName[c].blurb}</p>
+          <ul role="list">
+            {entries.filter((e) => e.data.category.includes(c)).map((e) => (
+              <li>{e.data.draft ? <span>{e.data.title}</span> : <a href={caseHref(e.id)}>{e.data.title}</a>}</li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap archive" id="archive" aria-labelledby="arch-h">
+    <h2 id="arch-h" class="sub-h">Archive</h2>
+    <p class="arch-intro">Earlier projects, kept for reference. Smaller in scope than the cases above and not reviewed to the same standard.</p>
+    <ul role="list" class="arch-list">
+      {archive.map((a) => (
+        <li>
+          <a href={a.href}>{a.title} <span class="ext">GitHub ↗</span></a>
+          <p>{a.summary} <span class="label">Data: {a.data}</span></p>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .head { padding: var(--space-8) 0 var(--space-6); }
+  .page-title { font-size: var(--step-4); margin: var(--space-3) 0 var(--space-5); }
+  .cats ul { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .cats a { display: inline-flex; align-items: center; min-height: var(--target); padding: 0 14px; border: 1px solid var(--ink); text-decoration: none; font-weight: 600; font-size: 0.9375rem; }
+  .cats a:hover { background: var(--ink); color: var(--paper); }
+  .cases { border-top: 2px solid var(--ink); }
+  .case-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--space-5); padding: var(--space-5) 0; border-bottom: 1px solid var(--rule); align-items: start; }
+  .case-q { font-size: var(--step-2); margin: var(--space-2) 0; }
+  .case-q a { text-decoration: none; }
+  .case-q a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+  .case-title { font-weight: 700; font-size: 0.9375rem; }
+  .case-desc { font-size: 1rem; }
+  .case-desc > p:first-child { max-width: 56ch; }
+  .result { font-size: 0.875rem; color: var(--ink-muted); margin-top: var(--space-2); }
+  .case-desc .link-row { margin-top: var(--space-2); }
+  .sub-h { font: 400 var(--step-3) / 1.1 var(--font-question); letter-spacing: -0.02em; margin-bottom: var(--space-4); }
+  .by-type { padding: var(--space-8) 0 var(--space-6); }
+  .type-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-5); }
+  .type { border-top: 1px solid var(--ink); padding-top: var(--space-3); }
+  .type-h { font: 400 1.3125rem / 1.25 var(--font-question); margin-bottom: var(--space-2); }
+  .type-blurb { font-size: 0.875rem; color: var(--ink-muted); margin-bottom: var(--space-2); }
+  .type li a { display: inline-flex; align-items: center; min-height: var(--target); font-weight: 600; }
+  .archive { padding: var(--space-6) 0 var(--space-8); border-top: 1px solid var(--rule); }
+  .arch-intro { max-width: var(--prose); color: var(--ink-muted); margin-bottom: var(--space-4); }
+  .arch-list li { border-bottom: 1px solid var(--rule); padding: var(--space-3) 0; }
+  .arch-list a { display: inline-flex; align-items: center; gap: 0.45em; min-height: var(--target); font-weight: 700; }
+  .arch-list p { font-size: 0.9375rem; max-width: var(--prose); }
+  .arch-list .label { display: block; margin-top: 2px; }
+  @media (max-width: 960px) { .type-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 780px) {
+    .head { padding: var(--space-6) 0 var(--space-5); }
+    .case-row { grid-template-columns: 32px minmax(0, 1fr); gap: var(--space-2) var(--space-3); }
+    .case-desc { grid-column: 2; }
+    .by-type { padding: var(--space-7) 0 var(--space-5); }
+    .type-grid { grid-template-columns: 1fr; }
+  }
+</style>

@@ -1,0 +1,49 @@
+---
+/**
+ * Privacy policy for what the site actually uses: static hosting, email, no cookies, no analytics, no embeds.
+ * Written for the planned Netlify hosting. Review before release (OPEN-ITEMS.md). Not legal advice.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { legal, site } from '../data/site';
+---
+<BaseLayout title={`Privacy · ${site.name}`} description="Privacy policy for itzmore.dev: no cookies, no analytics, no tracking. What the host logs and how email is handled.">
+  <div class="wrap legal prose">
+    <p class="label">Legal · Last updated {legal.updated}</p>
+    <h1>Privacy policy</h1>
+    <p class="lede">This site sets no cookies, runs no analytics and loads nothing from third parties. Fonts are served from this site. The only personal data involved are the technical logs of the host and any email you send me.</p>
+
+    <h2>Controller</h2>
+    <p>{legal.name}, {legal.street}, {legal.postcode} {legal.cityEn}, {legal.countryEn}. Email: <a href={`mailto:${legal.email}`}>{legal.email}</a></p>
+
+    <h2>Hosting and server logs</h2>
+    <p>The site is a set of static files hosted by Netlify, Inc. (USA). When you open a page, the host processes technical data that every web request contains: IP address, date and time, the requested address, the referring page, and browser and operating system. This is needed to deliver the site and keep it secure (Art. 6(1)(f) GDPR, legitimate interest). The host may process this data outside the EU, under the safeguards described in <a href="https://www.netlify.com/privacy/">Netlify’s privacy policy</a>. I do not use these logs to identify or profile visitors.</p>
+
+    <h2>Email</h2>
+    <p>If you email me, I use your address and message only to reply and to handle your request (Art. 6(1)(b) and (f) GDPR). I delete correspondence once it is no longer needed. My mailbox is provided by Google (Gmail); see <a href="https://policies.google.com/privacy">Google’s privacy policy</a>.</p>
+
+    <h2>CV download</h2>
+    <p>The CV is a static PDF on this site. Downloading it is not tracked.</p>
+
+    <h2>External links</h2>
+    <p>Links to GitHub, LinkedIn, YouTube, Medium and other sites take you to their services, where their privacy policies apply. Nothing from those sites is loaded until you follow a link.</p>
+
+    <h2>Your rights</h2>
+    <p>You have the right to access, rectification, erasure, restriction of processing, data portability and objection. Write to the email address above. You can also lodge a complaint with the Austrian Data Protection Authority (<a href="https://www.dsb.gv.at/">Datenschutzbehörde</a>).</p>
+
+    <section lang="de" aria-labelledby="de-h">
+      <h2 id="de-h">Kurzfassung auf Deutsch</h2>
+      <p>Diese Website setzt keine Cookies, verwendet keine Analysedienste und lädt keine Inhalte von Dritten. Der Hoster (Netlify, Inc., USA) verarbeitet technische Zugriffsdaten wie IP-Adresse und Zeitpunkt, um die Seite auszuliefern und abzusichern (Art. 6 Abs. 1 lit. f DSGVO). Wenn Sie mir eine E-Mail schreiben, verwende ich Ihre Angaben nur zur Beantwortung. Verantwortlich ist {legal.name}, {legal.street}, {legal.postcode} {legal.cityDe}. Sie haben die Rechte auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch sowie ein Beschwerderecht bei der Datenschutzbehörde.</p>
+    </section>
+
+    <p><a href="/impressum/">Impressum</a></p>
+  </div>
+</BaseLayout>
+
+<style>
+  .legal { padding: var(--space-8) 0; }
+  h1 { font: 400 var(--step-4) / 1.1 var(--font-question); margin: var(--space-3) 0 var(--space-4); }
+  .lede { font-size: var(--step-1); }
+  h2 { font: 400 var(--step-2) / 1.2 var(--font-question); margin: var(--space-6) 0 var(--space-3); border-top: 1px solid var(--rule); padding-top: var(--space-4); }
+  p { margin-bottom: var(--space-3); }
+  @media (max-width: 780px) { .legal { padding: var(--space-6) 0; } }
+</style>

@@ -1,0 +1,37 @@
+---
+import CvLink from './CvLink.astro';
+import { site } from '../data/site';
+---
+<footer class="site-footer plate" id="contact">
+  <div class="wrap grid">
+    <div>
+      <p class="label">Contact</p>
+      <h2 class="footer-h">Let’s talk football data.</h2>
+      <p class="meta">{site.location} · {site.workMode}</p>
+    </div>
+    <ul role="list" class="links">
+      <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+      <li><a href={site.linkedin}>LinkedIn <span class="ext">↗</span></a></li>
+      <li><a href={site.github}>GitHub <span class="ext">↗</span></a></li>
+      <li><CvLink variant="plain" /></li>
+    </ul>
+  </div>
+  <div class="wrap fine">
+    <p>© {new Date().getFullYear()} {site.name}. No analytics, no tracking.</p>
+    <p class="legal-links"><a href="/impressum/">Impressum</a><a href="/privacy/">Privacy</a></p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--ink); padding: var(--space-8) 0 var(--space-5); }
+  .grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--space-6); align-items: end; }
+  .footer-h { font: 400 clamp(1.875rem, 1.3rem + 2.6vw, 3.25rem) / 1.05 var(--font-question); letter-spacing: -0.02em; margin: var(--space-3) 0; }
+  .meta { color: var(--plate-muted); }
+  .links li { border-bottom: 1px solid var(--plate-rule); }
+  .links a, .links :global(.cv-plain) { display: flex; align-items: center; gap: 0.4em; min-height: 48px; font-weight: 600; text-decoration: none; }
+  .links a:hover { color: var(--select); }
+  .fine { margin-top: var(--space-7); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); font: 0.75rem var(--font-label); color: var(--plate-muted); }
+  .legal-links { display: flex; gap: var(--space-5); }
+  .legal-links a { display: inline-flex; align-items: center; min-height: var(--target); color: var(--plate-ink); }
+  @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+</style>

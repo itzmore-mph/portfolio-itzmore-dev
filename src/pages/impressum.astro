@@ -1,0 +1,56 @@
+---
+/**
+ * Legal notice (§ 5 ECG, § 25 MedienG). German is the legally relevant version; English follows for readers.
+ * Data from `legal` in src/data/site.ts. Not legal advice: reviewed by Moritz before release (OPEN-ITEMS.md).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { legal, site } from '../data/site';
+---
+<BaseLayout title={`Impressum · ${site.name}`} description="Impressum und Offenlegung für itzmore.dev. Legal notice.">
+  <div class="wrap legal prose">
+    <p class="label">Legal</p>
+    <h1>Impressum</h1>
+    <section lang="de" aria-labelledby="de-h">
+      <h2 id="de-h">Angaben gemäß § 5 ECG und § 25 MedienG</h2>
+      <dl>
+        <div><dt>Medieninhaber und Diensteanbieter</dt><dd>{legal.name}</dd></div>
+        <div><dt>Anschrift</dt><dd>{legal.street}, {legal.postcode} {legal.cityDe}, {legal.countryDe}</dd></div>
+        <div><dt>E-Mail</dt><dd><a href={`mailto:${legal.email}`}>{legal.email}</a></dd></div>
+        <div><dt>Tätigkeit</dt><dd>{legal.activityDe}</dd></div>
+        <div><dt>GISA-Zahl</dt><dd>{legal.gisa}</dd></div>
+        <div><dt>Gewerbebehörde</dt><dd>{legal.authorityDe}</dd></div>
+        <div><dt>Anwendbare Rechtsvorschriften</dt><dd>{legal.regulation}, abrufbar unter <a href={legal.regulationUrl}>www.ris.bka.gv.at</a></dd></div>
+        <div><dt>Grundlegende Richtung</dt><dd>Persönliche Website mit Informationen über die berufliche Tätigkeit und die Projekte von {legal.name}.</dd></div>
+      </dl>
+      <h3>Haftung für Links</h3>
+      <p>Diese Website verlinkt auf externe Inhalte. Für deren Inhalt sind ausschließlich die jeweiligen Anbieter verantwortlich.</p>
+    </section>
+
+    <section lang="en" aria-labelledby="en-h">
+      <h2 id="en-h">Legal notice (English)</h2>
+      <dl>
+        <div><dt>Media owner and service provider</dt><dd>{legal.name}</dd></div>
+        <div><dt>Address</dt><dd>{legal.street}, {legal.postcode} {legal.cityEn}, {legal.countryEn}</dd></div>
+        <div><dt>Email</dt><dd><a href={`mailto:${legal.email}`}>{legal.email}</a></dd></div>
+        <div><dt>Business activity</dt><dd>{legal.activityEn}</dd></div>
+        <div><dt>GISA number</dt><dd>{legal.gisa}</dd></div>
+        <div><dt>Trade authority</dt><dd>{legal.authorityEn}</dd></div>
+        <div><dt>Applicable regulation</dt><dd>Austrian Trade Regulation Act ({legal.regulation})</dd></div>
+        <div><dt>Editorial line</dt><dd>Personal website with information about the professional work and projects of {legal.name}.</dd></div>
+      </dl>
+      <p>External links lead to content for which the respective providers are responsible.</p>
+      <p><a href="/privacy/">Privacy policy</a></p>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .legal { padding: var(--space-8) 0; }
+  h1 { font: 400 var(--step-4) / 1.1 var(--font-question); margin: var(--space-3) 0 var(--space-5); }
+  h2 { font: 400 var(--step-2) / 1.2 var(--font-question); margin: var(--space-6) 0 var(--space-3); border-top: 2px solid var(--ink); padding-top: var(--space-4); }
+  h3 { font-size: 1rem; margin: var(--space-5) 0 var(--space-2); }
+  dl div { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); gap: var(--space-4); padding: var(--space-2) 0; border-bottom: 1px solid var(--rule); font-size: 0.9375rem; }
+  dt { font-weight: 600; }
+  p { margin-bottom: var(--space-3); }
+  @media (max-width: 780px) { .legal { padding: var(--space-6) 0; } dl div { grid-template-columns: 1fr; gap: 0; } }
+</style>
