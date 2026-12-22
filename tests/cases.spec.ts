@@ -65,6 +65,16 @@ test('team entry uses "we" and names no teammate', async ({ page }) => {
   await expect(page.locator('main')).toContainText('Not a winner');
 });
 
+test('OpticalPitch links to its website, not to the private repository', async ({ page }) => {
+  await page.goto('/projects/opticalpitch/');
+  await expect(page.locator('main a[href^="https://opticalpitch.com"]')).toHaveCount(1);
+  await expect(page.locator('main')).toContainText('private repository');
+  for (const path of ['/', '/projects/', '/projects/opticalpitch/', '/projects/pitch-control/', '/about/']) {
+    await page.goto(path);
+    await expect(page.locator('a[href*="github.com/OpticalPitch"]'), path).toHaveCount(0);
+  }
+});
+
 test('scout report demo is marked fictional', async ({ page }) => {
   await page.goto('/projects/scouting/');
   await expect(page.locator('[data-scout-anatomy] .fictional')).toContainText('Fictional demo');

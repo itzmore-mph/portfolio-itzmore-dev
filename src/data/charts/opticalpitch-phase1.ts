@@ -6,9 +6,10 @@ import type { ChartSource } from './types';
  */
 const commit = '91c74b3453b272d28c44545504ab7d04352ee5cc';
 
+/** The research repository is private, so the source names the reviewed commit without a link. */
 export const opticalPitchSource: ChartSource = {
   label: 'Research repository README, status and Phase 1 measurement',
-  url: `https://github.com/OpticalPitch/broadcast-football-cv/blob/${commit}/README.md`,
+  private: true,
   commit,
   reviewedOn: '2026-12-22',
 };

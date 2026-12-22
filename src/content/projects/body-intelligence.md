@@ -8,7 +8,6 @@ category: [tracking]
 status: Competition entry
 draft: false
 teamEntry: true
-pointer: '#recognition'
 result: Finalist, AWS World Sports Innovation Cup 2026. Not a winner.
 audience: Heads of analysis and data teams with access to skeleton or pose tracking.
 contribution: Team entry for Challenge 2, “Unlock the Power of 3D Football Data”. We built the AWS pipeline, both metrics, the tests, the analysis and the dashboard.

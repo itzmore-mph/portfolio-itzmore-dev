@@ -78,7 +78,9 @@ test('OpticalPitch Phase 1 lines match the README', () => {
   expect(phase1Lines).toHaveLength(12);
   expect(phase1Lines.filter((l) => l.met === false)).toHaveLength(0);
   expect([phase1Sample.clips, phase1Sample.games]).toEqual([49, 3]);
-  expect(opticalPitchSource.url).toContain(opticalPitchSource.commit);
+  // The research repository is private: the source names the commit and links nowhere.
+  expect(opticalPitchSource.private).toBe(true);
+  expect(opticalPitchSource.url).toBeUndefined();
 });
 
 test('case frontmatter sources use the same commits as the data files', () => {

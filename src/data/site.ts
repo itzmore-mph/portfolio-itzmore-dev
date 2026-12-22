@@ -40,7 +40,6 @@ export const site = {
 
 export const highlights = [
   { label: 'Recognition', text: 'Finalist, AWS World Sports Innovation Cup 2026', href: '#recognition' },
-  { label: 'Education', text: 'MSc AI Applied to Sports, Sports Data Campus / UCAM, final grade 10/10' },
   { label: 'Stadium', text: 'Former VAR systems operator, Hawk-Eye Innovations', href: '#camera-to-decision' },
   { label: 'Availability', text: site.availability },
 ] as const;

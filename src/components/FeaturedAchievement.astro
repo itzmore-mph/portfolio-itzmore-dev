@@ -2,9 +2,9 @@
 /**
  * AWS World Sports Innovation Cup 2026. Facts verified 2026-12-22 (see OPEN-ITEMS.md for remaining checks).
  * Copy rules: "we" for the entry, no teammate named, finalist is never presented as a win.
+ * The metrics (AWI, PQI), their limits and the code link live on the case page, not here.
  */
 const recap = 'https://www.linkedin.com/feed/update/urn:li:activity:7510275272487936000/';
-const repo = 'https://github.com/itzmore-mph/football-body-intelligence';
 ---
 <section class="feature plate" id="recognition" aria-labelledby="aws-h">
   <div class="wrap grid">
@@ -17,21 +17,7 @@ const repo = 'https://github.com/itzmore-mph/football-body-intelligence';
         <div><dt class="label">Scale</dt><dd>More than 700 million data points, about 141 million per match, processed on AWS</dd></div>
         <div><dt class="label">Field</dt><dd>138 projects from 370 students at 117 universities in 41 countries</dd></div>
       </dl>
-      <div class="metrics">
-        <div>
-          <p class="metric-name"><abbr title="Awareness Index">AWI</abbr> <span class="exp">Experimental</span></p>
-          <p>Head-scanning events per minute. One event is a head turn of at least 45° within half a second.</p>
-        </div>
-        <div>
-          <p class="metric-name"><abbr title="Pressing Quality Index">PQI</abbr> <span class="exp">Experimental</span></p>
-          <p>A 0 to 100 score for body mechanics while pressing: orientation to the ball carrier, knee stance and distance.</p>
-        </div>
-      </div>
-      <details class="limits">
-        <summary>How far these metrics go</summary>
-        <p>We set the 45° threshold so that scan rates fall in the range of published research, so that agreement is not independent validation. AWI is stable between halves (r = 0.854 across 69 player-matches with both halves tracked for at least 50% of the time). Stability shows consistency, not that the metric measures awareness. PQI scores body mechanics, not whether the press won the ball.</p>
-      </details>
-      <p class="link-row"><a href="/projects/body-intelligence/">Read the case</a><a href={repo}>Code and documentation <span class="ext">GitHub ↗</span></a></p>
+      <p class="link-row"><a href="/projects/body-intelligence/">Read the case</a></p>
     </div>
 
     <figure class="video">
@@ -76,12 +62,6 @@ const repo = 'https://github.com/itzmore-mph/football-body-intelligence';
   .facts { border-top: 1px solid var(--plate-rule); margin-bottom: var(--space-5); }
   .facts div { display: grid; grid-template-columns: 76px 1fr; gap: var(--space-3); padding: 9px 0; border-bottom: 1px solid var(--plate-rule); font-size: 0.9375rem; }
   .facts dt { margin: 2px 0 0; }
-  .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); margin-bottom: var(--space-3); font-size: 0.9375rem; }
-  .metric-name { font: 400 1.5rem / 1.3 var(--font-question); color: var(--select); margin-bottom: 2px; }
-  .exp { font: 0.625rem / 1 var(--font-label); letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid var(--plate-muted); color: var(--plate-muted); padding: 2px 5px; vertical-align: middle; }
-  .limits { border-block: 1px solid var(--plate-rule); margin-bottom: var(--space-3); }
-  summary { cursor: pointer; min-height: var(--target); display: flex; align-items: center; font: 0.8125rem var(--font-label); letter-spacing: 0.06em; text-transform: uppercase; }
-  .limits p { font-size: 0.9375rem; padding-bottom: var(--space-4); max-width: 64ch; }
 
   .video-link { display: block; text-decoration: none; }
   .poster { border: 1px solid var(--plate-rule); }
@@ -107,6 +87,5 @@ const repo = 'https://github.com/itzmore-mph/football-body-intelligence';
   @media (max-width: 780px) {
     .feature { padding: var(--space-7) 0; }
     .grid { grid-template-columns: 1fr; gap: var(--space-6); }
-    .metrics { grid-template-columns: 1fr; }
   }
 </style>

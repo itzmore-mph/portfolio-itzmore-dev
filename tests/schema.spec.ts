@@ -49,6 +49,17 @@ test('rejects a published source that is not pinned to a commit', () => {
   expect(caseSchema.safeParse(unpinned).success).toBe(false);
 });
 
+test('a private source names its commit and has no URL', () => {
+  const src = { label: 'README', commit: 'abc1234', private: true, reviewedOn: '2026-12-22' };
+  expect(caseSchema.safeParse({ ...published, sources: [src] }).success).toBe(true);
+  const { commit: _c, ...noCommit } = src;
+  expect(caseSchema.safeParse({ ...published, sources: [noCommit] }).success).toBe(false);
+  const withUrl = { ...src, url: 'https://github.com/example/repo/blob/abc1234/README.md' };
+  expect(caseSchema.safeParse({ ...published, sources: [withUrl] }).success).toBe(false);
+  const { private: _p, ...publicNoUrl } = src;
+  expect(caseSchema.safeParse({ ...published, sources: [publicNoUrl] }).success).toBe(false);
+});
+
 test('defaults the action label to the coach', () => {
   const result = caseSchema.safeParse(published);
   expect(result.success && result.data.actionLabel).toBe('For the coach');

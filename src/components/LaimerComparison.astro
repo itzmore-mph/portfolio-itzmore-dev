@@ -1,9 +1,13 @@
 ---
 /**
- * Laimer against the midfield median. Complete without JavaScript (default state plus full table);
+ * Laimer against the midfield median. Complete without JavaScript (default state, plus the full table on the case page);
  * the script adds the three-state toggle and the what-if steps for the regain rate.
+ * `withTable` adds the baseline table for the case page, as in the other evidence figures. The homepage teaser stays compact.
  */
 import { pressingMeasures, laimerSample, regainSteps } from '../data/charts/laimer-pressing';
+
+interface Props { withTable?: boolean }
+const { withTable = false } = Astro.props;
 
 const first = pressingMeasures[0]!;
 const w = (v: number, max: number) => ((v / max) * 100).toFixed(2);
@@ -45,7 +49,7 @@ const fmt = (v: number, unit: string) => `${v.toFixed(1)}${unit}`;
       </div>
     </div>
   </div>
-  <table class="table">
+  {withTable && <table class="table">
     <caption class="label">Laimer against the median of {laimerSample.cohort}</caption>
     <thead>
       <tr><th scope="col">Measure</th><th scope="col">Laimer</th><th scope="col">Median</th><th scope="col">Rank</th></tr>
@@ -60,7 +64,7 @@ const fmt = (v: number, unit: string) => `${v.toFixed(1)}${unit}`;
         </tr>
       ))}
     </tbody>
-  </table>
+  </table>}
   <figcaption>
     {laimerSample.matches} matches · {laimerSample.minutes} minutes · {laimerSample.competition} · Data: <a href={laimerSample.dataUrl}>{laimerSample.data}</a>
     <!-- The StatsBomb Public Data User Agreement (clause 1.4) requires the StatsBomb logo on published analysis. -->

@@ -34,6 +34,15 @@ test.describe('homepage', () => {
     expect(new Set(titles).size).toBe(6);
   });
 
+  test('homepage teasers link only to their case pages', async ({ page }) => {
+    await page.goto('/');
+    // Code, report and video links live on the case pages; the homepage keeps one link per published case.
+    // Data credits inside the figures (StatsBomb, SkillCorner source) stay; only the link rows are reduced.
+    const external = page.locator('#projects .link-row a[href^="http"], #recognition .link-row a[href^="http"]');
+    await expect(external).toHaveCount(0);
+    await expect(page.locator('#home .highlights li')).toHaveCount(3);
+  });
+
   test('legacy anchors exist', async ({ page }) => {
     await page.goto('/');
     for (const id of ['home', 'projects', 'about', 'skills', 'contact', 'camera-to-decision', 'experience', 'writing', 'recognition']) {
@@ -45,7 +54,7 @@ test.describe('homepage', () => {
     await page.goto('/');
     const feature = page.locator('#recognition');
     await expect(feature).toContainText('Finalist, not winner');
-    await expect(feature).toContainText('Experimental');
+    await expect(feature.locator('a[href="/projects/body-intelligence/"]')).toHaveCount(1);
     await expect(feature).not.toContainText('Naly');
     await expect(feature.locator('a[href*="linkedin.com"]')).toHaveCount(1);
     await expect(feature.locator('iframe, video')).toHaveCount(0);

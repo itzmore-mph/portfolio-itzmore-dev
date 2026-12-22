@@ -3,7 +3,8 @@ import { linkTag } from '../lib/links';
 /**
  * Six flagship projects from the `projects` collection, in `order`.
  * 1: lead case with the interactive comparison. 2 to 3: teasers with a figure. 4 to 6: compact list.
- * Published cases link to their case page; a draft has none yet and links to its verified external destinations.
+ * A published case shows one link, to its case page; code, reports and video are linked from there.
+ * A draft has no case page yet and links to its verified external destinations instead.
  */
 import { getCollection } from 'astro:content';
 import { categories } from '../lib/case-schema';
@@ -35,7 +36,6 @@ const catLabel: Record<(typeof categories)[number], string> = { video: 'Video', 
         <p class="coach"><strong>For the coach:</strong> {lead.data.action}</p>
         <p class="link-row">
           <a href={caseHref(lead.id)}>Read the case</a>
-          {lead.data.links.map((l) => <a href={l.href}>{l.label} <span class="ext">{linkTag(l)}</span></a>)}
         </p>
       </div>
       <LaimerComparison />
@@ -51,8 +51,9 @@ const catLabel: Record<(typeof categories)[number], string> = { video: 'Video', 
             <p>{e.data.teaser}</p>
             <Figure />
             <p class="link-row">
-              {!e.data.draft && <a href={caseHref(e.id)}>Read the case</a>}
-              {e.data.links.map((l) => <a href={l.href}>{l.label} <span class="ext">{linkTag(l)}</span></a>)}
+              {e.data.draft
+                ? e.data.links.map((l) => <a href={l.href}>{l.label} <span class="ext">{linkTag(l)}</span></a>)
+                : <a href={caseHref(e.id)}>Read the case</a>}
             </p>
           </article>
         );
@@ -70,9 +71,9 @@ const catLabel: Record<(typeof categories)[number], string> = { video: 'Video', 
           <div class="more-desc">
             <p><em class="more-q">{e.data.question}</em> {e.data.teaser}</p>
             <p class="link-row">
-              {!e.data.draft && <a href={caseHref(e.id)}>Read the case</a>}
-              {e.data.pointer && <a href={e.data.pointer}>See the feature above</a>}
-              {e.data.links.filter((l) => l.kind === 'code').map((l) => <a href={l.href}>{l.label} <span class="ext">{linkTag(l)}</span></a>)}
+              {e.data.draft
+                ? e.data.links.filter((l) => l.kind === 'code').map((l) => <a href={l.href}>{l.label} <span class="ext">{linkTag(l)}</span></a>)
+                : <a href={caseHref(e.id)}>Read the case</a>}
             </p>
           </div>
         </li>

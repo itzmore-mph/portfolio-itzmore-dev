@@ -23,8 +23,10 @@ const link = z.object({
 
 const source = z.object({
   label: z.string().min(1),
-  url: z.url(),
+  /** Link to the reviewed revision. Left out only for a private repository (`private: true`). */
+  url: z.url().optional(),
   commit: z.string().regex(/^[0-9a-f]{7,40}$/).optional(),
+  private: z.boolean().optional(),
   reviewedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 });
 
@@ -52,7 +54,6 @@ export const caseSchema = z
     category: z.array(z.enum(categories)).min(1),
     status: z.enum(statuses),
     draft: z.boolean(),
-    pointer: z.string().startsWith('#').optional(),
     teaserFigure: z.enum(['blindside-kappa', 'pitch-control-schematic']).optional(),
     /** Team entries are written with "we" (e.g. the AWS entry). Personal work keeps "I". */
     teamEntry: z.boolean().default(false),
@@ -78,10 +79,13 @@ export const caseSchema = z
         ctx.addIssue({ code: 'custom', path: [field], message: `Published case needs "${field}".` });
       }
     }
-    // Every source of a published case is pinned to the reviewed revision.
+    // Every source of a published case is pinned to the reviewed revision. A private repository
+    // cannot be linked, so its source names the commit without a URL instead.
     entry.sources?.forEach((s, i) => {
-      if (!s.commit || !s.url.includes(s.commit)) {
-        ctx.addIssue({ code: 'custom', path: ['sources', i, 'url'], message: 'Published sources must link to a pinned commit.' });
+      if (!s.commit) {
+        ctx.addIssue({ code: 'custom', path: ['sources', i, 'commit'], message: 'Published sources must name a pinned commit.' });
+      } else if (s.private ? s.url !== undefined : !s.url?.includes(s.commit)) {
+        ctx.addIssue({ code: 'custom', path: ['sources', i, 'url'], message: s.private ? 'A private source has no URL.' : 'Published sources must link to a pinned commit.' });
       }
     });
   });

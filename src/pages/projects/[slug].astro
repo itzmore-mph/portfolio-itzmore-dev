@@ -85,7 +85,7 @@ const samples: Record<string, string> = {
       <p>{d.dataRights}</p>
       <ul class="sources">
         {d.sources?.map((s) => (
-          <li><a href={s.url}>{s.label}</a> <span class="label">commit {s.commit?.slice(0, 7)} · reviewed {s.reviewedOn}</span></li>
+          <li>{s.url ? <a href={s.url}>{s.label}</a> : s.label} <span class="label">commit {s.commit?.slice(0, 7)}{s.private && ' · private repository'} · reviewed {s.reviewedOn}</span></li>
         ))}
       </ul>
 

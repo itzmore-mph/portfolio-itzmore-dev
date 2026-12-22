@@ -29,7 +29,7 @@ Astro 7 runs `astro preview` as a background daemon with a lock file. The Playwr
 
 ## Structure
 
-- `src/content/projects/*.md`: one file per case. `draft: true` hides the case page; the teaser still shows and links to external destinations. A published case must carry audience, contribution, finding, action, baseline, data rights, validation, limits and sources, and every source must link to a pinned commit (enforced in `src/lib/case-schema.ts`). `actionLabel` names the reader of the action (default "For the coach"); `teamEntry: true` switches the copy to "we"; `result` holds a competition result line.
+- `src/content/projects/*.md`: one file per case. `draft: true` hides the case page; the teaser still shows and links to external destinations. A published case must carry audience, contribution, finding, action, baseline, data rights, validation, limits and sources, and every source must link to a pinned commit (enforced in `src/lib/case-schema.ts`). A source in a private repository (`private: true`, used for OpticalPitch) names the commit without a URL. On the homepage a published case shows only "Read the case"; code, report and video links sit on the case page. `actionLabel` names the reader of the action (default "For the coach"); `teamEntry: true` switches the copy to "we"; `result` holds a competition result line.
 - `src/pages/projects/index.astro`: `/projects/` with the six cases, category anchors (`#video`, `#tracking`, `#coaching`, `#recruitment`) and `#archive` (items in `src/data/archive.ts`).
 - `src/pages/projects/[slug].astro`: one template for all case pages. Each case has one evidence figure in `src/components/figures/`, registered in the `figures` map; a published case without one fails the build.
 - `src/data/charts/*.ts`: chart values, each with a source pinned to a commit and a review date. Figures read only from these files. `tests/data.spec.ts` re-states every value by hand and checks that case frontmatter cites the same commits.
@@ -38,7 +38,7 @@ Astro 7 runs `astro preview` as a background daemon with a lock file. The Playwr
 - `src/data/experience.ts`: roles, education, training and languages. `highlight: true` puts a role on the homepage; `link` adds a destination (the Hawk-Eye entry links to `/#camera-to-decision`).
 - `src/data/writing.ts`: writing entries with authorship and an optional related case.
 - `src/pages/experience.astro`, `writing.astro`, `about.astro`, `impressum.astro`, `privacy.astro`: the Milestone 3 pages. `SiteHeader.astro` links to `/projects/`, `/experience/`, `/writing/` and `/about/` and sets `aria-current`; the footer links to Impressum and privacy.
-- `src/components/`: page sections and figures. `LaimerComparison.astro` is the only interactive component and works without JavaScript.
+- `src/components/`: page sections and figures. `LaimerComparison.astro` is the only interactive component and works without JavaScript. Like the other evidence figures it adds its data table only with `withTable` (case page), not on the homepage.
 - `src/styles/tokens.css`: colours, type scale and spacing.
 
 ## Content rules

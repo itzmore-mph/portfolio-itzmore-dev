@@ -55,8 +55,12 @@ for (const path of ['/', '/projects/laimer/']) {
       await expect(tabs.nth(2)).toHaveAttribute('aria-pressed', 'true');
     });
 
-    test('table matches the reviewed data file', async ({ page }) => {
+    test(path === '/' ? 'homepage teaser leaves the table to the case page' : 'table matches the reviewed data file', async ({ page }) => {
       await page.goto(path);
+      if (path === '/') {
+        await expect(page.locator(`${fig} table`)).toHaveCount(0);
+        return;
+      }
       const rows = page.locator(`${fig} table tbody tr`);
       await expect(rows).toHaveCount(pressingMeasures.length);
       for (const [i, m] of pressingMeasures.entries()) {

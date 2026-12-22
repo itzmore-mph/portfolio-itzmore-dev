@@ -27,11 +27,11 @@ limits:
   - Box control in the set-piece application is a model estimate, not validated against outcomes, with thresholds chosen on one match.
 sources:
   - label: Research repository README, status and Phase 1 measurement
-    url: 'https://github.com/OpticalPitch/broadcast-football-cv/blob/91c74b3453b272d28c44545504ab7d04352ee5cc/README.md'
+    private: true
     commit: 91c74b3453b272d28c44545504ab7d04352ee5cc
     reviewedOn: '2026-12-22'
 links:
-  - { label: Research repository, href: 'https://github.com/OpticalPitch/broadcast-football-cv', kind: code }
+  - { label: opticalpitch.com, href: 'https://opticalpitch.com/', kind: site }
 ---
 
 ## From a thesis to a research engine
