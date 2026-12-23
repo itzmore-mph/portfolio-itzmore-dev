@@ -23,7 +23,7 @@ export const stages: readonly Stage[] = [
   { name: 'Find', says: 'The detector puts a box around each player it finds. It does not know who is who.', line: 'Player recall (IoU 0.5)', unit: 'player recall' },
   { name: 'Follow', says: 'Boxes are linked over time, so each player keeps a number and leaves a path.', line: 'Identity F1 (IDF1)', unit: 'identity F1' },
   { name: 'Teams', says: 'The players are sorted into two teams. An analyst assigns the goalkeepers.', line: 'Team purity, median', unit: 'median team purity' },
-  { name: 'Place', says: 'Camera calibration turns every box into a position in metres.', line: 'Calibration error, median', unit: 'median calibration error' },
+  { name: 'Place', says: 'Every box becomes a position in metres. Arrows show the last 1.5 seconds.', line: 'Calibration error, median', unit: 'median calibration error' },
 ];
 
 /** Player k at time t. `m` runs from 0 (camera picture) to 1 (pitch). */
@@ -47,13 +47,39 @@ export function shape(d: StageData, k: number, t: number): string {
   return out && `${out}Z`;
 }
 
+/** Path behind a player, averaged over half a second so the line shows the run and not the jitter of the box. */
 export function path(d: StageData, k: number, t: number, m: number, seconds = 2.4) {
   const pts: string[] = [];
   const from = Math.max(0, t - seconds);
-  for (let i = Math.ceil(from * d.fps); i < t * d.fps; i++) { const p = mark(d, k, i / d.fps, m); if (p) pts.push(`${p.x.toFixed(1)} ${p.y.toFixed(1)}`); }
+  for (let i = Math.ceil(from * d.fps); i < t * d.fps; i++) {
+    const near = [-0.24, -0.12, 0, 0.12, 0.24].map((o) => mark(d, k, Math.min(i / d.fps + o, t), m)).filter((p) => p !== null);
+    if (near.length) pts.push(`${(near.reduce((s, p) => s + p.x, 0) / near.length).toFixed(1)} ${(near.reduce((s, p) => s + p.y, 0) / near.length).toFixed(1)}`);
+  }
   const now = mark(d, k, t, m);
   if (now) pts.push(`${now.x.toFixed(1)} ${now.y.toFixed(1)}`);
   return pts.length > 1 ? `M${pts.join('L')}` : '';
+}
+
+/**
+ * Straight arrow in front of a player on the pitch, relative to the marker. Direction and length are the net movement
+ * over the last `seconds`. Both ends are averaged over half a second, because single positions jump with the
+ * calibration. Players who moved less than a metre get no arrow.
+ */
+export function arrow(d: StageData, k: number, t: number, seconds = 1.5): string {
+  const around = (at: number) => {
+    const v = [-0.2, -0.1, 0, 0.1, 0.2].map((o) => mark(d, k, at + o, 1)).filter((p) => p !== null);
+    return v.length ? [v.reduce((s, p) => s + p.x, 0) / v.length, v.reduce((s, p) => s + p.y, 0) / v.length] as const : null;
+  };
+  const now = Math.max(t, seconds);
+  const [a, b] = [around(now - seconds), around(now)];
+  if (!a || !b) return '';
+  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+  const length = Math.hypot(dx, dy);
+  if (length < 10 * PITCH.k) return '';
+  const [ux, uy] = [dx / length, dy / length];
+  const at = (along: number, side: number) => `${(ux * along - uy * side).toFixed(1)} ${(uy * along + ux * side).toFixed(1)}`;
+  const tip = 15 + Math.max(length, 14);
+  return `M${at(15, 0)}L${at(tip, 0)}M${at(tip - 7, -6)}L${at(tip, 0)}L${at(tip - 7, 6)}`;
 }
 
 export const metres = (p: readonly [number, number]) => `${p[0].toFixed(0)} m, ${p[1].toFixed(0)} m`;

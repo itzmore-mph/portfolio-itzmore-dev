@@ -247,6 +247,10 @@ test('OpticalPitch stages lead from boxes in the picture to positions, each with
   }
   await expect(root.locator('[data-says]')).toContainText('metres');
   await expect(root.locator('.metres')).toHaveText(/^\d+ m, \d+ m$/);
+  // On the pitch, straight arrows replace the jagged paths.
+  await expect(root.locator('.trail').first()).toHaveCSS('opacity', '0');
+  await expect(root.locator('.run').first()).toHaveCSS('opacity', '1');
+  expect(await root.locator('.run[d^="M"]').count()).toBeGreaterThan(8);
   await expect(root.locator('figcaption')).toContainText('CC BY 4.0');
 });
 
