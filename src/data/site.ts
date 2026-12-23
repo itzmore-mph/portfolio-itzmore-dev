@@ -17,7 +17,7 @@ const email = 'itzmore.dev@gmail.com';
 export const cv: CvConfig = {
   mode: 'file',
   href: '/cv.pdf',
-  label: 'Download CV',
+  label: 'View CV',
   note: 'One-page CV as PDF.',
 };
 
