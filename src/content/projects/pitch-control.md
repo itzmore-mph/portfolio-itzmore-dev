@@ -21,7 +21,7 @@ finding: Video alone was enough for a usable picture of space control across a g
 action: Compare control at the ball and across the whole pitch between groups of set pieces. Leave out penalty-box control from this pipeline, and check crowded frames on video.
 actionLabel: For the analyst
 baseline: SoccerNet Game State Reconstruction reference positions for the same frames, run through the same pitch control model. A second, deliberately strong baseline predicts the reference mean for every frame.
-dataRights: SoccerNet GSR under its NDA, for academic, non-commercial research. No video frame and no individual player position is shown here. The error map is an average over 21 set pieces, published with the thesis for academic, non-commercial use. The other numbers come from the graded thesis.
+dataRights: SoccerNet GSR under its NDA, for academic, non-commercial research. No video frame and no position from the video pipeline is shown here. The free kick uses SoccerNet’s open annotations, as published in the thesis repository. The averages come from the graded thesis.
 validation:
   - Reference positions come from SoccerNet’s annotations, independent of the pipeline. The reference side also uses the annotated ball, so it does not inherit pipeline errors.
   - Frames within a clip are nearly identical (ICC 0.89 to 0.93), so inference uses one value per clip, a paired bias with a bootstrap 95% interval and a Wilcoxon signed-rank test on 21 clips.
@@ -63,7 +63,9 @@ It uses the first 31 frames of each corner or direct free kick and runs on a lap
 
 Pitch control asks which team would reach each point first, so every position error moves control somewhere else. A missed defender leaves space that goes to the attackers. A wrong team label is worse, because it moves a player’s whole area to the other side.
 
-In the error map above, the average gap is 21 to 22 percentage points in the own and middle thirds and 29 in the attacking third. It peaks at 49 in front of the goal, where players overlap and shirt colours blur together.
+The free kick at the top shows both errors. Without the marked defender, attacking control of the penalty box rises from 23% to 27%. With the wrong team label it rises to 42%. I chose this defender because nobody stands nearby. Leaving out any other outfield defender in the scene moves the value by less than one point, because a teammate covers the same space.
+
+Across all 639 compared frames, the [error map in the thesis repository](https://github.com/itzmore-mph/soccernet-setpiece-vision/blob/8612380738623ed0ea1b50973d279b4d04af4349/outputs/figures/17_spatial_pc_error.png) shows an average gap of 21 to 22 percentage points in the own and middle thirds and 29 in the attacking third. It peaks at 49 in front of the goal, where players overlap and shirt colours blur together.
 
 ## What the comparison can and cannot show
 

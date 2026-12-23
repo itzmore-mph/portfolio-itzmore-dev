@@ -78,12 +78,12 @@ test.describe('experience', () => {
     for (const [i, r] of roles.entries()) await expect(items.nth(i)).toHaveAttribute('id', r.id);
   });
 
-  test('the Hawk-Eye entry links to the camera coverage diagram in the pitch control case', async ({ page }) => {
+  test('the Hawk-Eye entry links to the camera coverage diagram in the OpticalPitch case', async ({ page }) => {
     await page.goto('/experience/');
     const hawk = page.locator('#hawk-eye');
     await expect(hawk).toContainText('Hawk-Eye');
-    await expect(hawk.locator('a[href="/projects/pitch-control/#camera-to-decision"]')).toHaveCount(1);
-    await hawk.locator('a[href="/projects/pitch-control/#camera-to-decision"]').click();
+    await expect(hawk.locator('a[href="/projects/opticalpitch/#camera-to-decision"]')).toHaveCount(1);
+    await hawk.locator('a[href="/projects/opticalpitch/#camera-to-decision"]').click();
     await expect(page.locator('#camera-to-decision')).toBeInViewport();
   });
 

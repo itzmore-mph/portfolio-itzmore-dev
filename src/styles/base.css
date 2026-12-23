@@ -21,6 +21,9 @@ table { border-collapse: collapse; }
 :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 ::selection { background: var(--lime); color: var(--forest); }
 
+/* Pages cross-fade where the browser supports it. The header stays in place. */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -48,9 +51,9 @@ table { border-collapse: collapse; }
 /* Buttons */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5em;
-  min-height: 48px; padding: 0 22px;
+  min-height: 48px; padding: 0 24px;
   font-weight: 550; font-size: var(--text-sm); line-height: 1;
-  text-decoration: none; border: 1px solid var(--fg); border-radius: 3px;
+  text-decoration: none; border: 1px solid var(--fg); border-radius: var(--radius-pill);
   transition: background-color var(--ease), color var(--ease), border-color var(--ease);
 }
 .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
@@ -71,7 +74,7 @@ table { border-collapse: collapse; }
 .corners::after {
   content: ''; position: absolute; inset: 10px; pointer-events: none; opacity: 0; transform: scale(1.015);
   transition: opacity var(--ease), transform var(--ease);
-  --c: var(--mark); --l: 22px; --t: 2px;
+  --c: var(--mark); --l: 26px; --t: 3px;
   background:
     linear-gradient(var(--c) 0 0) 0 0 / var(--l) var(--t), linear-gradient(var(--c) 0 0) 0 0 / var(--t) var(--l),
     linear-gradient(var(--c) 0 0) 100% 0 / var(--l) var(--t), linear-gradient(var(--c) 0 0) 100% 0 / var(--t) var(--l),
@@ -84,13 +87,34 @@ table { border-collapse: collapse; }
 .viz-note { font-size: var(--text-xs); line-height: 1.5; color: var(--muted); }
 .viz-note a { color: var(--fg); }
 .ctl {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--target); padding: 0 14px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--target); padding: 0 18px;
   font-size: var(--text-sm); font-weight: 500; line-height: 1.2; cursor: pointer;
-  background: none; border: 1px solid var(--line); border-radius: 3px;
+  background: none; border: 1px solid var(--line); border-radius: var(--radius-pill);
   transition: background-color var(--ease), color var(--ease), border-color var(--ease);
 }
 .ctl:hover { border-color: var(--fg); }
 .ctl[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+/* Segmented control: the one way to switch a view, used by every figure. Keeps its space before the script runs. */
+.seg { display: inline-flex; max-width: 100%; gap: 2px; padding: 4px; border-radius: var(--radius-pill); background: var(--track); }
+.seg[hidden] { display: inline-flex !important; visibility: hidden; }
+.seg .ctl { border-color: transparent; white-space: nowrap; }
+.seg .ctl:hover:not([aria-pressed='true']) { background: var(--track); }
+@media (max-width: 479px) { .seg { display: flex; } .seg[hidden] { display: flex !important; } .seg .ctl { flex: 1 1 auto; padding: 0 8px; font-size: var(--text-xs); } }
+@media (max-width: 379px) { .seg .ctl { padding: 0 4px; white-space: normal; line-height: 1.15; } }
+@media (max-width: 359px) { .data-table th, .data-table td { padding-right: 5px; overflow-wrap: anywhere; } }
+/* Headline value of a figure with its explanation */
+.fig-title { font-weight: 550; letter-spacing: -0.01em; }
+.fig-value { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--text-sm); }
+.fig-value strong { font-size: clamp(2.25rem, 1.6rem + 1.8vw, 3.25rem); font-weight: 600; letter-spacing: -0.045em; line-height: 1.1; }
+
+/* Data behind a figure, folded so the figure stays easy to read */
+.fold > summary { display: inline-flex; align-items: center; gap: 8px; min-height: var(--target); cursor: pointer; list-style: none; font-size: var(--text-sm); font-weight: 550; border-radius: 6px; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::before { content: '+'; width: 1em; font: 400 1.25rem / 1 var(--font-mono); color: var(--muted); }
+.fold[open] > summary::before { content: '−'; }
+.fold > summary:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.fold > table { margin-top: var(--space-2); }
+
 .data-table { width: 100%; font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
 .data-table caption { text-align: left; color: var(--muted); padding-bottom: var(--space-2); }
 .data-table th, .data-table td { text-align: left; font-weight: 400; vertical-align: top; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); }
@@ -111,3 +135,28 @@ details.more[open] > summary::after { content: '−'; }
 .cv-plain { display: inline-flex; align-items: center; gap: 0.5em; min-height: var(--target); font-weight: 550; text-decoration: none; }
 .cv-plain::after { content: '↓'; }
 .cv-plain:hover { text-decoration: underline; }
+
+/* Shell: dark page heads and cards share one set of corners */
+.page-head { padding: var(--space-8) 0 var(--space-7); border-radius: 0 0 var(--radius-xl) var(--radius-xl); }
+.page-head h1 { font-size: var(--text-hero); letter-spacing: -0.055em; line-height: 0.95; }
+.page-head .lede { font-size: var(--text-xl); font-weight: 500; letter-spacing: -0.02em; line-height: 1.35; max-width: 40ch; margin-top: var(--space-5); color: var(--muted); }
+.sheet { background: var(--surface); border-radius: var(--radius-lg); padding: clamp(20px, 2.6vw, 40px); }
+.sheet:not(.dark) { border: 1px solid var(--line); }
+.dark.sheet { background: var(--bg); }
+
+/* Motion: sections rise into place while they enter the screen. Transform only, so nothing is ever invisible.
+   Hover effects use `translate`, which the animation does not touch. */
+@keyframes rise { from { transform: translateY(48px) scale(0.985); } }
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes grow-y { from { transform: scaleY(0); } }
+@keyframes wipe { from { clip-path: inset(0 100% 0 0); } }
+@keyframes wipe-up { from { clip-path: inset(100% 0 0 0); } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rise { animation: rise ease-out both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+    .grow-x, .grow-y, .wipe, .wipe-up { animation: grow-x ease-out both; animation-timeline: view(); animation-range: entry 20% cover 32%; transform-box: fill-box; transform-origin: 0 50%; }
+    .grow-y { animation-name: grow-y; transform-origin: 50% 100%; }
+    .wipe { animation-name: wipe; }
+    .wipe-up { animation-name: wipe-up; }
+  }
+}

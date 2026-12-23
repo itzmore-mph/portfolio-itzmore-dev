@@ -18,6 +18,18 @@ for (const path of ['/', '/projects/', ...casePaths, ...pagePaths, '/404.html'])
   }
 }
 
+for (const width of [360, 390, 1024]) {
+  test(`homepage figures stay inside their cards at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const outside = await page.locator('#projects article').evaluateAll((cards) => cards
+      .filter((c) => [...c.querySelectorAll('.visual > *, .visual button, .visual input, .visual figcaption')]
+        .some((el) => el.getBoundingClientRect().right > c.getBoundingClientRect().right + 0.5))
+      .map((c) => c.getAttribute('aria-labelledby')));
+    expect(outside).toEqual([]);
+  });
+}
+
 test('reduced motion removes transitions', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');

@@ -60,6 +60,31 @@ test('homepage teasers link to every published case and to the index', async ({ 
   await expect(page.locator('#projects a[href="/projects/"]')).toHaveCount(1);
 });
 
+test('the finalist photo belongs to the Body Intelligence case, the homepage shows the portrait', async ({ page }) => {
+  await page.goto('/projects/body-intelligence/');
+  await expect(page.locator('.evidence img[alt*="finalist certificate"]')).toHaveCount(1);
+  await page.goto('/');
+  await expect(page.locator('main img[alt*="certificate"]')).toHaveCount(0);
+});
+
+test('every case in the project index has a preview, and the credits carry the StatsBomb logo', async ({ page }) => {
+  await page.goto('/projects/');
+  await expect(page.locator('.cases .thumb')).toHaveCount(6);
+  await expect(page.locator('img[src="/brand/statsbomb-logo.png"]')).toHaveCount(1);
+  await expect(page.locator('.credits img[alt="StatsBomb"]')).toHaveCount(1);
+  await expect(page.locator('.credits')).toContainText('SkillCorner open data');
+});
+
+test('a folded data table opens by keyboard', async ({ page }) => {
+  await page.goto('/projects/body-intelligence/');
+  const fold = page.locator('[data-scan-rates] .fold');
+  await expect(fold.locator('table')).toBeHidden();
+  await fold.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await expect(fold.locator('table tbody tr')).toHaveCount(7);
+  await expect(fold.locator('table')).toBeVisible();
+});
+
 test('team entry uses "we" and names no teammate', async ({ page }) => {
   await page.goto('/projects/body-intelligence/');
   await expect(page.getByRole('heading', { name: 'How we checked it' })).toBeVisible();
@@ -84,9 +109,10 @@ test.describe('real project images on case pages', () => {
     });
   }
 
-  test('the Laimer report image carries the StatsBomb logo', async ({ page }) => {
+  test('the Laimer case carries the StatsBomb logo once, at the main figure', async ({ page }) => {
     await page.goto('/projects/laimer/');
-    await expect(page.locator('[data-case-image] img[alt="StatsBomb"]')).toHaveCount(1);
+    await expect(page.locator('main img[alt="StatsBomb"]')).toHaveCount(1);
+    await expect(page.locator('figure.laimer img[alt="StatsBomb"]')).toHaveCount(1);
     await expect(page.locator('[data-case-image] a[href$="report/report.pdf"]').first()).toBeVisible();
   });
 
@@ -137,9 +163,10 @@ test.describe('without JavaScript', () => {
   }
 });
 
-test('the camera coverage diagram sits in the pitch control case and is labelled illustrative', async ({ page }) => {
-  await page.goto('/projects/pitch-control/#camera-to-decision');
+test('the camera coverage diagram sits in the OpticalPitch case, is labelled illustrative and leads to the thesis', async ({ page }) => {
+  await page.goto('/projects/opticalpitch/#camera-to-decision');
   const fig = page.locator('#camera-to-decision');
+  await expect(page.locator('section', { has: fig }).locator('a[href="/projects/pitch-control/"]')).toHaveCount(1);
   await expect(fig).toBeInViewport();
   await expect(fig.locator('figcaption')).toContainText('Illustrative corner with invented positions');
   await expect(fig.locator('svg')).toHaveCount(3);

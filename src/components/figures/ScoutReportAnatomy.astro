@@ -38,13 +38,13 @@ const order: BlockSource[] = ['scout', 'cohort', 'facts'];
   .fictional { font-weight: 550; margin-bottom: var(--space-3); }
   .legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); font-size: 0.8125rem; margin-bottom: var(--space-4); }
   .key { display: inline-flex; align-items: center; gap: 8px; }
-  .swatch { width: 18px; height: 12px; border: 2px solid var(--muted); }
+  .swatch { width: 18px; height: 12px; border-radius: 3px; border: 2px solid var(--muted); }
   .block { border: solid; border-width: 0 0 0 3px; padding: 4px 0 4px 14px; }
   .key.is-scout .swatch, .block.is-scout { border-color: var(--data-focus); }
   .key.is-cohort .swatch, .block.is-cohort { border-style: dashed; border-color: var(--data-alert); }
   .key.is-facts .swatch, .block.is-facts { border-color: var(--line); }
   .pages { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
-  .page { background: var(--surface); padding: var(--space-5); }
+  .page { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: clamp(20px, 2.6vw, 40px); }
   .page-name { font-weight: 600; }
   .purpose { font-size: var(--text-sm); color: var(--muted); margin-bottom: var(--space-4); }
   .blocks { display: grid; gap: var(--space-4); }

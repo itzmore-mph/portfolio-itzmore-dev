@@ -13,7 +13,7 @@ const still = 9;
 const s = pose(d, still);
 const found = turns(d, awiFacts.scanThresholdDeg, awiFacts.scanWindowS);
 const last = d.h.length - 1;
-const [W, H] = [420, 236];
+const [W, H] = [420, 214];
 const x = (i: number) => 34 + (i / last) * (W - 44);
 const y = (deg: number) => 190 - ((deg + 20) / 110) * 172;
 const line = `M${d.h.map((h, i) => `${x(i).toFixed(1)} ${y(h).toFixed(1)}`).join('L')}`;
@@ -28,18 +28,18 @@ const line = `M${d.h.map((h, i) => `${x(i).toFixed(1)} ${y(h).toFixed(1)}`).join
       <path class="ray" data-ray d={s.ray} />
     </svg>
     <div class="trace">
-      <p class="title">Head direction over {(last / d.fps).toFixed(1)} seconds</p>
+      <p class="fig-title title">Head direction over {(last / d.fps).toFixed(1)} seconds, scans numbered</p>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Head direction in degrees over time. ${found.length} stretches turn at least ${awiFacts.scanThresholdDeg} degrees within ${awiFacts.scanWindowS} seconds.`}>
         {[0, 45, 90].map((g) => <><path class="grid" d={`M34 ${y(g)}H${W - 10}`} /><text x="28" y={y(g) + 4} text-anchor="end">{g}°</text></>)}
         {found.map((t) => <rect class="turn" x={x(t.a)} y="10" width={x(t.b) - x(t.a)} height="180" />)}
         <path class="line" d={line} />
         <path class="cursor" data-cursor d={`M${x(still)} 10V190`} />
-        {found.map((t, i) => <text class="t" x={(x(t.a) + x(t.b)) / 2} y={i % 2 ? 227 : 208} text-anchor="middle">{t.deg}° in {((t.b - t.a) / d.fps).toFixed(2)} s</text>)}
+        {found.map((t, i) => <text class="t" x={(x(t.a) + x(t.b)) / 2} y="208" text-anchor="middle">{i + 1}</text>)}
       </svg>
     </div>
   </div>
   <PlayerControls duration={last / d.fps} still={still / d.fps} label="Time in the head scan" />
-  <figcaption class="viz-note">Marked: turns of at least {awiFacts.scanThresholdDeg}° within {awiFacts.scanWindowS} s, the threshold behind the metric. The example player is from SkillCorner open data, because the competition’s skeletons may not be published. Head direction is not gaze.</figcaption>
+  <figcaption class="viz-note">The example player is from SkillCorner open data, because the competition’s skeletons may not be published. Head direction is not gaze.</figcaption>
 </figure>
 
 <script>
@@ -81,10 +81,10 @@ const line = `M${d.h.map((h, i) => `${x(i).toFixed(1)} ${y(h).toFixed(1)}`).join
   .bones { fill: none; stroke: var(--off-white); stroke-width: 4.2; stroke-linecap: round; stroke-linejoin: round; }
   .head { fill: var(--bg); stroke: var(--data-focus); stroke-width: 3; }
   .ray { stroke: var(--data-focus); stroke-width: 3; stroke-linecap: round; }
-  .title { font-weight: 550; margin-bottom: var(--space-4); }
+  .title { margin-bottom: var(--space-4); }
   .trace svg { width: 100%; }
   .grid { stroke: var(--line); }
-  .turn { fill: var(--data-focus); fill-opacity: 0.16; }
+  .turn { fill: var(--data-focus); fill-opacity: 0.2; rx: 4px; }
   .line { fill: none; stroke: var(--off-white); stroke-width: 2; stroke-linejoin: round; }
   .cursor { stroke: var(--data-focus); stroke-width: 2; }
   text { fill: var(--muted); font: 14px var(--font-sans); }

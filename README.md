@@ -31,16 +31,18 @@ Astro 7 runs `astro preview` as a background daemon with a lock file. The Playwr
 
 **Content**
 
-- `src/content/projects/*.md`: one file per case. `order` sets the position in the index; the homepage names its four selected cases in `SelectedWork.astro`. `teaser` (25 to 45 words) is the summary on the homepage, the index and the case. `keyFindings` (2 or 3) open the case, the first one also appears in the index. `tags` holds at most 3. `draft: true` hides a case page. A published case must carry audience, contribution, finding, action, baseline, data rights, validation, limits and sources, and every source must link to a pinned commit (enforced in `src/lib/case-schema.ts`). A source in a private repository (`private: true`, used for OpticalPitch) names the commit without a URL. `teamEntry: true` switches the copy to "we".
+- `src/content/projects/*.md`: one file per case. `order` sets the position in the index; the homepage shows all six cases, laid out in `SelectedWork.astro`. `teaser` (25 to 45 words) is the summary on the homepage, the index and the case. `keyFindings` (2 or 3) open the case, the first one also appears in the index. `tags` holds at most 3. `draft: true` hides a case page. A published case must carry audience, contribution, finding, action, baseline, data rights, validation, limits and sources, and every source must link to a pinned commit (enforced in `src/lib/case-schema.ts`). A source in a private repository (`private: true`, used for OpticalPitch) names the commit without a URL. `teamEntry: true` switches the copy to "we".
 - `src/data/site.ts`: identity, homepage copy, contact, CV mode and the legal details for the Impressum. `cv` is in `file` mode and points to `public/cv.pdf`; all CV links follow it. `{ mode: 'request', ... }` replaces the download with an email request.
 - `src/data/experience.ts`, `writing.ts`, `archive.ts`: roles and education, writing entries with authorship, earlier projects.
-- `src/data/photos.ts`: photos of Moritz and the AWS Cup. The homepage uses the finalist photo, the About page the portrait, the Body Intelligence case the event photo. Files in `src/assets/aws-cup/` are cropped, in sRGB and without metadata.
+- `src/data/photos.ts`: photos of Moritz and the AWS Cup. The homepage and the About page use the portrait, the Body Intelligence case the finalist photo. `aws-cup-presentation.webp` is not used at the moment. All files are cropped, in sRGB and without metadata.
 
 **Pages and components**
 
-- `src/pages/index.astro`: hero, selected work, OpticalPitch, about, writing, contact.
+- `src/pages/index.astro`: hero, six project cards, about, writing, contact. `ProjectCard.astro` takes the figure of its own project; the anchors `#building` and `#camera-to-decision` land on the OpticalPitch card.
 - `src/pages/projects/[slug].astro`: one template for all cases. The `views` map sets background and layout per case; the page fails to build for a published case without a view.
-- `src/components/figures/`: figures. `PlayerControls.astro` is the shared play, replay and scrub bar; `src/lib/viz/` holds the drawing code. Every figure renders a complete still image without JavaScript, starts only in view and stays paused with reduced motion.
+- `src/pages/projects/index.astro`: all cases with a still preview from `ProjectThumb.astro`, which draws from the same data files as the figures. The previews also link the related cases.
+- `src/components/CameraToDecision.astro`: the Capture, Track, Review diagram. It belongs to the OpticalPitch case and is linked from the Hawk-Eye entry on the Experience page.
+- `src/components/figures/`: figures. `PlayerControls.astro` is the shared play, replay and scrub bar; `src/lib/viz/` holds the drawing code. Every figure renders a complete still image without JavaScript, starts only in view and stays paused with reduced motion. Data tables sit in a `.fold` below the figure.
 - `src/styles/tokens.css`: colours, type scale and spacing, with one set of data colours per background. Fonts are Geist and IBM Plex Mono, self-hosted.
 
 **Data**
@@ -51,18 +53,19 @@ Astro 7 runs `astro preview` as a background daemon with a lock file. The Playwr
 | Figure | File | What it shows | Source and terms |
 | --- | --- | --- | --- |
 | Hero, BLINDSIDE | `blindside-*.json` | Real tracking and pose data of two presses. The 200° field is an assumption | SkillCorner open data |
-| Pitch control | `pitch-control-error.json` | Published error map of the thesis: mean absolute gap between control from video and from annotated positions, 639 frames of 21 set pieces | `spatial_pc_error.parquet` in soccernet-setpiece-vision, academic, non-commercial use |
+| Pitch control | `pitch-control-scene.json` | Annotated positions at one real free kick (SNGS-066, frame 16). The surfaces are calculated at build time with the thesis model (`src/lib/viz/control.ts`). The two detection errors are added by hand | SoccerNet GSR annotations, public in soccernet-setpiece-vision |
 | Laimer | `laimer-cohort.json` | Rates of 55 midfielders, locations of 61 pressures | Hudl StatsBomb Open Data |
-| Body Intelligence | `head-scan.json` | One player's head turn, as an example of the method. Not from the competition data | SkillCorner open data |
-| OpticalPitch | `opticalpitch-stages.json` | Unsmoothed pipeline output for one free kick, no video frames | SoccerTrack v2, CC BY 4.0 |
+| Body Intelligence | `scan-rates.json` | Scan rate of every player-half (168) by position, and first against second half (69 pairs). No names. Experimental | Derived from the competition data. `scan_rates.py` reads a results file that is not public |
+| Body Intelligence, method | `head-scan.json` | One player's head turn, as an example of the method. Not from the competition data | SkillCorner open data |
+| OpticalPitch | `opticalpitch-stages.json`, `src/assets/opticalpitch-camera.webp` | Unsmoothed pipeline output for one free kick in four stages, on the real camera picture. The picture is the median of 48 video frames, so no player is in it; the players are flat outlines | SoccerTrack v2, CC BY 4.0 |
 
 - `src/data/case-images.ts` and `src/assets/cases/`: one real project output each for Laimer, Scout Report Kit and BLINDSIDE, unchanged from the repository at a pinned commit. No video frames.
 - `src/data/scout-report-anatomy.ts`: structure of the Scout Report Kit report. The demo player is fictional and no generated numbers are shown.
-- `d3-contour` turns the error map into contour bands during the build. It is not shipped to the browser.
+- `d3-contour` turns the control surfaces into contour bands during the build. It is not shipped to the browser.
 
 ## Content rules
 
-- Laimer figure: StatsBomb data is credited with the StatsBomb logo (`public/brand/statsbomb-logo.png`, from `img/` in the statsbomb/open-data repository), as clause 1.4 of the StatsBomb Public Data User Agreement requires. Keep it on any new figure built from StatsBomb data.
+- Laimer figure: StatsBomb data is credited with the StatsBomb logo (`public/brand/statsbomb-logo.png`, from `img/` in the statsbomb/open-data repository), as clause 1.4 of the StatsBomb Public Data User Agreement requires. It stands once per page: at the main figure on the homepage and in the case, in the credits of the project index, and on the preview where another case links to Laimer.
 
 - Hawk-Eye appears as a text credit only. No photographs of any kind (`npm run assets:excluded` guards this).
 - Football Body Intelligence: "we", no teammate name. Derived metrics only, never raw tracking data.
@@ -82,7 +85,7 @@ Release checks: `npm run verify`, then Lighthouse (command above). After a deplo
 ## Known limitations
 
 - After a change to `src/lib/case-schema.ts`, delete `node_modules/.astro/data-store.json` before building. Astro caches parsed entries of unchanged content files, so new schema defaults are otherwise missing from them.
-- No SoccerNet frames, SoccerNet player positions or TRACAB data are used. The pitch control figure uses only the error map that is already public in the thesis repository.
+- No SoccerNet video frames, no positions from the thesis' video pipeline and no TRACAB data are used.
 - Playback is sampled at the source rate (25, 10 or 6.25 frames a second) and interpolated between samples. The sequences are examples, not typical cases.
 - Medium often blocks automated requests (403), so the Medium link is skipped by `npm run links`. A manual curl with a browser user agent returned 200 on 2026-12-22.
 - LinkedIn answers automated requests with status 999; check the profile link by hand.

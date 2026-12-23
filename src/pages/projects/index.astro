@@ -1,7 +1,8 @@
 ---
-/** Project index: six cases with one number each, grouped by topic, and the earlier projects. */
+/** Project index: six cases with a preview and one number each, grouped by topic, and the earlier projects. */
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectThumb from '../../components/ProjectThumb.astro';
 import { categories } from '../../lib/case-schema';
 import { archive } from '../../data/archive';
 import { site } from '../../data/site';
@@ -12,7 +13,7 @@ const categoryName: Record<(typeof categories)[number], string> = {
 };
 ---
 <BaseLayout title={`Work · ${site.name}, ${site.role}`} description="Football analytics projects on pressing, pitch control, head scanning, tracking from video and scouting, with methods, results and limits.">
-  <header class="dark head">
+  <header class="page-head dark">
     <div class="wrap">
       <h1>Work</h1>
       <p class="lede">Projects on pressing, space control, body orientation and scouting. Each case study covers the method, the results and the limits.</p>
@@ -31,18 +32,20 @@ const categoryName: Record<(typeof categories)[number], string> = {
       {entries.map((e) => {
         const k = e.data.keyFindings?.[0];
         return (
-          <li>
-            <div class="name">
-              <h3><a href={`/projects/${e.id}/`}>{e.data.title}</a></h3>
+          <li class="rise">
+            <a class="preview" href={`/projects/${e.id}/`} tabindex="-1" aria-hidden="true"><ProjectThumb id={e.id} logo={false} /></a>
+            <div class="body">
               <p class="meta">{e.data.kicker} · {e.data.status}</p>
-              <p class="meta">{e.data.tags.join(', ')}</p>
+              <h3><a href={`/projects/${e.id}/`}>{e.data.title}</a></h3>
+              <p class="teaser">{e.data.teaser}</p>
+              {k && <p class="stat"><span class="value">{k.value}</span><span>{k.text}</span></p>}
+              <p class="tags">{e.data.tags.map((t) => <span>{t}</span>)}</p>
             </div>
-            <p class="teaser">{e.data.teaser}</p>
-            {k && <p class="stat"><span class="value">{k.value}</span><span>{k.text}</span></p>}
           </li>
         );
       })}
     </ol>
+    <p class="viz-note credits">Previews are drawn from the project data: SkillCorner open data, SoccerNet GSR annotations, Hudl StatsBomb Open Data, SoccerTrack v2 (CC BY 4.0) and derived scan rates from the AWS World Sports Innovation Cup entry. The player in the scout report is fictional. <img class="sb" src="/brand/statsbomb-logo.png" alt="StatsBomb" width="100" height="16" loading="lazy" decoding="async" /></p>
   </section>
 
   <section class="wrap topics" aria-labelledby="topic-h">
@@ -73,23 +76,28 @@ const categoryName: Record<(typeof categories)[number], string> = {
 </BaseLayout>
 
 <style>
-  .head { padding: var(--space-8) 0 var(--space-7); }
-  h1 { font-size: var(--text-hero); letter-spacing: -0.055em; line-height: 0.95; }
-  .lede { font-size: var(--text-lg); max-width: 52ch; margin: var(--space-5) 0; }
-  .cats ul { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }
-  .cats a { display: inline-flex; align-items: center; min-height: var(--target); font-size: var(--text-sm); }
-  .cases li { display: grid; gap: var(--space-4) var(--gap); padding: var(--space-7) 0; border-bottom: 1px solid var(--line); }
-  .cases h3 { font-size: var(--text-2xl); margin-bottom: var(--space-3); }
+  .cats ul { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-6); }
+  .cats a { display: inline-flex; align-items: center; min-height: var(--target); padding: 0 18px; border: 1px solid var(--line); border-radius: var(--radius-pill); font-size: var(--text-sm); text-decoration: none; transition: border-color var(--ease); }
+  .cats a:hover { border-color: var(--fg); }
+  .cases { display: grid; gap: var(--space-8); padding-top: var(--space-8); }
+  .cases li { display: grid; gap: var(--space-5) var(--space-7); align-items: center; }
+  .preview { display: block; }
+  .cases h3 { font-size: var(--text-3xl); letter-spacing: -0.045em; margin: var(--space-2) 0 var(--space-4); }
   h3 a { text-decoration: none; }
   h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
   .meta { font-size: var(--text-sm); color: var(--muted); }
-  .teaser { max-width: 54ch; }
-  .stat { font-size: var(--text-sm); color: var(--muted); }
-  .value { display: block; font-size: var(--text-xl); font-weight: 600; letter-spacing: -0.04em; line-height: 1.15; color: var(--fg); margin-bottom: var(--space-1); }
+  .teaser { max-width: 58ch; }
+  .stat { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-4); align-items: center; font-size: var(--text-sm); color: var(--muted); margin: var(--space-5) 0; padding: var(--space-4) 0; border-block: 1px solid var(--line); }
+  .value { font-size: var(--text-xl); font-weight: 600; letter-spacing: -0.04em; line-height: 1.15; color: var(--fg); }
+  .tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .tags span { padding: 5px 12px; border-radius: var(--radius-pill); background: var(--track); font-size: var(--text-xs); }
+  .credits { margin-top: var(--space-7); max-width: 90ch; }
+  .sb { display: inline-block; width: 72px; height: auto; margin-left: var(--space-2); vertical-align: middle; }
   h2 { font-size: var(--text-2xl); }
   .topics { padding: var(--space-8) 0; }
   .topic-grid { display: grid; gap: var(--space-5) var(--gap); margin-top: var(--space-5); }
-  .topic-grid h3 { font-size: var(--text-lg); letter-spacing: -0.02em; border-top: 3px solid var(--fg); padding-top: var(--space-3); }
+  .topic-grid h3 { font-size: var(--text-lg); letter-spacing: -0.02em; }
+  .topic-grid section { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-5); }
   .topic-grid a { display: inline-flex; align-items: center; min-height: var(--target); }
   .archive { padding: 0 0 var(--space-9); }
   .archive ul { margin-top: var(--space-4); border-top: 1px solid var(--line); }
@@ -97,7 +105,8 @@ const categoryName: Record<(typeof categories)[number], string> = {
   .archive p { font-size: var(--text-sm); max-width: var(--prose); }
   @media (min-width: 700px) { .topic-grid { grid-template-columns: 1fr 1fr; } }
   @media (min-width: 1000px) {
-    .cases li { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr); }
+    .cases li { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); }
+    .cases li:nth-child(even) .preview { order: 2; }
     .topic-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .archive li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--gap); align-items: center; }
   }

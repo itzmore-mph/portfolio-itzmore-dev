@@ -31,9 +31,11 @@ export function createPlayer({ root, duration, speed, still, hold = 1.8, draw, o
   let last = 0;
   let holding = hold;
 
+  const fill = () => scrub?.style.setProperty('--p', `${(t / duration) * 100}%`);
   const render = () => {
     draw(t);
     if (scrub) scrub.value = String(t);
+    fill();
   };
   const tick = (now: number) => {
     const dt = Math.min((now - last) / 1000, 0.1);
@@ -63,7 +65,7 @@ export function createPlayer({ root, duration, speed, still, hold = 1.8, draw, o
 
   playButton?.addEventListener('click', () => { wanted = !wanted; holding = 0; if (wanted && t >= duration) t = 0; update(); });
   root.querySelector('[data-replay]')?.addEventListener('click', () => { t = 0; holding = 0; wanted = true; render(); update(); });
-  scrub?.addEventListener('input', () => { t = Number(scrub.value); wanted = false; holding = 0; draw(t); update(); });
+  scrub?.addEventListener('input', () => { t = Number(scrub.value); wanted = false; holding = 0; draw(t); fill(); update(); });
   document.addEventListener('visibilitychange', update);
   reduced.addEventListener('change', () => { if (reduced.matches) { wanted = false; update(); } });
   new IntersectionObserver(([entry]) => { visible = entry!.isIntersecting; update(); }, { threshold: 0.2 }).observe(root);

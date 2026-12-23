@@ -1,7 +1,7 @@
 ---
 /**
  * Clip-level bias of the thesis pipeline with 95% intervals (thesis Table 10), plus the full table.
- * No SoccerNet video frames or single-clip positions are shown (NDA).
+ * No SoccerNet video frames or pipeline positions are shown (NDA).
  */
 import { clipValidation, pitchControlSample, thesisSource } from '../../data/charts/pitch-control-validation';
 
@@ -14,7 +14,7 @@ const excludesZero = (m: (typeof clipValidation)[number]) => m.ci[0] > 0 || m.ci
 
 ---
 <figure class="pc" data-pc-evidence>
-  <p class="chart-title">How far the video pipeline is from annotated positions</p>
+  <p class="fig-title chart-title">How far the video pipeline is from annotated positions</p>
   <svg class="ci" viewBox="0 0 360 196" aria-hidden="true" focusable="false">
     {ticks.map((t) => (
       <g>
@@ -25,14 +25,14 @@ const excludesZero = (m: (typeof clipValidation)[number]) => m.ci[0] > 0 || m.ci
     {clipValidation.map((m, i) => (
       <g class={excludesZero(m) ? 'metric is-off' : 'metric'}>
         <text class="name" x="0" y={rowY(i) + 4}>{m.label}</text>
-        <path class="whisker" d={`M${x(m.ci[0])} ${rowY(i)}H${x(m.ci[1])}M${x(m.ci[0])} ${rowY(i) - 5}V${rowY(i) + 5}M${x(m.ci[1])} ${rowY(i) - 5}V${rowY(i) + 5}`} />
+        <path class="whisker wipe" d={`M${x(m.ci[0])} ${rowY(i)}H${x(m.ci[1])}M${x(m.ci[0])} ${rowY(i) - 5}V${rowY(i) + 5}M${x(m.ci[1])} ${rowY(i) - 5}V${rowY(i) + 5}`} />
         <circle class="dot" cx={x(m.bias)} cy={rowY(i)} r="5" />
       </g>
     ))}
     <text class="tick" x={x(-0.2)} y="192" text-anchor="middle">too little for attack</text>
     <text class="tick" x={x(0.25)} y="192" text-anchor="middle">too much</text>
   </svg>
-  <table class="data-table">
+  <details class="fold"><summary>All five measures as a table</summary><table class="data-table">
     <caption>Clip-level paired validation against SoccerNet reference positions (95% bootstrap interval, Wilcoxon signed-rank test)</caption>
     <thead><tr><th scope="col">Attacking control</th><th scope="col">Pipeline</th><th scope="col">Reference</th><th scope="col">Bias (95% interval)</th><th scope="col">p</th></tr></thead>
     <tbody>
@@ -46,7 +46,7 @@ const excludesZero = (m: (typeof clipValidation)[number]) => m.ci[0] > 0 || m.ci
         </tr>
       ))}
     </tbody>
-  </table>
+  </table></details>
 
   <figcaption class="viz-note">
     {pitchControlSample.clipsProcessed} set pieces processed, {pitchControlSample.clipsEvaluated} evaluated, {pitchControlSample.framesEvaluated} frames · one effective observation per clip (ICC {pitchControlSample.iccRange}) · SoccerNet GSR reference positions. <a href={thesisSource.url}>Source</a>
@@ -54,8 +54,8 @@ const excludesZero = (m: (typeof clipValidation)[number]) => m.ci[0] > 0 || m.ci
 </figure>
 
 <style>
-  .chart-title { font-weight: 550; margin-bottom: var(--space-3); }
-  .ci { width: 100%; max-width: 640px; }
+  .chart-title { margin-bottom: var(--space-3); }
+  .ci { width: 100%; }
   .grid { stroke: var(--line); stroke-dasharray: 2 4; }
   .zero { stroke: var(--muted); }
   .tick { fill: var(--muted); font: 10px var(--font-sans); }
@@ -65,7 +65,7 @@ const excludesZero = (m: (typeof clipValidation)[number]) => m.ci[0] > 0 || m.ci
   .is-off .whisker { stroke: var(--data-alert); }
   .is-off .dot { fill: var(--data-alert); }
   .is-off .name { fill: var(--data-alert); font-weight: 700; }
-  .data-table { margin-top: var(--space-5); }
+  .fold { margin-top: var(--space-4); }
   .nowrap { white-space: nowrap; }
   figcaption { margin-top: var(--space-4); }
   @media (max-width: 480px) { .nowrap { display: block; white-space: normal; } }

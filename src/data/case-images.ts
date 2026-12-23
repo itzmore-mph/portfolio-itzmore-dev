@@ -18,9 +18,8 @@ export interface CaseImage {
   /** Where the image leads, e.g. the full report. */
   href?: string;
   hrefLabel?: string;
-  /** Data credit shown with the image. `statsbomb: true` adds the logo (StatsBomb User Agreement, clause 1.4). */
+  /** Data credit shown with the image. The StatsBomb logo stands once per page, at the main figure. */
   credit: string;
-  statsbomb?: boolean;
   fictional?: boolean;
   source: ChartSource;
 }
@@ -38,7 +37,6 @@ export const caseImages: Record<string, CaseImage> = {
     href: `https://github.com/itzmore-mph/laimer-pressing-analysis/blob/${laimerCommit}/report/report.pdf`,
     hrefLabel: 'Open the full report (PDF)',
     credit: 'Data: Hudl StatsBomb Open Data, UEFA EURO 2024.',
-    statsbomb: true,
     source: {
       label: 'report/report.pdf, page 1',
       url: `https://github.com/itzmore-mph/laimer-pressing-analysis/blob/${laimerCommit}/report/report.pdf`,

@@ -101,7 +101,7 @@ export const roles: readonly Role[] = [
       'IFAB-approved replay operator, working alongside video match officials in live reviews.',
       'Technical link between referees, league officials and Hawk-Eye engineering on match days.',
     ],
-    link: { href: '/projects/pitch-control/#camera-to-decision', label: 'How camera coverage affects analysis' },
+    link: { href: '/projects/opticalpitch/#camera-to-decision', label: 'How camera coverage affects analysis' },
   },
   {
     id: 'e2',

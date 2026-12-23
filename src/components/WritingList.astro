@@ -3,38 +3,40 @@ import { writing } from '../data/writing';
 const [lead, ...rest] = writing;
 ---
 <section class="writing" id="writing" aria-labelledby="wr-h">
-  <div class="wrap grid">
-    <h2 id="wr-h" class="h-section">Writing</h2>
-    <div>
-      <article class="lead">
+  <div class="wrap">
+    <div class="intro">
+      <h2 id="wr-h" class="h-section">Writing</h2>
+      <a class="btn btn-secondary" href="/writing/">All writing</a>
+    </div>
+    <div class="grid">
+      <article class="lead sheet dark on-pitch rise">
         <p class="meta">{lead!.where}{lead!.date && <> · <time datetime={lead!.date.iso}>{lead!.date.label}</time></>} · {lead!.topic}</p>
         <h3><a href={lead!.href}>{lead!.title}</a></h3>
         <p>{lead!.summary}</p>
       </article>
       <ul role="list">
         {rest.map((w) => (
-          <li>
-            <h3><a href={w.href}>{w.title}</a></h3>
+          <li class="sheet rise">
             <p class="meta">{w.kind} · {w.where}{w.date && <> · <time datetime={w.date.iso.slice(0, 7)}>{w.date.label}</time></>} · {w.topic}</p>
+            <h3><a href={w.href}>{w.title}</a></h3>
           </li>
         ))}
       </ul>
-      <p><a class="go" href="/writing/">All writing</a></p>
     </div>
   </div>
 </section>
 
 <style>
   .writing { padding: 0 0 var(--space-9); }
-  .grid { display: grid; gap: var(--space-6) var(--gap); border-top: 1px solid var(--line); padding-top: var(--space-7); }
+  .intro { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-6); }
+  .grid, ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(16px, 1.6vw, 24px); }
   .meta { font-size: var(--text-sm); color: var(--muted); }
+  .sheet { display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-5); transition: translate 350ms cubic-bezier(0.22, 0.8, 0.2, 1); }
   h3 a { text-decoration: none; }
-  h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
   h3 a::after { content: ' ↗'; color: var(--muted); font-weight: 400; }
-  .lead h3 { font-size: var(--text-2xl); margin: var(--space-3) 0; max-width: 24ch; }
+  .lead h3 { font-size: var(--text-2xl); max-width: 24ch; }
   .lead > p:last-child { max-width: 58ch; }
-  ul { margin: var(--space-6) 0 var(--space-3); border-top: 1px solid var(--line); }
-  li { padding: var(--space-4) 0; border-bottom: 1px solid var(--line); }
-  li h3 { font-size: 1.1875rem; line-height: 1.3; letter-spacing: -0.02em; margin-bottom: 4px; }
-  @media (min-width: 1000px) { .grid { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  li h3 { font-size: var(--text-xl); line-height: 1.2; }
+  @media (hover: hover) { .sheet:hover { translate: 0 -5px; } .sheet:hover h3 a::after { color: var(--mark); } }
+  @media (min-width: 1000px) { .grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } .lead { min-height: 340px; } }
 </style>

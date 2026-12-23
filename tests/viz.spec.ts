@@ -3,7 +3,10 @@ import { readFileSync } from 'node:fs';
 import { stateAt, verdict, type PressingData } from '../src/lib/viz/pressing';
 import { swarm } from '../src/lib/viz/swarm';
 import { turns, type HeadScan } from '../src/lib/viz/skeleton';
-import { boxAndRest, type ErrorMap } from '../src/lib/viz/contour';
+import { correlation, layout, mean, pairs, rows, sizes, rowY, type ScanPoint } from '../src/lib/viz/scan-rates';
+import { awiByPosition, awiFacts, awiSample } from '../src/data/charts/body-intelligence-awi';
+import { boxControl, type Scene } from '../src/lib/viz/control';
+import { phase1Lines } from '../src/data/charts/opticalpitch-phase1';
 
 const json = <T>(name: string) => JSON.parse(readFileSync(`src/data/viz/${name}.json`, 'utf8')) as T;
 
@@ -36,17 +39,18 @@ test.describe('figure data', () => {
     expect(median('g')).toBeCloseTo(2.1, 1);
   });
 
-  test('the pitch control error map gives the values quoted on the site', () => {
-    const d = json<ErrorMap>('pitch-control-error');
-    expect([d.frames, d.nx, d.ny, d.error.length]).toEqual([639, 60, 40, 2400]);
-    const third = (n: number) => {
-      const cells = d.error.filter((_, i) => { const x = ((i % 60) / 59) * 105; return x >= 35 * n && x < 35 * (n + 1); });
-      return cells.reduce((a, b) => a + b, 0) / cells.length;
-    };
-    expect([0, 1, 2].map((n) => Math.round(third(n) * 100))).toEqual([21, 22, 29]);
-    expect(Math.max(...d.error)).toBeCloseTo(0.493, 3);
-    const { box, rest } = boxAndRest(d);
-    expect([Math.round(box * 100), Math.round(rest * 100)]).toEqual([35, 23]);
+  test('the control model gives the thesis value for the free kick and the quoted effects', () => {
+    const { attack, defence } = json<Scene>('pitch-control-scene');
+    expect([attack.length, defence.length]).toEqual([10, 11]);
+    const actual = boxControl(attack, defence);
+    // pc_in_box for SNGS-066, frame 16, in pitch_control_gt_full.parquet
+    expect(actual).toBeCloseTo(0.231, 2);
+    const marked = defence.findIndex(([x, y]) => x === 87.6 && y === 52.2);
+    const without = (i: number) => defence.filter((_, j) => j !== i);
+    expect(Math.round(boxControl(attack, without(marked)) * 100)).toBe(27);
+    expect(Math.round(boxControl([...attack, defence[marked]!], without(marked)) * 100)).toBe(42);
+    // "any other outfield defender": everyone but the marked one and the goalkeeper
+    for (const [i, [x]] of defence.entries()) if (i !== marked && x < 100) expect(boxControl(attack, without(i)) - actual).toBeLessThan(0.01);
   });
 
   test('head turns are found only above the threshold', () => {
@@ -55,6 +59,39 @@ test.describe('figure data', () => {
     expect(found.length).toBeGreaterThan(0);
     for (const t of found) { expect(t.deg).toBeGreaterThanOrEqual(45); expect((t.b - t.a) / d.fps).toBeLessThanOrEqual(0.5); }
     expect(turns({ ...d, h: d.h.map(() => 10) }, 45, 0.5)).toEqual([]);
+  });
+
+  test('the scan rates give the published averages, counts and correlation', () => {
+    const { points } = json<{ points: ScanPoint[] }>('scan-rates');
+    expect(points).toHaveLength(awiSample.activeRows);
+    for (const g of awiByPosition) {
+      expect(points.filter((p) => p.g === g.code), g.group).toHaveLength(g.n);
+      expect(Number(mean(points, g.code).toFixed(1)), g.group).toBe(g.mean);
+    }
+    expect(rows.slice(0, 7).map((r) => r.g)).toEqual(awiByPosition.map((g) => g.code));
+    const xy = pairs(points);
+    expect(xy).toHaveLength(awiFacts.crossHalfPairs);
+    expect(Number(correlation(xy).toFixed(3))).toBe(awiFacts.crossHalfR);
+  });
+
+  test('the scan rate file holds derived values only, no names, clubs or matches', () => {
+    const { points, ...rest } = json<{ points: Record<string, unknown>[] }>('scan-rates');
+    expect(rest).toEqual({});
+    for (const p of points) {
+      expect(Object.keys(p).every((k) => ['g', 'h', 'v', 'p'].includes(k))).toBe(true);
+      expect(['GK', 'CB', 'FB', 'DM', 'CM', 'WM', 'FW', '']).toContain(p.g);
+    }
+  });
+
+  test('scan rate dots stay inside their row in both drawings', () => {
+    const { points } = json<{ points: ScanPoint[] }>('scan-rates');
+    for (const size of ['wide', 'narrow'] as const) {
+      const half = (sizes[size].row - sizes[size].label) / 2 + 1;
+      layout(points, size, 'groups').forEach((at, i) => {
+        const y = rowY(size, rows.findIndex((r) => r.g === points[i]!.g));
+        expect(Math.abs(at![1] - y) + sizes[size].r).toBeLessThanOrEqual(half + 0.01);
+      });
+    }
   });
 
   test('swarm dots keep their value and never overlap', () => {
@@ -123,15 +160,23 @@ test.describe('pressing sequence', () => {
 test.describe('with reduced motion', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
   test('nothing plays by itself and the still frames are complete', async ({ page }) => {
-    await page.goto('/');
-    for (const root of [press, '[data-head-scan]', '[data-op-stages]']) {
+    for (const [path, root] of [['/', press], ['/', '[data-op-stages]'], ['/projects/body-intelligence/', '[data-head-scan]']] as const) {
+      await page.goto(path);
       await page.locator(root).scrollIntoViewIfNeeded();
       await expect(page.locator(`${root} [data-play]`)).toHaveText(/Play/);
       const t = await time(page, root);
       await page.waitForTimeout(200);
       expect(await time(page, root), root).toBe(t);
     }
+    await page.goto('/');
     await expect(page.locator(`${press} [data-off-move]`)).toHaveText('174');
+  });
+
+  test('the dots of both swarms are at their final place right away', async ({ page }) => {
+    await page.goto('/');
+    const xs = (sel: string) => page.locator(sel).evaluateAll((els) => new Set(els.map((e) => e.getAttribute('cx'))).size);
+    expect(await xs('[data-laimer] [data-dot]')).toBeGreaterThan(40);
+    expect(await xs('[data-scan-rates] .wide [data-i]')).toBeGreaterThan(100);
   });
 });
 
@@ -142,34 +187,72 @@ test.describe('without JavaScript', () => {
     await expect(page.locator(`${press} [data-off-move]`)).toHaveText('174');
     await expect(page.locator(`${press} [data-p]`)).toHaveCount(22);
     for (const c of await page.locator('[data-controls]').all()) await expect(c).toBeHidden();
-    await expect(page.locator('[data-compare]')).toBeHidden();
-    await expect(page.locator('[data-op-stages] .follow .dot')).toHaveCount(1);
+    await expect(page.locator('[data-control-scene] [data-views]')).toBeHidden();
+    await expect(page.locator('[data-control-scene] [data-value-out]')).toHaveText('23%');
+    await expect(page.locator('[data-op-stages] .shape')).toHaveCount(22);
+    await expect(page.locator('[data-scan-rates] [data-views]')).toBeHidden();
+    await expect(page.locator('[data-scan-rates] .wide [data-i]')).toHaveCount(168);
+    await expect(page.locator('[data-scan-rates] [data-value-out]')).toHaveText('16.0');
   });
 });
 
-test('the pitch control figure shows the published error map and says what it measures', async ({ page }) => {
-  for (const path of ['/', '/projects/pitch-control/']) {
-    await page.goto(path);
-    const fig = page.locator('[data-control-error]');
-    await expect(fig).toContainText('35 points');
-    await expect(fig).toContainText('23 points');
-    await expect(fig).toContainText('whichever team gains');
-    await expect(fig.getByRole('img')).toHaveAttribute('aria-label', /penalty box/);
-    await expect(fig.locator('figcaption a')).toHaveAttribute('href', /8612380738623ed0ea1b50973d279b4d04af4349/);
+test('the pitch control scene switches between annotated positions and two added errors', async ({ page }) => {
+  await page.goto('/');
+  const fig = page.locator('[data-control-scene]');
+  await expect(fig.locator('.att')).toHaveCount(10);
+  await expect(fig.locator('.def, .pick')).toHaveCount(11);
+  for (const [name, value, view] of [['Player missed', '27%', 'missed'], ['Wrong team', '42%', 'swapped'], ['As annotated', '23%', 'actual']] as const) {
+    const button = fig.getByRole('button', { name });
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(fig.locator('[data-value-out]')).toHaveText(value);
+    await expect(fig.locator(`.is-${view}`)).toHaveCSS('opacity', '1');
   }
+  await expect(fig).toContainText('added by hand');
 });
 
-test('OpticalPitch stages switch between image boxes and pitch positions', async ({ page }) => {
+test('OpticalPitch stages lead from boxes in the picture to positions, each with its measured value', async ({ page }) => {
   await page.goto('/projects/opticalpitch/');
   const root = page.locator('[data-op-stages]');
   const steps = root.locator('[data-step]');
   await expect(root.locator('[data-controls]')).toBeVisible();
-  await steps.nth(0).click();
-  await expect(root).toHaveAttribute('data-stage', '0');
-  await expect(steps.nth(0)).toHaveAttribute('aria-pressed', 'true');
-  await expect(root.locator('.follow .box')).toHaveCSS('opacity', '1');
-  await expect(root.locator('.pitch')).toHaveCSS('opacity', '0');
-  await steps.nth(2).click();
+  await expect(steps).toHaveCount(4);
+  for (const [i, line] of ['Player recall (IoU 0.5)', 'Identity F1 (IDF1)', 'Team purity, median', 'Calibration error, median'].entries()) {
+    await steps.nth(i).click();
+    await expect(root).toHaveAttribute('data-stage', String(i));
+    await expect(steps.nth(i)).toHaveAttribute('aria-pressed', 'true');
+    await expect(root.locator('[data-value-out]')).toHaveText(phase1Lines.find((l) => l.line === line)!.measured);
+    await expect(root.locator('.camera')).toHaveCSS('opacity', i === 3 ? '0' : '1');
+    await expect(root.locator('.pitch')).toHaveCSS('opacity', i === 3 ? '1' : '0');
+  }
   await expect(root.locator('[data-says]')).toContainText('metres');
-  await expect(root.locator('.pitch')).toHaveCSS('opacity', '1');
+  await expect(root.locator('.metres')).toHaveText(/^\d+ m, \d+ m$/);
+  await expect(root.locator('figcaption')).toContainText('CC BY 4.0');
 });
+
+for (const [width, size] of [[1440, 'wide'], [390, 'narrow']] as const) {
+  test(`scan rates switch from positions to halves at ${width}px, and a dot names its value`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/projects/body-intelligence/');
+    const fig = page.locator('[data-scan-rates]');
+    await expect(fig.locator('svg:visible')).toHaveCount(1);
+    await expect(fig.locator(`svg.${size}`)).toBeVisible();
+    const button = fig.getByRole('button', { name: 'First vs second half' });
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect(fig.locator('[data-value-out]')).toHaveText('r = 0.854');
+    await expect(fig.locator(`.${size} [data-i]:not(.off)`)).toHaveCount(138);
+    await fig.getByRole('button', { name: 'By position' }).click();
+    await expect(fig.locator(`.${size} [data-i]:not(.off)`)).toHaveCount(168);
+    const note = fig.locator('[data-note-out]');
+    const before = await note.innerText();
+    const dot = fig.locator(`.${size} [data-i="167"]`);
+    await dot.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1500);
+    await dot.hover({ force: true });
+    await expect(note).toHaveText('Defensive midfield, first half: 26.9 scans per minute.');
+    await page.mouse.move(2, 2);
+    await expect(note).toHaveText(before);
+  });
+}

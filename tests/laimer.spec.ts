@@ -62,9 +62,13 @@ for (const path of ['/', '/projects/laimer/']) {
       await page.goto(path);
       const root = page.locator(fig);
       await root.locator('.swarm').scrollIntoViewIfNeeded();
+      // The dots fan out once on first view. Wait until the target has moved to its final place.
+      const dot = root.locator('[data-dot="Nicolas Seiwald"]');
+      await expect.poll(() => root.locator('[data-dot]').evaluateAll((all) =>
+        new Set(all.map((d) => d.getAttribute('cx'))).size > 1 && all.every((d) => d.getAnimations().length === 0))).toBe(true);
       const note = root.locator('[data-note]');
       const before = await note.innerText();
-      await root.locator('[data-dot="Nicolas Seiwald"]').hover({ force: true });
+      await dot.hover({ force: true });
       await expect(note).toContainText(/, .+: \d+\.\d in \d+ minutes\./);
       await page.mouse.move(2, 2);
       await expect(note).toHaveText(before);
@@ -115,5 +119,5 @@ test('the pressure map shows 61 pressures, 8 of them regains', async ({ page }) 
   const map = page.locator('[data-pressure-map]');
   await expect(map.locator('svg circle')).toHaveCount(61);
   await expect(map.locator('svg circle.hit')).toHaveCount(8);
-  await expect(map.locator('img[alt="StatsBomb"]')).toHaveCount(1);
+  await expect(map).toContainText('Hudl StatsBomb Open Data');
 });

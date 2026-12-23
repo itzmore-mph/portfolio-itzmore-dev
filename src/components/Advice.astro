@@ -1,0 +1,17 @@
+---
+/** The recommendation of a case, for the reader who has to act on it. */
+interface Props { label: string; text: string }
+const { label, text } = Astro.props;
+---
+<div class="action rise">
+  <h3>In practice, {label.replace(/^For/, 'for')}</h3>
+  <p>{text}</p>
+</div>
+
+<style>
+  .action { display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-5); margin-top: clamp(16px, 1.6vw, 24px); padding: clamp(20px, 2.6vw, 40px); border-radius: var(--radius-lg); background: var(--lime); color: var(--forest); }
+  :global(.two) .action { margin-top: 0; }
+  h3 { font-size: var(--text-base); letter-spacing: -0.01em; }
+  p { font-size: var(--text-xl); font-weight: 500; letter-spacing: -0.02em; line-height: 1.3; max-width: 46ch; }
+  @media (min-width: 1000px) { :global(.key) > .action { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: center; } }
+</style>

@@ -2,7 +2,6 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import SelectedWork from '../components/SelectedWork.astro';
-import CurrentlyBuilding from '../components/CurrentlyBuilding.astro';
 import AboutIntro from '../components/AboutIntro.astro';
 import WritingList from '../components/WritingList.astro';
 import { site } from '../data/site';
@@ -10,7 +9,6 @@ import { site } from '../data/site';
 <BaseLayout title={`${site.name} · ${site.role}, Vienna`} description={site.description}>
   <Hero />
   <SelectedWork />
-  <CurrentlyBuilding />
   <AboutIntro />
   <WritingList />
 </BaseLayout>

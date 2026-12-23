@@ -21,7 +21,7 @@ finding: On broadcast test clips the pipeline finds, follows and places players 
 action: Use the output as research data, together with its record of footage and models. Check that the calibration is valid before working in metres.
 actionLabel: For the data team
 baseline: Targets set before the test reading for each component (detection, ball, identity, teams, calibration), scored against SoccerNet GSR annotations. The set-piece application is scored against SoccerTrack v2 ground-truth positions.
-dataRights: SoccerNet GSR clips under the SoccerNet NDA for non-commercial research, and SoccerTrack v2 (Scott et al.) under CC BY 4.0. No match footage appears on this page. The free kick shown above is derived from SoccerTrack v2. None of this is a claim of commercial clearance.
+dataRights: SoccerNet GSR clips under the SoccerNet NDA for non-commercial research, and SoccerTrack v2 (Scott et al.) under CC BY 4.0. No player is shown on this page. The free kick above is derived from SoccerTrack v2. Its picture is the median of 48 video frames, so everyone who moves is gone, and the players are drawn as outlines. None of this is a claim of commercial clearance.
 validation:
   - Components are scored against independent annotations. Thresholds are set on development data, and held-out matches are read once per decision.
   - The Phase 1 configuration was frozen before the test reading.

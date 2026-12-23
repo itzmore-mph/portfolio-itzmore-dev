@@ -26,10 +26,10 @@ test.describe('homepage', () => {
     for (const id of ['home', 'about', 'contact']) await expect(page.locator(`#${id} [data-cv-link]`), id).toHaveCount(1);
   });
 
-  test('four featured projects in the agreed order, each with a figure and one case link in view', async ({ page }) => {
+  test('all six projects in the agreed order, each with a figure and one case link in view', async ({ page }) => {
     await page.goto('/');
     const cards = page.locator('#projects article');
-    await expect(cards.locator('h3')).toHaveText(['BLINDSIDE', 'Pitch Control from Broadcast Video', 'Konrad Laimer Pressing Analysis', 'Football Body Intelligence']);
+    await expect(cards.locator('h3')).toHaveText(['BLINDSIDE', 'Pitch Control from Broadcast Video', 'Konrad Laimer Pressing Analysis', 'Football Body Intelligence', 'OpticalPitch', 'Scout Report Kit']);
     for (const card of await cards.all()) {
       await expect(card.locator('figure')).toHaveCount(1);
       await expect(card.getByText('View case study')).toBeVisible();
@@ -42,7 +42,7 @@ test.describe('homepage', () => {
   test('homepage links to code and reports only through the case pages', async ({ page }) => {
     await page.goto('/');
     // Data credits inside the figures stay external; the project text itself links to the case only.
-    await expect(page.locator('#projects .text a[href^="http"], #projects .other a[href^="http"], #building a[href^="http"]')).toHaveCount(0);
+    await expect(page.locator('#projects .text a[href^="http"], #projects .earlier a[href^="http"]')).toHaveCount(0);
   });
 
   test('OpticalPitch is shown as experimental work in progress', async ({ page }) => {
@@ -50,8 +50,8 @@ test.describe('homepage', () => {
     const s = page.locator('#building');
     await expect(s).toContainText('Experimental');
     await expect(s).toContainText('no validated result yet');
-    await expect(s).toContainText('Match footage is not shown');
-    await expect(s.locator('a[href="/projects/opticalpitch/"]')).toHaveCount(1);
+    await expect(s).toContainText('Players are removed from the picture');
+    await expect(s.getByText('View case study')).toHaveAttribute('href', '/projects/opticalpitch/');
   });
 
   test('legacy anchors exist', async ({ page }) => {

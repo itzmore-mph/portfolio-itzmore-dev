@@ -49,16 +49,17 @@ const current = (i: (typeof items)[number]) => (path === i.href ? 'page' : i.sec
 </script>
 
 <style>
-  .site-header { position: sticky; top: 0; z-index: 30; height: var(--header); border-bottom: 1px solid var(--line); }
+  .site-header { position: sticky; top: 0; z-index: 30; height: var(--header); view-transition-name: site-header; }
   .row { display: flex; align-items: center; justify-content: space-between; height: 100%; }
   .brand { display: inline-flex; align-items: center; gap: 11px; min-height: var(--target); font: 500 1rem / 1 var(--font-mono); letter-spacing: -0.03em; text-decoration: none; }
   .brand svg { fill: var(--lime); }
-  ul { display: flex; gap: var(--space-5); }
-  .wide { display: flex; align-items: center; gap: var(--space-5); font-size: var(--text-sm); }
-  .wide a { position: relative; display: inline-flex; align-items: center; min-height: var(--target); text-decoration: none; color: var(--muted); transition: color var(--ease); }
+  ul { display: flex; gap: 2px; }
+  .wide { display: flex; align-items: center; gap: var(--space-4); font-size: var(--text-sm); }
+  .wide a { position: relative; display: inline-flex; align-items: center; min-height: var(--target); padding: 0 16px; border-radius: var(--radius-pill); text-decoration: none; color: var(--muted); transition: color var(--ease), background-color var(--ease); }
   .wide a:hover, .wide a[aria-current] { color: var(--fg); }
-  .wide a[aria-current]::after { content: ''; position: absolute; left: 0; right: 0; bottom: 8px; height: 2px; background: var(--lime); }
-  .wide :global(.cv-nav) { color: var(--fg); padding-left: var(--space-5); border-left: 1px solid var(--line); min-height: 24px; }
+  .wide a[aria-current] { background: var(--track); }
+  .wide :global(.cv-nav) { display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: var(--radius-pill); transition: background-color var(--ease), color var(--ease), border-color var(--ease); color: var(--fg); border: 1px solid var(--line); text-decoration: none; }
+  .wide :global(.cv-nav:hover) { background: var(--lime); border-color: var(--lime); color: var(--forest); }
   .menu { display: none; }
   @media (max-width: 819px) {
     .wide { display: none; }
@@ -67,7 +68,7 @@ const current = (i: (typeof items)[number]) => (path === i.href ? 'page' : i.sec
     summary::-webkit-details-marker { display: none; }
     summary::after { content: ''; width: 18px; height: 8px; border-block: 2px solid currentColor; transition: height var(--ease); }
     [open] summary::after { height: 2px; border-bottom: 0; }
-    .menu nav { position: absolute; left: 0; right: 0; top: 100%; background: var(--forest); border-bottom: 1px solid var(--line); padding: 0 var(--gutter) var(--space-4); }
+    .menu nav { position: absolute; left: 0; right: 0; top: 100%; background: var(--forest); border-radius: 0 0 var(--radius-lg) var(--radius-lg); padding: 0 var(--gutter) var(--space-4); }
     .menu ul { flex-direction: column; gap: 0; }
     .menu li { border-top: 1px solid var(--line); }
     .menu li a { display: flex; align-items: center; min-height: 54px; font-size: 1.25rem; font-weight: 500; letter-spacing: -0.02em; text-decoration: none; }

@@ -23,12 +23,12 @@ const order = cohort.players.map((p, i) => ({ ...p, x: xs[i]!, y: ys[i]!, me: p.
 const me = order.at(-1)!;
 ---
 <figure class="laimer" data-laimer>
-  <div class="tabs" role="group" aria-label="Choose a measure" data-tabs hidden>
+  <div class="tabs seg" role="group" aria-label="Choose a measure" data-tabs hidden>
     {pressingMeasures.map((m, i) => (
       <button type="button" class="ctl" data-measure={m.key} aria-pressed={i === 0 ? 'true' : 'false'}>{m.label}</button>
     ))}
   </div>
-  <p class="chart-title" data-title>{first.title}</p>
+  <p class="fig-title" data-title>{first.title}</p>
   <dl class="values">
     <div class="is-me"><dt>Konrad Laimer</dt><dd class="num" data-player>{fmt(first.laimer, first.unit)}</dd></div>
     <div><dt>Median</dt><dd class="num" data-median>{fmt(first.median, first.unit)}</dd></div>
@@ -54,7 +54,7 @@ const me = order.at(-1)!;
       ))}
     </div>
   </div>
-  {withTable && <table class="data-table base">
+  {withTable && <details class="fold"><summary>All three measures as a table</summary><table class="data-table base">
     <caption>Laimer against the median of {laimerSample.cohort}</caption>
     <thead>
       <tr><th scope="col">Measure</th><th scope="col">Laimer</th><th scope="col">Median</th><th scope="col">Rank</th></tr>
@@ -69,10 +69,10 @@ const me = order.at(-1)!;
         </tr>
       ))}
     </tbody>
-  </table>}
+  </table></details>}
   <figcaption class="viz-note">
     <span>{laimerSample.matches} matches, {laimerSample.minutes} minutes, {laimerSample.competition}. Data: <a href={laimerSample.dataUrl}>{laimerSample.data}</a></span>
-    <!-- The StatsBomb Public Data User Agreement (clause 1.4) requires the StatsBomb logo on published analysis. -->
+    <!-- The StatsBomb Public Data User Agreement (clause 1.4) requires the StatsBomb logo on published analysis. Once per page. -->
     <span class="sb-credit"><img src="/brand/statsbomb-logo.png" alt="StatsBomb" width="100" height="16" loading="lazy" decoding="async" /></span>
   </figcaption>
 </figure>
@@ -168,43 +168,51 @@ const me = order.at(-1)!;
       note.textContent = p ? `${p.n}, ${p.t}: ${p[field[key]].toFixed(1)}${measure().unit} in ${p.m} minutes.` : resting;
     });
     svg.addEventListener('pointerleave', () => { dots.forEach((d) => d.classList.remove('hover')); note.textContent = resting; });
+    // The dots fan out from the middle of the scale once, the first time the chart comes into view.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      dots.forEach((d, i) => { d.style.transitionDelay = `${i * 6}ms`; d.setAttribute('cx', x(pressingMeasures[0]!.median, max.volume!).toFixed(1)); });
+      const seen = new IntersectionObserver(([e]) => {
+        if (!e!.isIntersecting) return;
+        seen.disconnect();
+        layout();
+        setTimeout(() => dots.forEach((d) => { d.style.transitionDelay = ''; }), 1100);
+      }, { threshold: 0.4 });
+      seen.observe(svg);
+    }
     tabs.hidden = false;
   }
 </script>
 
 <style>
-  .tabs, .steps { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .steps { display: flex; flex-wrap: wrap; gap: var(--space-2); }
   .tabs { margin-bottom: var(--space-5); }
-  .tabs[hidden] { display: flex !important; visibility: hidden; }
-  .chart-title { font-weight: 550; }
   .values { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin-top: var(--space-4); }
   .values div { display: flex; flex-direction: column-reverse; }
   .values dt { font-size: var(--text-sm); color: var(--muted); }
   .values dd { font-size: 1.75rem; font-weight: 600; letter-spacing: -0.04em; line-height: 1.15; white-space: nowrap; }
   .values .is-me dt { color: var(--fg); }
   .values .is-me dd { color: var(--mark); }
-  .swarm { width: 100%; max-width: 760px; margin-top: var(--space-3); overflow: visible; }
+  .swarm { width: 100%; margin-top: var(--space-3); overflow: visible; }
   .axis { stroke: var(--mark-quiet); }
   .tick { fill: var(--muted); font: 11.5px var(--font-sans); }
   .median { stroke: var(--fg); stroke-dasharray: 2 4; }
   .ci { fill: none; stroke: var(--mark); stroke-width: 2; }
-  .dot { fill: var(--mark-quiet); transition: cx 300ms ease, cy 300ms ease; }
+  .dot { fill: var(--mark-quiet); transition: cx var(--glide), cy var(--glide); }
   .dot.hover { fill: var(--fg); }
-  .dot.me { fill: var(--mark); stroke: var(--bg-card, var(--bg)); stroke-width: 2; }
+  .dot.me { fill: var(--mark); stroke: var(--surface); stroke-width: 2; }
   .lead { stroke: var(--mark); }
   .me-label { fill: var(--mark); font: 600 13px var(--font-sans); }
   .readout { font-size: var(--text-sm); min-height: 4.7em; margin-top: var(--space-3); max-width: 62ch; }
   .whatif { margin-bottom: var(--space-4); font-size: var(--text-sm); }
   .steps { margin-top: var(--space-2); }
-  .base { margin-top: var(--space-5); }
   .nowrap, .base td:nth-child(3), .base td:nth-child(4) { white-space: nowrap; }
   figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-5); margin-top: var(--space-4); }
-  .sb-credit { padding: 6px 8px; background: #fff; }
-  .sb-credit img { width: 100px; }
-  /* Three equal buttons in one row on phones; larger axis text because the chart is scaled down. */
+  .sb-credit { flex: none; line-height: 0; }
+  .sb-credit img { width: 72px; }
+  /* The logo has dark parts, so it keeps a white ground on dark cards. */
+  :global(.dark) .sb-credit { padding: 5px 7px; background: #fff; border-radius: 6px; }
+  /* Larger axis text on phones, because the chart is scaled down. */
   @media (max-width: 480px) {
-    .tabs { display: grid; grid-template-columns: repeat(3, auto); gap: 6px; }
-    .tabs .ctl { padding: 0 6px; }
     .tick { font-size: 15px; } .me-label { font-size: 17px; }
   }
 </style>

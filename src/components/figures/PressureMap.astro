@@ -9,7 +9,7 @@ const lines = 'M0 0H120V80H0ZM60 0V80M70 40A10 10 0 1 1 50 40A10 10 0 1 1 70 40M
 const ordered = [...cohort.pressures].sort((a, b) => Number(a.g) - Number(b.g));
 ---
 <figure data-pressure-map>
-  <p class="title">Where he pressed, and where Austria won the ball back</p>
+  <p class="fig-title title">Where he pressed, and where Austria won the ball back</p>
   <svg viewBox="-3 -1 126 82" role="img" aria-label={`Pitch map of ${cohort.pressures.length} pressures by Konrad Laimer, spread over the whole pitch with most in the middle. ${regains} were followed by a quick regain.`}>
     <path class="lines" d={lines} />
     {ordered.map((p) => <circle class={p.g ? 'hit' : 'miss'} cx={p.x} cy={p.y} r={p.g ? 1.7 : 1.1} />)}
@@ -21,12 +21,11 @@ const ordered = [...cohort.pressures].sort((a, b) => Number(a.g) - Number(b.g));
   </ul>
   <figcaption class="viz-note">
     <span>{laimerSample.competition}, {laimerSample.matches} matches. Data: <a href={laimerSample.dataUrl}>{laimerSample.data}</a></span>
-    <span class="sb-credit"><img src="/brand/statsbomb-logo.png" alt="StatsBomb" width="100" height="16" loading="lazy" decoding="async" /></span>
   </figcaption>
 </figure>
 
 <style>
-  .title { font-weight: 550; margin-bottom: var(--space-4); }
+  .title { margin-bottom: var(--space-4); }
   svg { width: 100%; }
   .lines { fill: none; stroke: var(--pitch-line); stroke-width: 0.35; }
   circle.miss { fill: none; stroke: var(--mark-quiet); stroke-width: 0.5; }
@@ -36,7 +35,5 @@ const ordered = [...cohort.pressures].sort((a, b) => Number(a.g) - Number(b.g));
   .dot { width: 11px; height: 11px; border-radius: 50%; }
   .dot.hit { background: var(--data-focus); }
   .dot.miss { border: 2px solid var(--mark-quiet); }
-  figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-5); }
-  .sb-credit { padding: 6px 8px; background: #fff; }
-  .sb-credit img { width: 100px; }
+  figcaption { margin-top: var(--space-4); }
 </style>

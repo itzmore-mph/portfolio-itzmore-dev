@@ -7,20 +7,22 @@ import { Picture } from 'astro:assets';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LaimerComparison from '../../components/LaimerComparison.astro';
+import ProjectThumb from '../../components/ProjectThumb.astro';
 import CameraToDecision from '../../components/CameraToDecision.astro';
+import Advice from '../../components/Advice.astro';
 import CaseImage from '../../components/CaseImage.astro';
 import PressingSequence from '../../components/figures/PressingSequence.astro';
-import ControlError from '../../components/figures/ControlError.astro';
+import ControlScene from '../../components/figures/ControlScene.astro';
 import HeadScan from '../../components/figures/HeadScan.astro';
 import OpticalPitchStages from '../../components/figures/OpticalPitchStages.astro';
 import PressureMap from '../../components/figures/PressureMap.astro';
-import AwiByPosition from '../../components/figures/AwiByPosition.astro';
+import ScanRates from '../../components/figures/ScanRates.astro';
 import PitchControlEvidence from '../../components/figures/PitchControlEvidence.astro';
 import BlindsideKappa from '../../components/figures/BlindsideKappa.astro';
 import ScoutReportAnatomy from '../../components/figures/ScoutReportAnatomy.astro';
 import OpticalPitchPhase1 from '../../components/figures/OpticalPitchPhase1.astro';
 import { caseImages } from '../../data/case-images';
-import { eventPhoto } from '../../data/photos';
+import { finalistPhoto } from '../../data/photos';
 import { laimerSample } from '../../data/charts/laimer-pressing';
 import { awiSample } from '../../data/charts/body-intelligence-awi';
 import { pitchControlSample } from '../../data/charts/pitch-control-validation';
@@ -43,14 +45,16 @@ const { Content } = await render(entry);
 const views: Record<string, { ground: string; layout: 'stack' | 'split'; sample: string }> = {
   blindside: { ground: 'dark', layout: 'stack', sample: `${blindsideFacts.engagements.toLocaleString('en-GB')} presses in ${blindsideFacts.matches} A-League matches` },
   'pitch-control': { ground: 'dark on-pitch', layout: 'split', sample: `${pitchControlSample.clipsProcessed} set pieces processed, ${pitchControlSample.clipsEvaluated} evaluated over ${pitchControlSample.framesEvaluated} frames` },
-  laimer: { ground: 'paper', layout: 'split', sample: `${laimerSample.matches} matches, ${laimerSample.minutes} minutes, compared with ${laimerSample.cohort}` },
+  laimer: { ground: 'dark', layout: 'split', sample: `${laimerSample.matches} matches, ${laimerSample.minutes} minutes, compared with ${laimerSample.cohort}` },
   'body-intelligence': { ground: 'dark', layout: 'stack', sample: `${awiSample.matches} Bundesliga matches, ${awiSample.activeRows} player-halves tracked for at least ${awiSample.coverageMin}% of the half` },
   opticalpitch: { ground: 'dark on-pitch', layout: 'stack', sample: `${phase1Sample.clips} SoccerNet test clips from ${phase1Sample.games} games` },
-  scouting: { ground: 'paper', layout: 'split', sample: 'One fictional player and a fictional league export' },
+  scouting: { ground: 'dark on-pitch', layout: 'split', sample: 'One fictional player and a fictional league export' },
 };
 const view = views[id];
 if (!view) throw new Error(`Published case "${id}" has no view.`);
 const image = caseImages[id];
+// In these cases the advice fills the space beside a figure. Everywhere else it follows the findings.
+const adviceBeside = ['pitch-control', 'laimer'].includes(id);
 const related = d.related?.map((r) => all.find((e) => e.id === r)!) ?? [];
 ---
 <BaseLayout title={`${d.title} · ${site.name}, ${site.role}`} description={d.teaser}>
@@ -66,9 +70,9 @@ const related = d.related?.map((r) => all.find((e) => e.id === r)!) ?? [];
         </header>
         <div class="lead" data-lead-visual>
           {id === 'blindside' && <PressingSequence sequence="slow" />}
-          {id === 'pitch-control' && <ControlError />}
+          {id === 'pitch-control' && <ControlScene />}
           {id === 'laimer' && <LaimerComparison withTable />}
-          {id === 'body-intelligence' && <HeadScan />}
+          {id === 'body-intelligence' && <ScanRates withTable />}
           {id === 'opticalpitch' && <OpticalPitchStages />}
           {id === 'scouting' && <CaseImage item={image!} />}
         </div>
@@ -93,35 +97,39 @@ const related = d.related?.map((r) => all.find((e) => e.id === r)!) ?? [];
       <ul role="list">
         {d.keyFindings?.map((k) => <li><p class="value">{k.value}</p><p>{k.text}</p></li>)}
       </ul>
-      <div class="action"><h3>In practice, {d.actionLabel.replace(/^For/, 'for')}</h3><p>{d.action}</p></div>
+      {!adviceBeside && <Advice label={d.actionLabel} text={d.action!} />}
     </section>
 
     <div class="wrap evidence">
       {id === 'blindside' && <>
-        <section class="band dark" aria-labelledby="run-h">
+        <section class="sheet dark rise" aria-labelledby="run-h">
           <h2 id="run-h">The same comparison with a running carrier</h2>
           <p class="intro">At 4.6 m/s the carrier faces the way they run. Both labels call this press blind-side.</p>
           <PressingSequence sequence="running" />
         </section>
-        <div class="two"><BlindsideKappa withTable /><CaseImage item={image!} /></div>
+        <div class="two"><div class="sheet rise"><BlindsideKappa withTable /></div><div class="sheet rise"><CaseImage item={image!} /></div></div>
       </>}
-      {id === 'pitch-control' && <>
-        <PitchControlEvidence />
-        <section class="band dark" aria-labelledby="cam-h">
+      {id === 'pitch-control' && <div class="two wide-left"><div class="sheet rise"><PitchControlEvidence /></div><Advice label={d.actionLabel} text={d.action!} /></div>}
+      {id === 'laimer' && <div class="two"><div class="column"><div class="sheet rise"><PressureMap /></div><Advice label={d.actionLabel} text={d.action!} /></div><div class="sheet rise"><CaseImage item={image!} /></div></div>}
+      {id === 'body-intelligence' && <div class="two wide-left">
+        <section class="sheet dark on-pitch rise" aria-labelledby="scan-h">
+          <h2 id="scan-h">What counts as a scan</h2>
+          <p class="intro">A scan is a head turn of at least 45° within half a second.</p>
+          <HeadScan />
+        </section>
+        <figure class="photo rise">
+          <Picture src={finalistPhoto.image} alt={finalistPhoto.alt} formats={['avif', 'webp']} widths={[400, 640, 960]} sizes="(max-width: 999px) 90vw, 520px" loading="lazy" decoding="async" />
+          <figcaption>{finalistPhoto.caption}</figcaption>
+        </figure>
+      </div>}
+      {id === 'opticalpitch' && <>
+        <section class="sheet dark rise" aria-labelledby="cam-h">
           <h2 id="cam-h">Why camera coverage matters</h2>
-          <p class="intro">Broadcast cameras follow the ball. A run that starts outside the frame is missing from the data, whatever the model does afterwards.</p>
+          <p class="intro">Broadcast cameras follow the ball. A run that starts outside the frame is missing from the data, whatever the model does afterwards. The <a href="/projects/pitch-control/">pitch control thesis</a> measures what missing players do to the result.</p>
           <CameraToDecision />
         </section>
+        <div class="sheet rise"><OpticalPitchPhase1 /></div>
       </>}
-      {id === 'laimer' && <div class="two"><PressureMap /><CaseImage item={image!} /></div>}
-      {id === 'body-intelligence' && <>
-        <AwiByPosition />
-        <figure class="photo">
-          <Picture src={eventPhoto.image} alt={eventPhoto.alt} formats={['avif', 'webp']} widths={[480, 800, 1200]} sizes="(max-width: 700px) 90vw, 620px" loading="lazy" decoding="async" />
-          <figcaption class="viz-note">{eventPhoto.caption}</figcaption>
-        </figure>
-      </>}
-      {id === 'opticalpitch' && <OpticalPitchPhase1 />}
       {id === 'scouting' && <ScoutReportAnatomy />}
     </div>
 
@@ -158,15 +166,14 @@ const related = d.related?.map((r) => all.find((e) => e.id === r)!) ?? [];
     <nav class="wrap related" aria-labelledby="rel-h">
       <h2 id="rel-h">Related projects</h2>
       <ul role="list">
-        {related.map((r) => <li><a href={`/projects/${r.id}/`}><strong>{r.data.title}</strong><span>{r.data.subtitle}</span></a></li>)}
+        {related.map((r) => <li class="rise"><a href={`/projects/${r.id}/`}><ProjectThumb id={r.id} /><strong>{r.data.title}</strong><span>{r.data.subtitle}</span></a></li>)}
       </ul>
     </nav>
   </article>
 </BaseLayout>
 
 <style>
-  .top { padding: var(--space-7) 0 var(--space-8); }
-  .paper { background: var(--surface); --bg-card: var(--surface); border-bottom: 1px solid var(--line); }
+  .top { padding: var(--space-7) 0 var(--space-8); border-radius: 0 0 var(--radius-xl) var(--radius-xl); }
   .top-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-7) var(--gap); }
   .crumb { font-size: var(--text-sm); color: var(--muted); margin-bottom: var(--space-5); }
   .crumb a { display: inline-flex; align-items: center; min-height: 32px; color: var(--fg); }
@@ -195,18 +202,15 @@ const related = d.related?.map((r) => all.find((e) => e.id === r)!) ?? [];
   .facts dt { font-weight: 600; }
   .facts dd { color: var(--muted); }
 
-  .key ul { display: grid; gap: var(--space-5) var(--gap); margin-top: var(--space-4); }
-  .key li { border-top: 3px solid var(--fg); padding-top: var(--space-4); max-width: 44ch; }
+  .key ul { display: grid; gap: clamp(16px, 1.6vw, 24px); margin-top: var(--space-4); }
+  .key li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-5); }
   .value { font-size: var(--text-2xl); font-weight: 600; letter-spacing: -0.045em; line-height: 1.1; margin-bottom: var(--space-2); }
-  .action { margin-top: var(--space-7); padding: var(--space-5) clamp(18px, 2.4vw, 32px); background: #e6eee6; }
-  .action h3 { font-size: var(--text-lg); margin-bottom: var(--space-2); }
-  .action p { max-width: 72ch; }
 
   .evidence { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); padding: var(--space-8) 0; }
-  .evidence > :global(figure) { max-width: 920px; }
-  .band { padding: clamp(20px, 3.4vw, 56px); }
+  .evidence { gap: clamp(16px, 1.6vw, 24px); }
   .intro { max-width: 58ch; margin: var(--space-3) 0 var(--space-6); }
-  .two { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-7) var(--gap); align-items: start; }
+  .two, .column { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(16px, 1.6vw, 24px); }
+  .column { grid-template-rows: auto 1fr; }
 
   .body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-7) var(--gap); }
   .text { max-width: var(--prose); }
@@ -220,7 +224,7 @@ const related = d.related?.map((r) => all.find((e) => e.id === r)!) ?? [];
   .text :global(th) { color: var(--muted); font-weight: 500; }
   .text :global(td:first-child) { font-weight: 600; }
   .text :global(code) { font: 0.9em var(--font-mono); }
-  .limits { font-size: var(--text-sm); align-self: start; border-top: 3px solid var(--fg); padding-top: var(--space-4); }
+  .limits { font-size: var(--text-sm); align-self: start; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-5); }
   .limits h2 { font-size: var(--text-xl); margin-bottom: var(--space-3); }
   .limits li { margin-bottom: var(--space-3); }
 
@@ -233,18 +237,21 @@ const related = d.related?.map((r) => all.find((e) => e.id === r)!) ?? [];
 
   .related { padding: 0 0 var(--space-9); }
   .related h2 { font-size: var(--text-xl); }
-  .related ul { display: grid; gap: 0 var(--gap); margin-top: var(--space-4); }
-  .related a { display: grid; padding: var(--space-4) 0; border-top: 1px solid var(--line); text-decoration: none; }
-  .related strong { font-size: var(--text-xl); font-weight: 600; letter-spacing: -0.03em; }
+  .related ul { display: grid; gap: var(--space-6) clamp(16px, 1.6vw, 24px); margin-top: var(--space-5); }
+  .related a { display: grid; text-decoration: none; }
+  .related strong { margin-top: var(--space-4); font-size: var(--text-xl); font-weight: 600; letter-spacing: -0.03em; }
   .related a:hover strong { text-decoration: underline; text-decoration-thickness: 1px; }
   .related span { color: var(--muted); }
 
   @media (min-width: 1000px) {
     .brief, .body { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: var(--space-8); }
+    .limits { position: sticky; top: calc(var(--header) + var(--space-5)); }
     .key ul { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
     .two, .related ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .two { gap: var(--space-8); }
+    .wide-left { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
   }
-  .evidence > .photo { max-width: 620px; }
-  .photo figcaption { margin-top: var(--space-3); }
+  .photo { display: flex; flex-direction: column; }
+  .photo :global(picture) { position: relative; flex: 1; min-height: 440px; overflow: hidden; border-radius: var(--radius-lg); }
+  .photo :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 85%; }
+  .photo figcaption { margin-top: var(--space-3); font-size: var(--text-xs); color: var(--muted); }
 </style>

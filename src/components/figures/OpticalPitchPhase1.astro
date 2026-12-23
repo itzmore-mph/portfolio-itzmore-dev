@@ -10,11 +10,13 @@ const met = phase1Lines.filter((l) => l.met === true).length;
 const targeted = phase1Lines.filter((l) => l.met !== null).length;
 ---
 <figure class="op" data-opticalpitch>
-  <p class="chart-title">What the pipeline does, and how accurately</p>
+  <div class="lead">
+  <p class="fig-title chart-title">What the pipeline does, and how accurately</p>
   <ol role="list" class="stages" aria-label="Engine stages">
     {stages.map((s) => <li>{s}</li>)}
   </ol>
   <p class="out">Output: versioned tables of frames, detections, tracks, teams, calibration and ball, with a provenance record of the footage and model weights each run used. Pitch metres only where the calibration is valid.</p>
+  </div>
 
   <table class="data-table">
     <caption>Measured once on {phase1Sample.split} ({phase1Sample.clips} clips, {phase1Sample.games} games), pooled. Targets set before the reading. {met} of {targeted} targets met.</caption>
@@ -35,10 +37,16 @@ const targeted = phase1Lines.filter((l) => l.met !== null).length;
 </figure>
 
 <style>
-  .chart-title { font-weight: 550; margin-bottom: var(--space-3); }
+  .chart-title { margin-bottom: var(--space-3); }
   .stages { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-size: var(--text-sm); }
   .stages li:not(:last-child)::after { content: '→'; margin-left: var(--space-3); color: var(--muted); }
   .out { font-size: var(--text-sm); color: var(--muted); margin-top: var(--space-3); max-width: 66ch; }
   .data-table { margin-top: var(--space-5); }
   figcaption { margin-top: var(--space-4); }
+  @media (min-width: 1000px) {
+    .op { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); grid-template-rows: 1fr auto; gap: 0 var(--space-8); }
+    .stages { display: grid; gap: var(--space-2); }
+    .stages li:not(:last-child)::after { content: '↓'; }
+    .data-table { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+  }
 </style>

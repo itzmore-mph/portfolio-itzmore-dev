@@ -24,13 +24,13 @@ import { site } from '../data/site';
 </footer>
 
 <style>
-  .site-footer { padding: var(--space-9) 0 var(--space-5); }
+  .site-footer { padding: var(--space-9) 0 var(--space-5); border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
   .grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: var(--space-7); }
   .lede { font-size: var(--text-lg); color: var(--muted); max-width: 38ch; margin-top: var(--space-4); }
   .contact { border-top: 1px solid var(--line); }
   .contact li { border-bottom: 1px solid var(--line); }
-  .contact a { display: flex; align-items: center; justify-content: space-between; min-height: 60px; font-size: var(--text-lg); font-weight: 500; text-decoration: none; overflow-wrap: anywhere; }
-  .contact a:hover { color: var(--lime); text-decoration: none; }
+  .contact a { display: flex; align-items: center; justify-content: space-between; min-height: 60px; font-size: var(--text-lg); font-weight: 500; text-decoration: none; overflow-wrap: anywhere; transition: color var(--ease), padding var(--ease); }
+  .contact a:hover { color: var(--lime); text-decoration: none; padding-left: 10px; }
   .contact :global(.cv-plain::after) { content: '↓'; }
   .contact :global(.cv-plain) { display: flex; align-items: center; justify-content: space-between; min-height: 60px; font-size: var(--text-lg); font-weight: 500; text-decoration: none; }
   .fine { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-5); margin-top: var(--space-8); font-size: var(--text-xs); color: var(--muted); }

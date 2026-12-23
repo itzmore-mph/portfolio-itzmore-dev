@@ -1,0 +1,191 @@
+---
+/**
+ * Head scans per minute, one dot per player and half, from the competition's own results.
+ * Two views of the same dots: by position group, and first against second half. Derived values without names.
+ * Without JavaScript the position view is complete. `withTable` adds the group averages for the case page.
+ */
+import data from '../../data/viz/scan-rates.json';
+import { awiByPosition, awiFacts, awiSample, awiSource } from '../../data/charts/body-intelligence-awi';
+import { bottom, layout, mean, px, py, rows, rowY, sizes, SCALE, type ScanPoint, type Size } from '../../lib/viz/scan-rates';
+
+interface Props { withTable?: boolean }
+const { withTable = false } = Astro.props;
+
+const points = data.points as ScanPoint[];
+const top = awiByPosition[0];
+const drawings = (['wide', 'narrow'] as Size[]).map((size) => ({ size, s: sizes[size], end: bottom(size), at: layout(points, size, 'groups') }));
+const ticks = [0, 10, 20, 30];
+const views = [
+  { key: 'groups', label: 'By position', value: top.mean.toFixed(1), unit: 'scans per minute, average for defensive midfielders', note: 'Every dot is one player in one half. Defensive midfielders turn their head most often, goalkeepers least.' },
+  { key: 'halves', label: 'First vs second half', value: `r = ${awiFacts.crossHalfR}`, unit: 'between the two halves', note: `Every dot is now one player in one match, ${awiFacts.crossHalfPairs} in total. On the dashed line, both halves have the same scan rate.` },
+] as const;
+const n = (v: number) => v.toFixed(1);
+---
+<figure class="sr" data-scan-rates data-view="groups">
+  <div class="top">
+    <p class="fig-title">How often do players turn their head?</p>
+    <div class="seg" role="group" aria-label="Choose a view" data-views hidden>
+      {views.map((v, i) => <button type="button" class="ctl" data-set={v.key} data-value={v.value} data-unit={v.unit} data-note={v.note} aria-pressed={i === 0 ? 'true' : 'false'}>{v.label}</button>)}
+    </div>
+  </div>
+  <div class="out" aria-live="polite">
+    <p class="fig-value"><strong class="num" data-value-out>{views[0].value}</strong> <span data-unit-out>{views[0].unit}</span></p>
+  </div>
+  <div class="plot">
+    {drawings.map(({ size, s, end, at }) => (
+      <svg class={size} data-size={size} viewBox={`0 0 ${s.w} ${end + 40}`} role="img" aria-label={`Head scans per minute for ${points.length} player-halves. Averages by position group: ${awiByPosition.map((g) => `${g.group} ${g.mean.toFixed(1)}`).join(', ')}.`}>
+        {ticks.map((t) => <><path class="grid" d={`M${n(px(size, t))} ${s.top}V${end}`} /><text class="tick" x={n(px(size, t))} y={end + 16} text-anchor={t === 0 ? 'start' : t === SCALE ? 'end' : 'middle'}>{t}</text></>)}
+        <g class="by-group">
+          {rows.map((r, i) => {
+            const m = mean(points, r.g);
+            const y = rowY(size, i);
+            return (
+              <g class:list={['row', { hi: i === 0, none: !r.g }]}>
+                {size === 'wide'
+                  ? <text class="name" x="0" y={y + 4}>{r.name}</text>
+                  : <text class="name" x={s.x0} y={y - (s.row - s.label) / 2 - 2}>{r.name}</text>}
+                <text class="mean" x={size === 'wide' ? s.w : s.x1} y={size === 'wide' ? y + 4 : y - (s.row - s.label) / 2 - 2} text-anchor="end">{m.toFixed(1)}</text>
+              </g>
+            );
+          })}
+          <text class="tick axis" x={n(px(size, 15))} y={end + 34} text-anchor="middle">Head scans per minute, line and number show the average</text>
+        </g>
+        <g class="by-half">
+          {ticks.slice(1).map((t) => <><path class="grid" d={`M${s.x0} ${n(py(size, t))}H${s.x1}`} /><text class="tick" x={size === 'wide' ? s.x0 - 8 : s.x0 + 3} y={n(py(size, t) + (size === 'wide' ? 4 : 13))} text-anchor={size === 'wide' ? 'end' : 'start'}>{t}</text></>)}
+          <path class="same" d={`M${s.x0} ${end}L${s.x1} ${s.top}`} />
+          <text class="tick axis" x={n(px(size, 15))} y={end + 34} text-anchor="middle">First half, scans per minute</text>
+          {size === 'wide'
+            ? <text class="tick axis" x="0" y={n(py(size, 15) - 4)}><tspan x="0">Second half,</tspan><tspan x="0" dy="16">per minute</tspan></text>
+            : <text class="tick axis" x={s.x0 + 22} y={s.top + 13}>Second half</text>}
+        </g>
+        <g class="dots">
+          {points.map((p, i) => <circle class:list={[{ hi: p.g === 'DM', none: !p.g }]} data-i={i} r={s.r} cx={n(at[i]![0])} cy={n(at[i]![1])} />)}
+        </g>
+        <g class="by-group">{rows.map((r, i) => <path class:list={['avg', { hi: i === 0, none: !r.g }]} d={`M${n(px(size, mean(points, r.g)))} ${n(rowY(size, i) - 15)}v30`} />)}</g>
+      </svg>
+    ))}
+  </div>
+  <p class="readout" aria-live="polite" data-note-out>{views[0].note}</p>
+  {withTable && (
+    <details class="fold">
+      <summary>Averages as a table</summary>
+      <table class="data-table">
+        <caption>Mean AWI by position group, player-halves tracked for at least {awiSample.coverageMin}% of the half</caption>
+        <thead><tr><th scope="col">Position group</th><th scope="col">Mean AWI</th><th scope="col">Player-halves</th></tr></thead>
+        <tbody>
+          {awiByPosition.map((g) => <tr><th scope="row">{g.group}</th><td class="num">{g.mean.toFixed(1)}</td><td class="num">{g.n}</td></tr>)}
+        </tbody>
+      </table>
+    </details>
+  )}
+  <figcaption class="viz-note">{awiSample.activeRows} player-halves from {awiSample.matches} Bundesliga matches. Experimental metric, derived from the competition data and shown without names. <a href={awiSource.url}>Source</a></figcaption>
+</figure>
+
+<script>
+  import data from '../../data/viz/scan-rates.json';
+  import { layout, px, rows, type ScanPoint, type ScanView, type Size } from '../../lib/viz/scan-rates';
+
+  const points = data.points as ScanPoint[];
+  const nameOf = (g: string) => rows.find((r) => r.g === g)!.name;
+  const partner = points.map((p, i) => (p.p === undefined ? -1 : points.findIndex((q, j) => q.p === p.p && j !== i)));
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-scan-rates]')) {
+    const tabs = root.querySelector<HTMLElement>('[data-views]')!;
+    const buttons = [...tabs.querySelectorAll<HTMLButtonElement>('button')];
+    const note = root.querySelector<HTMLElement>('[data-note-out]')!;
+    const drawings = [...root.querySelectorAll<SVGSVGElement>('[data-size]')].map((svg) => ({ svg, size: svg.dataset.size as Size, dots: [...svg.querySelectorAll<SVGCircleElement>('[data-i]')] }));
+    let view: ScanView = 'groups';
+    let resting = note.textContent!;
+
+    const place = () => {
+      for (const { size, dots } of drawings) {
+        layout(points, size, view).forEach((at, i) => {
+          dots[i]!.classList.toggle('off', !at);
+          if (!at) return;
+          dots[i]!.setAttribute('cx', at[0].toFixed(1));
+          dots[i]!.setAttribute('cy', at[1].toFixed(1));
+        });
+      }
+    };
+
+    for (const b of buttons) {
+      b.addEventListener('click', () => {
+        view = b.dataset.set as ScanView;
+        root.dataset.view = view;
+        buttons.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+        root.querySelector('[data-value-out]')!.textContent = b.dataset.value!;
+        root.querySelector('[data-unit-out]')!.textContent = b.dataset.unit!;
+        resting = note.textContent = b.dataset.note!;
+        place();
+      });
+    }
+
+    // Pointer lookup: the nearest dot shows its value.
+    for (const { svg, dots } of drawings) {
+      const clear = () => { dots.forEach((d) => d.classList.remove('hover')); note.textContent = resting; };
+      svg.addEventListener('pointerleave', clear);
+      svg.addEventListener('pointermove', (e) => {
+        const box = svg.getBoundingClientRect();
+        const k = svg.viewBox.baseVal.width / box.width;
+        const [x, y] = [(e.clientX - box.left) * k, (e.clientY - box.top) * k];
+        let best = -1;
+        let reach = 14;
+        dots.forEach((d, i) => {
+          if (d.classList.contains('off')) return;
+          const dist = Math.hypot(Number(d.getAttribute('cx')) - x, Number(d.getAttribute('cy')) - y);
+          if (dist < reach) { best = i; reach = dist; }
+        });
+        if (best < 0) { clear(); return; }
+        dots.forEach((d, i) => d.classList.toggle('hover', i === best));
+        const p = points[best]!;
+        if (view === 'groups') { note.textContent = `${nameOf(p.g)}, ${p.h === 1 ? 'first' : 'second'} half: ${p.v.toFixed(1)} scans per minute.`; return; }
+        const q = points[partner[best]!]!;
+        const [first, second] = p.h === 1 ? [p, q] : [q, p];
+        note.textContent = `${nameOf(p.g || q.g)}: ${first.v.toFixed(1)} in the first half, ${second.v.toFixed(1)} in the second.`;
+      });
+    }
+
+    // The dots fan out from the middle of the scale once, the first time the figure comes into view.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      for (const { size, dots } of drawings) dots.forEach((d, i) => { d.style.transitionDelay = `${i * 3}ms`; d.setAttribute('cx', px(size, 13).toFixed(1)); });
+      const seen = new IntersectionObserver(([e]) => {
+        if (!e!.isIntersecting) return;
+        seen.disconnect();
+        place();
+        setTimeout(() => drawings.forEach(({ dots }) => dots.forEach((d) => { d.style.transitionDelay = ''; })), 1300);
+      }, { threshold: 0.25 });
+      seen.observe(root);
+    }
+    tabs.hidden = false;
+  }
+</script>
+
+<style>
+  .sr { container-type: inline-size; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-5); }
+  .out { margin: var(--space-4) 0 var(--space-4); }
+  .plot svg { width: 100%; }
+  .wide { display: none; }
+  .grid { stroke: var(--line); }
+  text { fill: var(--muted); font: 12px var(--font-sans); }
+  .tick { font-variant-numeric: tabular-nums; }
+  .name, .mean { fill: var(--fg); font-weight: 500; }
+  .none .name, .none .mean { fill: var(--muted); font-weight: 400; }
+  .mean { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .avg { stroke: var(--fg); stroke-width: 2.4; stroke-linecap: round; pointer-events: none; }
+  .avg.none { stroke: var(--mark-quiet); }
+  .same { stroke: var(--fg); stroke-opacity: 0.7; stroke-dasharray: 3 5; }
+  circle { fill: var(--dot, #8fa299); stroke: var(--bg); stroke-width: 0.8; transition: cx var(--glide), cy var(--glide), opacity 300ms ease; }
+  circle.none { fill: var(--mark-quiet); fill-opacity: 0.6; }
+  circle.hi { fill: var(--mark); }
+  circle.hover { stroke: var(--fg); stroke-width: 2; }
+  circle.off { opacity: 0; }
+  .by-group, .by-half { transition: opacity 400ms ease; }
+  [data-view='groups'] .by-half, [data-view='halves'] .by-group { opacity: 0; }
+  .readout { font-size: var(--text-sm); min-height: 3.2em; margin: var(--space-3) 0; max-width: 72ch; }
+  .fold { margin-bottom: var(--space-2); }
+  .fold .data-table { max-width: 620px; }
+  @container (min-width: 560px) { .wide { display: block; } .narrow { display: none; } .readout { min-height: 1.6em; } }
+  /* On a wide case page the headline value sits beside the chart. */
+  @container (min-width: 900px) { text { font-size: 9.5px; } }
+</style>

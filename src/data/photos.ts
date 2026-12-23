@@ -1,13 +1,13 @@
 import type { ImageMetadata } from 'astro';
 import finalist from '../assets/aws-cup/aws-cup-finalist.webp';
-import welcome from '../assets/aws-cup/aws-cup-presentation.webp';
 import portrait from '../assets/portrait.jpg';
+import wide from '../assets/portrait-wide.webp';
 
 /** Photos on the site. Crops only, metadata including location removed. */
 export interface Photo { image: ImageMetadata; alt: string; caption?: string }
 const caption = 'AWS World Sports Innovation Cup 2026, DFB Campus, Frankfurt, June 2026';
 
-/** Homepage. */
+/** Football Body Intelligence case. */
 export const finalistPhoto: Photo = {
   image: finalist,
   alt: 'Moritz Philipp Haaf holding the finalist certificate of the AWS World Sports Innovation Cup 2026, next to a Bundesliga banner',
@@ -15,9 +15,5 @@ export const finalistPhoto: Photo = {
 };
 /** About page. */
 export const portraitPhoto: Photo = { image: portrait, alt: 'Portrait of Moritz Philipp Haaf' };
-/** Football Body Intelligence case. Shows the room, not our presentation. */
-export const eventPhoto: Photo = {
-  image: welcome,
-  alt: 'Projector screen at the DFB Campus reading “Welcome to the AWS World Sports Innovation Cup 2026”, with a lectern and laptop in front',
-  caption,
-};
+/** Homepage. The same photo in landscape, cropped from assets-source/portrait.png. */
+export const portraitWide: Photo = { image: wide, alt: 'Moritz Philipp Haaf, smiling, in a bright building with white railings' };

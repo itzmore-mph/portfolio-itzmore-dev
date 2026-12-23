@@ -6,15 +6,15 @@ import { site } from '../data/site';
 const host = (href: string) => new URL(href).hostname.replace(/^www\./, '');
 ---
 <BaseLayout title={`Writing · ${site.name}, ${site.role}`} description="Articles, the MSc thesis and co-authored World Cup analyses by Moritz Philipp Haaf on computer vision, pitch control and match analysis.">
-  <header class="wrap head">
+  <header class="page-head dark"><div class="wrap">
     <h1>Writing</h1>
     <p class="lede">Articles and research on football data and computer vision.</p>
-  </header>
+  </div></header>
   <section class="wrap" aria-labelledby="list-h">
     <h2 id="list-h" class="visually-hidden">All writing</h2>
     <ol role="list" class="items">
       {writing.map((w) => (
-        <li>
+        <li class="sheet rise">
           <div class="meta">
             <p><strong>{w.where}</strong></p>
             {w.date && <p><time datetime={w.date.label.split(' ').length > 2 ? w.date.iso : w.date.iso.slice(0, 7)}>{w.date.label}</time></p>}
@@ -34,11 +34,8 @@ const host = (href: string) => new URL(href).hostname.replace(/^www\./, '');
 </BaseLayout>
 
 <style>
-  .head { padding: var(--space-8) 0 var(--space-7); }
-  h1 { font-size: var(--text-hero); letter-spacing: -0.055em; line-height: 0.95; }
-  .lede { font-size: var(--text-xl); font-weight: 500; letter-spacing: -0.02em; line-height: 1.3; margin-top: var(--space-4); }
-  .items { border-top: 1px solid var(--line); margin-bottom: var(--space-9); }
-  li { display: grid; gap: var(--space-4) var(--gap); padding: var(--space-6) 0; border-bottom: 1px solid var(--line); }
+  .items { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(16px, 1.6vw, 24px); margin: var(--space-7) 0 var(--space-9); }
+  li { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4) var(--gap); }
   .meta { font-size: var(--text-sm); color: var(--muted); }
   .meta strong { color: var(--fg); font-weight: 600; }
   h3 { font-size: var(--text-2xl); max-width: 26ch; margin-bottom: var(--space-3); }
@@ -46,5 +43,6 @@ const host = (href: string) => new URL(href).hostname.replace(/^www\./, '');
   h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
   h3 + p, .muted { max-width: var(--prose); }
   .links { margin-top: var(--space-2); }
+  .links a { overflow-wrap: anywhere; }
   @media (min-width: 1000px) { li { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
 </style>

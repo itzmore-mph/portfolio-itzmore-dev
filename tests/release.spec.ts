@@ -16,7 +16,7 @@ for (const path of pages) {
     await page.goto(path);
     // Count the tab stops the browser offers. Radio groups count as one stop.
     const stops = await page.evaluate(() => {
-      const sel = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
+      const sel = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, summary, [tabindex]:not([tabindex="-1"])';
       const seenRadioGroups = new Set<string>();
       return [...document.querySelectorAll<HTMLElement>(sel)].filter((el) => {
         if (el.closest('[hidden], [inert]') || el.getClientRects().length === 0) return false;

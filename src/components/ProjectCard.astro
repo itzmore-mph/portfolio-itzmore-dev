@@ -1,26 +1,35 @@
 ---
-/** One featured project: visualisation first, then title, two or three sentences and the way to the case. */
+/** One project as a card: title, figure, then the summary and the way to the case. `ground` sets the card colour. */
 import type { CollectionEntry } from 'astro:content';
-interface Props { entry: CollectionEntry<'projects'>; id?: string }
-const { entry, id } = Astro.props;
+interface Props { entry: CollectionEntry<'projects'>; id?: string; ground: 'dark' | 'dark on-pitch' | 'light' }
+const { entry, id, ground } = Astro.props;
 const d = entry.data;
 ---
-<article class="card" id={id} aria-labelledby={`card-${entry.id}`}>
-  <div class="visual"><slot /></div>
-  <div class="text">
+<article class:list={['card', 'sheet', 'rise', ground]} id={id} aria-labelledby={`card-${entry.id}`}>
+  <div class="text head">
     <p class="meta">{d.kicker} · {d.status}</p>
     <h3 id={`card-${entry.id}`}><a href={`/projects/${entry.id}/`}>{d.title}</a></h3>
+  </div>
+  <div class="visual"><slot /></div>
+  <div class="text foot">
     <p class="teaser">{d.teaser}</p>
-    <p><a class="go" href={`/projects/${entry.id}/`} aria-label={`View case study: ${d.title}`}>View case study</a></p>
+    <slot name="facts" />
+    <p><a class="open" href={`/projects/${entry.id}/`} aria-label={`View case study: ${d.title}`}>View case study<span class="arrow" aria-hidden="true">→</span></a></p>
   </div>
 </article>
 
 <style>
-  .card { display: flex; flex-direction: column; }
-  .text { padding-top: var(--space-5); }
+  .card { position: relative; height: 100%; display: flex; flex-direction: column; gap: var(--space-5); transition: translate 350ms cubic-bezier(0.22, 0.8, 0.2, 1), box-shadow 350ms ease; }
   .meta { font-size: var(--text-sm); color: var(--muted); }
-  h3 { font-size: var(--text-2xl); margin: var(--space-2) 0 var(--space-3); }
+  h3 { font-size: var(--text-2xl); margin-top: var(--space-2); }
   h3 a { text-decoration: none; }
-  h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
-  .teaser { max-width: 58ch; margin-bottom: var(--space-2); }
+  .visual { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; }
+  .foot { padding-top: var(--space-5); border-top: 1px solid var(--line); }
+  .teaser { max-width: 62ch; margin-bottom: var(--space-3); }
+  .open { display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--target); font-weight: 550; text-decoration: none; }
+  .arrow { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); transition: background-color var(--ease), color var(--ease), border-color var(--ease), translate var(--ease); }
+  @media (hover: hover) {
+    .card:hover { translate: 0 -5px; box-shadow: 0 24px 48px -24px rgb(11 25 21 / 0.45); }
+    .card:hover .arrow { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); translate: 3px 0; }
+  }
 </style>

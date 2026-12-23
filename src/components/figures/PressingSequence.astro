@@ -166,11 +166,18 @@ const uid = `press-${sequence}`;
   .angle { color: var(--muted); }
   .call { font-weight: 600; }
   .read[aria-pressed='false'] .key { opacity: 0.35; }
-  .read[aria-pressed='false'] .what { color: var(--muted); }
+  .read[aria-pressed='false'] .what, .read[aria-pressed='false'] .call { color: var(--muted); }
 
   @media (min-width: 700px) { .press { --ppm: 18px; } text { font-size: 7px; } }
   @media (min-width: 1000px) {
-    .press:not(.hero) { --ppm: 20px; display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: var(--space-7); align-items: end; }
+    .press:not(.hero) { --ppm: 20px; display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: var(--space-6); }
+    .press:not(.hero) .stage { border-radius: var(--radius); }
+    /* Beside the stage the two readings become large, so the difference is the first thing to see. */
+    .press:not(.hero) .panel { grid-template-rows: 1fr auto auto; }
+    .press:not(.hero) .reads { border: 0; gap: var(--space-3); }
+    .press:not(.hero) .read { grid-template-columns: 26px minmax(0, 1fr); align-content: center; padding: var(--space-4) var(--space-5); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+    .press:not(.hero) .angle { grid-column: 2; grid-row: 3; }
+    .press:not(.hero) .call { grid-column: 2; font-size: var(--text-2xl); letter-spacing: -0.04em; line-height: 1.1; }
     /* Scale follows the height, so the ball at the touchline and the readouts below never collide. */
     .hero { --h: clamp(690px, 100svh - var(--header), 940px); --ppm: calc((var(--h) - 270px) / 27); --fx: 73%; height: 100%; }
     .hero .stage {

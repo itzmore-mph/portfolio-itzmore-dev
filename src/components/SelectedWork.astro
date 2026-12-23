@@ -1,60 +1,60 @@
 ---
-/** Four featured projects in an offset two-column gallery, then the remaining work as a compact list. */
+/** All six projects in a 12-column grid. Every card carries the figure of its own project. */
 import { getEntry } from 'astro:content';
 import ProjectCard from './ProjectCard.astro';
-import BlindsideShare from './figures/BlindsideShare.astro';
-import ControlError from './figures/ControlError.astro';
+import ReportPreview from './ReportPreview.astro';
 import LaimerComparison from './LaimerComparison.astro';
-import HeadScan from './figures/HeadScan.astro';
+import BlindsideShare from './figures/BlindsideShare.astro';
+import ControlScene from './figures/ControlScene.astro';
+import OpticalPitchStages from './figures/OpticalPitchStages.astro';
+import ScanRates from './figures/ScanRates.astro';
 
-const [blindside, control, laimer, body, scouting] = await Promise.all(
-  (['blindside', 'pitch-control', 'laimer', 'body-intelligence', 'scouting'] as const).map(async (id) => (await getEntry('projects', id))!),
+const [blindside, control, laimer, body, optical, scouting] = await Promise.all(
+  (['blindside', 'pitch-control', 'laimer', 'body-intelligence', 'opticalpitch', 'scouting'] as const).map(async (id) => (await getEntry('projects', id))!),
 );
 ---
 <section class="work" id="projects" aria-labelledby="work-h">
   <div class="wrap">
-    <h2 id="work-h" class="h-section">Selected work</h2>
+    <div class="intro">
+      <h2 id="work-h" class="h-section">Selected work</h2>
+      <a class="btn btn-secondary" href="/projects/">View all projects</a>
+    </div>
     <div class="gallery">
-      <div class="a"><ProjectCard entry={blindside!}><div class="panel dark"><BlindsideShare /></div></ProjectCard></div>
-      <!-- The capture diagram that used to sit on the homepage now lives in this case. The old anchor still lands on its card. -->
-      <div class="b"><ProjectCard entry={control!} id="camera-to-decision"><div class="panel dark on-pitch"><ControlError /></div></ProjectCard></div>
-      <div class="c"><ProjectCard entry={laimer!}><div class="panel light"><LaimerComparison /></div></ProjectCard></div>
-      <div class="d"><ProjectCard entry={body!} id="recognition"><div class="panel dark"><HeadScan /></div></ProjectCard></div>
+      <div class="w5"><ProjectCard entry={blindside!} ground="dark"><BlindsideShare /></ProjectCard></div>
+      <div class="w7"><ProjectCard entry={control!} ground="dark on-pitch"><ControlScene /></ProjectCard></div>
+      <div class="w5"><ProjectCard entry={laimer!} ground="light"><LaimerComparison /></ProjectCard></div>
+      <div class="w7"><ProjectCard entry={body!} id="recognition" ground="dark"><ScanRates /></ProjectCard></div>
+      <div class="w7" id="building">
+        <!-- The capture diagram that used to sit on the homepage now lives in this case. The old anchor still lands on its card. -->
+        <ProjectCard entry={optical!} id="camera-to-decision" ground="dark on-pitch">
+          <OpticalPitchStages />
+          <dl class="state" slot="facts">
+            <div><dt>Measured</dt><dd>Detection, tracking, teams and camera calibration on 49 test clips</dd></div>
+            <div><dt>In progress</dt><dd>Possession, with no validated result yet</dd></div>
+            <div><dt>Status</dt><dd>Experimental research</dd></div>
+          </dl>
+        </ProjectCard>
+      </div>
+      <div class="w5"><ProjectCard entry={scouting!} ground="light"><ReportPreview /></ProjectCard></div>
     </div>
-    <div class="other">
-      <h3>More work</h3>
-      <ul role="list">
-        <li><a href="/projects/scouting/">{scouting!.data.title}</a><span>{scouting!.data.subtitle}</span></li>
-        <li><a href="/projects/#archive">Earlier projects</a><span>Expected goals, passing networks and more</span></li>
-      </ul>
-      <p><a class="btn btn-secondary" href="/projects/">View all projects</a></p>
-    </div>
+    <p class="earlier"><a class="go" href="/projects/#archive">Earlier projects</a> <span>Expected goals, passing networks and more</span></p>
   </div>
 </section>
 
 <style>
-  .work { padding: var(--space-9) 0; }
-  .gallery { display: grid; gap: var(--space-8) var(--gap); margin-top: var(--space-7); }
-  .panel { padding: clamp(18px, 2.6vw, 40px); }
-  .light { background: var(--surface); --bg-card: var(--surface); }
-  /* Offset columns: each card starts below its neighbour, so the page never falls into even rows. */
+  .work { padding: var(--space-9) 0 var(--space-8); }
+  .intro { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-4); }
+  .gallery { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(16px, 1.6vw, 24px); margin-top: var(--space-6); }
   @media (min-width: 1000px) {
-    .gallery { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-9) var(--gap); }
-    .a { grid-area: 1 / 1 / 2 / 8; }
-    .b { grid-area: 1 / 8 / 3 / 13; }
-    .c { grid-area: 2 / 1 / 4 / 7; }
-    .d { grid-area: 3 / 7 / 4 / 13; }
+    .gallery { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .w7 { grid-column: span 7; }
+    .w5 { grid-column: span 5; }
   }
-  .other { display: grid; gap: var(--space-4) var(--gap); margin-top: var(--space-9); padding-top: var(--space-5); border-top: 1px solid var(--line); }
-  .other h3 { font-size: var(--text-xl); }
-  .other li { display: grid; gap: 0 var(--gap); padding: var(--space-2) 0; }
-  .other li a { display: inline-flex; align-items: center; min-height: var(--target); font-weight: 550; }
-  .other li span { color: var(--muted); }
-  @media (min-width: 1000px) {
-    .other { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; }
-    .other h3 { grid-column: span 3; padding-top: 14px; }
-    .other ul { grid-column: span 6; }
-    .other p { grid-column: span 3; justify-self: end; padding-top: 6px; }
-    .other li { grid-template-columns: 200px 1fr; align-items: center; }
-  }
+  /* Five columns are too narrow for the controls here, so the cards share the row evenly. */
+  @media (min-width: 1000px) and (max-width: 1239px) { .w5, .w7 { grid-column: span 6; } }
+  .state { font-size: var(--text-sm); margin-bottom: var(--space-3); }
+  .state div { display: grid; grid-template-columns: 96px 1fr; gap: var(--space-3); padding: 5px 0; }
+  .state dt { color: var(--muted); }
+  .earlier { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4); margin-top: var(--space-6); }
+  .earlier span { color: var(--muted); }
 </style>

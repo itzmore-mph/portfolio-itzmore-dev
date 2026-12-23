@@ -9,7 +9,7 @@ const x0 = 40, w = 46, gap = 18, base = 112, h = 150;
 const bars = kappaBySpeed.map((k, i) => ({ ...k, x: x0 + 8 + i * (w + gap), height: k.kappa * h }));
 ---
 <figure data-blindside-kappa>
-  <p class="chart-title">Agreement between the two labels, by carrier speed in m/s</p>
+  <p class="fig-title chart-title">Agreement between the two labels, by carrier speed in m/s</p>
   <svg viewBox="0 0 320 142" role="img" aria-labelledby="bs-title bs-desc">
     <title id="bs-title">Agreement between the movement proxy and head pose, by carrier speed</title>
     <desc id="bs-desc">{kappaBySpeed.map((k) => `${k.band} m/s: kappa ${k.kappa}`).join('; ')}.</desc>
@@ -19,29 +19,29 @@ const bars = kappaBySpeed.map((k, i) => ({ ...k, x: x0 + 8 + i * (w + gap), heig
     <text class="tick" x={x0 - 6} y={base - 0.5 * h + 4} text-anchor="end">0.5</text>
     {bars.map((b) => (
       <g>
-        <rect class={b.kappa >= 0.5 ? 'hi' : 'lo'} x={b.x} y={base - b.height} width={w} height={b.height} />
+        <rect class:list={['grow-y', b.kappa >= 0.5 ? 'hi' : 'lo']} x={b.x} y={base - b.height} width={w} height={b.height} rx="4" />
         <text class="val" x={b.x + w / 2} y={base - b.height - 6} text-anchor="middle">{b.kappa.toFixed(2)}</text>
         <text class="tick" x={b.x + w / 2} y={base + 16} text-anchor="middle">{b.band}</text>
       </g>
     ))}
   </svg>
   {withTable && (
-    <table class="data-table">
+    <details class="fold"><summary>Values as a table</summary><table class="data-table">
       <caption>Cohen’s kappa between the XY proxy and the head-pose label, by carrier speed</caption>
       <thead><tr><th scope="col">Carrier speed (m/s)</th><th scope="col">Kappa</th></tr></thead>
       <tbody>
         {kappaBySpeed.map((k) => <tr><th scope="row">{k.band}</th><td class="num">{k.kappa.toFixed(2)}</td></tr>)}
         <tr><th scope="row">All speeds</th><td class="num">{blindsideAgreement.overallKappa.toFixed(2)} <span class="nowrap">(95% interval {blindsideAgreement.overallKappaCi[0].toFixed(2)} to {blindsideAgreement.overallKappaCi[1].toFixed(2)})</span></td></tr>
       </tbody>
-    </table>
+    </table></details>
   )}
   <figcaption class="viz-note">Cohen’s kappa: 0 is chance, 1 is full agreement. It does not say which label is right, and neither shows gaze. {withTable ? `${blindsideFacts.engagements.toLocaleString('en-GB')} on-ball engagements in ${blindsideFacts.matches} matches, SkillCorner open data.` : 'Two matches, SkillCorner open data.'} <a href={blindsideSource.url}>Source</a></figcaption>
 </figure>
 
 <style>
-  .chart-title { font-weight: 550; margin-bottom: var(--space-4); }
-  svg { width: 100%; max-width: 560px; }
-  .data-table { margin-top: var(--space-5); }
+  .chart-title { margin-bottom: var(--space-4); }
+  svg { width: 100%; }
+  .fold { margin-top: var(--space-4); }
   .nowrap { white-space: nowrap; }
   .axis, .grid { stroke: var(--line); fill: none; }
   .tick { fill: var(--muted); font: 10px var(--font-sans); }

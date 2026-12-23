@@ -1,7 +1,6 @@
 ---
 /**
  * A real project output on a case page (see src/data/case-images.ts). Below the fold, so it loads lazily.
- * Images built from StatsBomb data carry the StatsBomb logo, as clause 1.4 of the StatsBomb Public Data User Agreement requires.
  */
 import { Picture } from 'astro:assets';
 import type { CaseImage } from '../data/case-images';
@@ -27,9 +26,6 @@ const Frame = item.href ? 'a' : 'div';
     {item.caption && <p>{item.caption}</p>}
     <p class="credit">
       {item.credit}
-      {item.statsbomb && (
-        <span class="sb-credit"><img src="/brand/statsbomb-logo.png" alt="StatsBomb" width="100" height="16" loading="lazy" decoding="async" /></span>
-      )}
     </p>
     <p class="src">
       {item.href && <><a href={item.href}>{item.hrefLabel}</a> · </>}
@@ -41,11 +37,9 @@ const Frame = item.href ? 'a' : 'div';
 <style>
   .case-image.portrait { max-width: 620px; }
   .title { font-weight: 550; margin-bottom: var(--space-4); }
-  .frame { display: block; background: #fff; border: 1px solid var(--line); }
+  .frame { display: block; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
   .frame :global(img) { width: 100%; }
   figcaption { display: grid; gap: var(--space-2); margin-top: var(--space-4); max-width: 64ch; font-size: var(--text-sm); }
   .credit, .src { font-size: var(--text-xs); color: var(--muted); }
   .src a { color: var(--fg); }
-  .sb-credit { display: block; width: fit-content; margin-top: var(--space-2); padding: 6px 8px; background: #fff; }
-  .sb-credit img { width: 100px; }
 </style>

@@ -1,5 +1,5 @@
 /* Design tokens. Football visualisations sit on forest and pitch green, reading sits on off-white.
-   Lime marks the player, value or control that matters, and only ever appears on dark surfaces. */
+   Lime marks the player, value or control that matters, always next to or under forest green. */
 :root {
   /* Type: Geist for headlines and text, IBM Plex Mono (as in the wordmark) for measured values and units */
   --font-sans: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -36,6 +36,7 @@
   --accent: #1a5c41;
   --accent-ink: #ffffff;
   --mark: var(--accent);
+  --track: rgb(21 27 24 / 0.07);
   --mark-quiet: #b4beb8;
   --focus-ring: #1a5c41;
 
@@ -55,8 +56,15 @@
   --space-8: 72px;
   --space-9: clamp(72px, 9vw, 136px);
 
+  /* Shape: one radius per level, so nested corners stay concentric */
+  --radius-xl: clamp(26px, 3vw, 44px);
+  --radius-lg: clamp(20px, 2vw, 28px);
+  --radius: 14px;
+  --radius-pill: 999px;
+
   --target: 44px;
   --ease: 180ms ease;
+  --glide: 700ms cubic-bezier(0.22, 0.8, 0.2, 1);
 }
 
 .dark {
@@ -68,6 +76,7 @@
   --accent: var(--lime);
   --accent-ink: var(--forest);
   --mark: var(--lime);
+  --track: rgb(247 248 245 / 0.09);
   --mark-quiet: #6f877c;
   --focus-ring: var(--lime);
   --data-focus: var(--lime);
