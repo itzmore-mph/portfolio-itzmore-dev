@@ -5,28 +5,28 @@ import type { ChartSource } from './types';
  * Derived, aggregated values only. Raw TRACAB data and result files stay out of every public repository.
  * Publishing derived AWI and PQI values was approved by Moritz on 2026-12-22.
  */
-const commit = '37cd0e5223114058bad428cf0f5edfda7c3a8f9b';
+const commit = 'd97a36f5a616836cc8a96177c06d1ce311cf60ea';
 const repo = 'https://github.com/itzmore-mph/football-body-intelligence/blob';
 
 export const awiSource: ChartSource = {
   label: 'AWI analysis notebook, stored outputs',
   url: `${repo}/${commit}/notebooks/analysis_awi_results.ipynb`,
   commit,
-  reviewedOn: '2026-12-22',
+  reviewedOn: '2026-12-23',
 };
 
 export const fbiReadme: ChartSource = {
   label: 'Project README',
   url: `${repo}/${commit}/README.md`,
   commit,
-  reviewedOn: '2026-12-22',
+  reviewedOn: '2026-12-23',
 };
 
 export const fbiPrfaq: ChartSource = {
   label: 'Competition PRFAQ with limitations',
   url: `${repo}/${commit}/submission/prfaq.md`,
   commit,
-  reviewedOn: '2026-12-22',
+  reviewedOn: '2026-12-23',
 };
 
 export const awiSample = {
@@ -56,8 +56,10 @@ export const awiFacts = {
   crossHalfR: 0.854,
   /** Player-match pairs with both halves at coverage of at least 50%. */
   crossHalfPairs: 69,
-  /** AWI in the five seconds before a pass, relative to the player's whole-half rate. */
-  prePassUplift: 59,
+  /** Mean AWI over the half and in the five seconds before a pass, 160 player-halves with pass data (run_awi_pipeline.ipynb, stored output). */
+  prePass: { half: 12.07, before: 18.99, n: 160 },
+  /** Rise in percent between the two means. Somewhat overstated: a scan under way at the window start counts as new. */
+  prePassUplift: 57,
   scanThresholdDeg: 45,
   scanWindowS: 0.5,
   pqiWeights: { orientation: 40, stance: 30, proximity: 30 },

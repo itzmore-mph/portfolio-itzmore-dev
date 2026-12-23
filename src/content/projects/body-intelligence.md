@@ -9,7 +9,7 @@ tags: [3D pose data, AWS, Team project]
 keyFindings:
   - { value: 16.0 per minute, text: 'head scans for defensive midfielders, the highest of all position groups. Goalkeepers are lowest at 5.9.' }
   - { value: r = 0.854, text: 'between a player’s scan rate in the first and second half, over 69 player-matches.' }
-  - { value: +59%, text: 'scan rate in the five seconds before a pass, compared with the player’s own rate over the half.' }
+  - { value: +57%, text: 'average scan rate in the five seconds before a pass, 19.0 against 12.1 per minute over the half. The method somewhat overstates the rise.' }
 related: [blindside, pitch-control]
 category: [tracking]
 status: Competition entry
@@ -27,27 +27,32 @@ validation:
   - The scan detector smooths the head direction over 11 frames and counts a scan when the head turns at least 45° within 0.5 seconds. One sustained turn counts once.
   - The 45° threshold was set so that scan rates fall in the published range, then checked against two players. That agreement is a sanity check, not independent validation.
   - AWI is stable between halves, r = 0.854 across 69 player-matches with both halves tracked for at least 50% of the time.
-  - In the five seconds before a pass, AWI is 59% above the player’s rate over the whole half, which fits scanning before a decision.
+  - In the five seconds before a pass, AWI averages 19.0 scans per minute against 12.1 over the whole half, a rise of 57% across 160 player-halves with pass data. That fits scanning before a decision.
   - 334 unit and property-based tests run without AWS access.
 limits:
   - Stability shows a consistent measure, not that AWI measures awareness. We did not compare AWI with video-coded scans of these matches.
   - The threshold is anchored on published rates and two players, so agreement with published research is not independent evidence.
+  - A scan already under way when the five seconds before a pass begin counts as a new one, so the 57% rise is somewhat overstated.
   - Head angles are projected onto the pitch plane, which compresses 3D turns. Occlusion in headers and sprints removes frames.
   - AWI counts every head turn, with or without the ball nearby. PQI scores body mechanics while pressing, not whether the press won the ball.
   - Five matches. Both metrics are experimental.
 sources:
   - label: Project README
-    url: 'https://github.com/itzmore-mph/football-body-intelligence/blob/37cd0e5223114058bad428cf0f5edfda7c3a8f9b/README.md'
-    commit: 37cd0e5223114058bad428cf0f5edfda7c3a8f9b
-    reviewedOn: '2026-12-22'
+    url: 'https://github.com/itzmore-mph/football-body-intelligence/blob/d97a36f5a616836cc8a96177c06d1ce311cf60ea/README.md'
+    commit: d97a36f5a616836cc8a96177c06d1ce311cf60ea
+    reviewedOn: '2026-12-23'
   - label: AWI analysis notebook with stored outputs
-    url: 'https://github.com/itzmore-mph/football-body-intelligence/blob/37cd0e5223114058bad428cf0f5edfda7c3a8f9b/notebooks/analysis_awi_results.ipynb'
-    commit: 37cd0e5223114058bad428cf0f5edfda7c3a8f9b
-    reviewedOn: '2026-12-22'
+    url: 'https://github.com/itzmore-mph/football-body-intelligence/blob/d97a36f5a616836cc8a96177c06d1ce311cf60ea/notebooks/analysis_awi_results.ipynb'
+    commit: d97a36f5a616836cc8a96177c06d1ce311cf60ea
+    reviewedOn: '2026-12-23'
+  - label: AWI pipeline notebook with stored outputs, rate before passes
+    url: 'https://github.com/itzmore-mph/football-body-intelligence/blob/d97a36f5a616836cc8a96177c06d1ce311cf60ea/notebooks/run_awi_pipeline.ipynb'
+    commit: d97a36f5a616836cc8a96177c06d1ce311cf60ea
+    reviewedOn: '2026-12-23'
   - label: Competition PRFAQ with limitations
-    url: 'https://github.com/itzmore-mph/football-body-intelligence/blob/37cd0e5223114058bad428cf0f5edfda7c3a8f9b/submission/prfaq.md'
-    commit: 37cd0e5223114058bad428cf0f5edfda7c3a8f9b
-    reviewedOn: '2026-12-22'
+    url: 'https://github.com/itzmore-mph/football-body-intelligence/blob/d97a36f5a616836cc8a96177c06d1ce311cf60ea/submission/prfaq.md'
+    commit: d97a36f5a616836cc8a96177c06d1ce311cf60ea
+    reviewedOn: '2026-12-23'
 links:
   - { label: Code and documentation, href: 'https://github.com/itzmore-mph/football-body-intelligence', kind: code }
   - { label: Competition recap, href: 'https://www.linkedin.com/feed/update/urn:li:activity:7510275272487936000/', kind: video }
