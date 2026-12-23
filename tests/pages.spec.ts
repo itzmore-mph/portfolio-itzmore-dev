@@ -13,7 +13,7 @@ test.describe('navigation', () => {
   test('main navigation has the four sections and the CV', async ({ page }) => {
     await page.goto('/');
     const links = page.locator('nav[aria-label="Main"] a');
-    await expect(links).toHaveText([...nav.map(([label]) => label), 'Download CV']);
+    await expect(links).toHaveText([...nav.map(([label]) => label), 'View CV']);
     for (const [i, [, href]] of nav.entries()) await expect(links.nth(i)).toHaveAttribute('href', href);
   });
 
@@ -48,7 +48,7 @@ test.describe('navigation', () => {
     await expect(menu).toBeHidden();
     await summary.focus();
     await page.keyboard.press('Enter');
-    await expect(menu.locator('a')).toHaveText([...nav.map(([label]) => label), 'Download CV']);
+    await expect(menu.locator('a')).toHaveText([...nav.map(([label]) => label), 'View CV']);
     await expect(menu).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(menu).toBeHidden();

@@ -7,7 +7,9 @@ import { cv } from '../data/site';
 
 interface Props { variant: 'nav' | 'primary' | 'secondary' | 'plain' }
 const { variant } = Astro.props;
-const label = cv.mode === 'file' ? 'Download CV' : 'Request CV by email';
+const label = cv.mode === 'file' ? 'View CV' : 'Request CV by email';
+// The PDF opens in a new tab, so the site stays open next to it.
+const newTab = cv.mode === 'file' ? { target: '_blank', rel: 'noopener', 'aria-label': `${label} (PDF, opens in a new tab)` } : {};
 const cls = { nav: 'cv-nav', primary: 'btn btn-primary', secondary: 'btn btn-secondary', plain: 'cv-plain' }[variant];
 ---
-<a class={cls} href={cv.href} data-cv-link={variant} {...(cv.mode === 'file' ? { download: '' } : {})}>{label}</a>
+<a class={cls} href={cv.href} data-cv-link={variant} {...newTab}>{label}</a>

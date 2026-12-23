@@ -133,7 +133,8 @@ details.more[open] > summary::after { content: '−'; }
 
 /* CV link in running text and lists */
 .cv-plain { display: inline-flex; align-items: center; gap: 0.5em; min-height: var(--target); font-weight: 550; text-decoration: none; }
-.cv-plain::after { content: '↓'; }
+.cv-plain::after { content: '→'; }
+.cv-plain[target='_blank']::after { content: '↗'; }
 .cv-plain:hover { text-decoration: underline; }
 
 /* Shell: dark page heads and cards share one set of corners */
