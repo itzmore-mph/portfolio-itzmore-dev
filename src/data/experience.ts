@@ -25,8 +25,6 @@ export interface Role {
   type: string;
   location?: string;
   points: readonly string[];
-  /** Shown in the homepage summary. E2 Communications and TorAlarm appear on /experience/ only. */
-  highlight: boolean;
   link?: { href: string; label: string };
 }
 
@@ -45,7 +43,6 @@ export const roles: readonly Role[] = [
       'Product owner in Austria for the network’s in-house BI tools: local requirements, priorities and rollouts with international teams.',
       'Cross-market reporting frameworks with a shared metric dictionary and automated quality checks.',
     ],
-    highlight: true,
   },
   {
     id: 'freelance',
@@ -57,10 +54,9 @@ export const roles: readonly Role[] = [
     type: 'Football analysis and computer vision',
     location: 'Remote',
     points: [
-      'Football analysis on video, tracking and event data. The cases on this site show the work and its limits.',
+      'Football analysis on video, tracking and event data. The case studies on this site show the work.',
       'Analytics and BI projects, Power BI and Tableau workshops, and guest lectures at TU Wien Academy.',
     ],
-    highlight: true,
     link: { href: '/projects/', label: 'See the projects' },
   },
   {
@@ -76,7 +72,6 @@ export const roles: readonly Role[] = [
       'Analysed user data across YouTube and Red Bull platforms to support content and product decisions.',
       'Managed display and video campaigns in Google Ad Manager and introduced new formats with engineering and product teams.',
     ],
-    highlight: true,
   },
   {
     id: 'sportradar',
@@ -91,7 +86,6 @@ export const roles: readonly Role[] = [
       'Audience segmentation with data analysis and machine learning.',
       'A/B tests and performance analyses for digital products.',
     ],
-    highlight: true,
   },
   {
     id: 'hawk-eye',
@@ -107,8 +101,7 @@ export const roles: readonly Role[] = [
       'IFAB-approved replay operator, working alongside video match officials in live reviews.',
       'Technical link between referees, league officials and Hawk-Eye engineering on match days.',
     ],
-    highlight: true,
-    link: { href: '/#camera-to-decision', label: 'From the camera to the decision' },
+    link: { href: '/projects/opticalpitch/#camera-to-decision', label: 'How camera coverage affects analysis' },
   },
   {
     id: 'e2',
@@ -123,7 +116,6 @@ export const roles: readonly Role[] = [
       'Campaign data operations across Adition, Epom and Adform for a sports betting odds ad product.',
       'Reporting, web analytics and conversion tracking for client sites.',
     ],
-    highlight: false,
   },
   {
     id: 'toralarm',
@@ -134,17 +126,8 @@ export const roles: readonly Role[] = [
     kind: 'product',
     type: 'Football app',
     points: ['User growth analysis and product work for a German football live-score app, including an Amazon Alexa integration.'],
-    highlight: false,
   },
 ];
-
-const year = (mmYYYY: string) => mmYYYY.slice(3);
-
-/** "2025 to now", "2021 to 2022", "2016". */
-export function periodShort(r: Role): string {
-  if (r.end === null) return `${year(r.start)} to now`;
-  return year(r.start) === year(r.end) ? year(r.start) : `${year(r.start)} to ${year(r.end)}`;
-}
 
 /** "01/2025 to now", "08/2016". */
 export function periodLong(r: Role): string {
@@ -170,7 +153,7 @@ export const degrees: readonly Degree[] = [
       'Final project “Pitch control from broadcast video”, graded 100 of 100 points.',
       'Applied team projects: a scouting data pipeline for Al-Ula FC in Saudi Arabia, and co-authored match analyses for the World Cup of Data series.',
     ],
-    link: { href: '/projects/pitch-control/', label: 'Read the thesis case' },
+    link: { href: '/projects/pitch-control/', label: 'View the thesis project' },
   },
   {
     period: '2019 to 2021',
@@ -188,7 +171,7 @@ export const degrees: readonly Degree[] = [
 
 export const furtherTraining = [
   'Football Analytics: Data Analysis in Football, International Football Institute (four-week online programme).',
-  'Soccermatics Pro, Twelve Football (in progress). The Laimer case is its first project.',
+  'Soccermatics Pro, Twelve Football (in progress). The Laimer analysis is its first project.',
 ] as const;
 
 export const languages = [
@@ -198,5 +181,5 @@ export const languages = [
   { name: 'Polish', level: 'A1' },
 ] as const;
 
-/** One line for the homepage summary. */
+/** One line for the About page. */
 export const education = 'MSc AI Applied to Sports, Sports Data Campus / UCAM, final grade 10/10 · MA Digital Media Management, FH St. Pölten · BSc Business Administration, WU Wien';

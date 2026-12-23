@@ -51,8 +51,6 @@ export const awiByPosition = [
   { group: 'Goalkeeper', code: 'GK', mean: 5.9, n: 12 },
 ] as const;
 
-export const awiScaleMax = 20;
-
 export const awiFacts = {
   /** Pearson r between first- and second-half AWI of the same player in the same match. */
   crossHalfR: 0.854,

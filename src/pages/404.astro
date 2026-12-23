@@ -1,14 +1,16 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
-<BaseLayout title="Page not found · Moritz Philipp Haaf" description="This page does not exist.">
+<BaseLayout title="Page not found · Moritz Philipp Haaf" description="This page does not exist on itzmore.dev.">
   <section class="wrap nf">
-    <p class="label">404</p>
-    <h1 class="question">This page is outside the frame.</h1>
-    <p>The address may have changed with the new site. <a href="/">Go to the homepage</a> or <a href="/#projects">see the work</a>.</p>
+    <h1>Page not found</h1>
+    <p>The address may have changed. The projects and contact details are still here.</p>
+    <p class="actions"><a class="btn btn-primary" href="/">Go to the homepage</a><a class="btn btn-secondary" href="/projects/">View all projects</a></p>
   </section>
 </BaseLayout>
 <style>
   .nf { padding: var(--space-9) 0; }
-  h1 { font-size: var(--step-4); margin: var(--space-3) 0 var(--space-4); }
+  h1 { font-size: var(--text-hero); letter-spacing: -0.055em; line-height: 0.95; }
+  .nf p { margin-top: var(--space-5); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 </style>

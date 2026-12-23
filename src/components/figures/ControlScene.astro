@@ -1,0 +1,97 @@
+---
+/**
+ * Pitch control at a real free kick, from SoccerNet's annotated positions, and what two typical detection errors
+ * do to it. The errors are added by hand to one defender; they are not output of the thesis pipeline.
+ * All three surfaces are drawn at build time. Without JavaScript the annotated one is shown.
+ */
+import data from '../../data/viz/pitch-control-scene.json';
+import { thesisReadme } from '../../data/charts/pitch-control-validation';
+import { bands, boxControl, DEPTH, place, surface, type Point, type Scene } from '../../lib/viz/control';
+import { corners } from '../../lib/viz/pitch';
+
+const scene = data as unknown as Scene;
+// The defender furthest from any teammate: nobody covers the space when this one is lost.
+const gap = (p: Point, i: number) => Math.min(...scene.defence.filter((_, j) => j !== i).map((q) => Math.hypot(p[0] - q[0], p[1] - q[1])));
+const outfield = scene.defence.map((p, i) => ({ p, i })).filter(({ p }) => p[0] < 100);
+const pick = outfield.reduce((a, b) => (gap(b.p, b.i) > gap(a.p, a.i) ? b : a));
+const rest = scene.defence.filter((_, i) => i !== pick.i);
+
+const views = [
+  { key: 'actual', label: 'As annotated', attack: scene.attack, defence: scene.defence, note: `${scene.attack.length} attackers, ${scene.defence.length} defenders. The defence holds the space in front of goal.` },
+  { key: 'missed', label: 'Player missed', attack: scene.attack, defence: rest, note: 'The marked defender goes undetected. Their space falls to the nearest opponent.' },
+  { key: 'swapped', label: 'Wrong team', attack: [...scene.attack, pick.p], defence: rest, note: 'The marked defender gets the wrong team label. Their space now counts for the attack.' },
+].map((v) => ({ ...v, value: `${Math.round(boxControl(v.attack, v.defence) * 100)}%`, paths: surface(v.attack, v.defence) }));
+
+const H = DEPTH * 10;
+const at = (p: Point) => `translate(${place(p).join(' ')})`;
+const lines = `M0 ${H}V0H680V${H}M138.4 0V165H541.6V0M248.4 0V55H431.6V0M266.9 165A91.5 91.5 0 0 0 413.1 165M303.4 0V-14H376.6V0`;
+---
+<figure class="cs" data-control-scene data-view="actual">
+  <p class="fig-title chart-title">Who reaches the space first?</p>
+  <div class="tabs seg" role="group" aria-label="Choose the positions behind the map" data-views hidden>
+    {views.map((v, i) => <button type="button" class="ctl" data-set={v.key} data-value={v.value} data-note={v.note} aria-pressed={i === 0 ? 'true' : 'false'}>{v.label}</button>)}
+  </div>
+  <svg class="map" viewBox={`-2 -16 684 ${H + 16}`} role="img" aria-label="A free kick from above, goal at the top. The attack controls the space around the ball and behind it, the defence most of the penalty box. One defender on the ball side is marked.">
+    <clipPath id="cs-pitch"><path d={`M0 0H680V${H}H0Z`} /></clipPath>
+    <g clip-path="url(#cs-pitch)">
+      {views.map((v) => <g class={`surface is-${v.key}`}>{v.paths.map((d, i) => <path class={`b${i}`} d={d} />)}</g>)}
+    </g>
+    <path class="lines" d={lines} />
+    {scene.defence.map((p, i) => i !== pick.i && <rect class="def" x="-8" y="-8" width="16" height="16" rx="3" transform={at(p)} />)}
+    {scene.attack.map((p) => <circle class="att" r="9" transform={at(p)} />)}
+    <g transform={at(pick.p)}><rect class="pick" x="-8" y="-8" width="16" height="16" rx="3" /><path class="lock" d={corners(20, 10)} /></g>
+    <circle class="ball" r="5.5" transform={at(scene.ball)} />
+  </svg>
+  <div class="key"><span class="k-def">Defence</span><svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true">{bands.map((_, i) => <rect class={`b${i}`} x={i * 10} width="10.2" height="6" />)}</svg><span class="k-att">Attack</span></div>
+  <div class="out" aria-live="polite">
+    <p class="value fig-value"><strong class="num" data-value-out>{views[0]!.value}</strong> <span>attacking control of the penalty box</span></p>
+    <p class="note" data-note-out>{views[0]!.note}</p>
+  </div>
+  <figcaption class="viz-note">Real free kick with annotated positions, calculated with the thesis model. Both errors are added by hand to one defender to show the effect. Data: SoccerNet GSR, clip {scene.clip}. <a href={thesisReadme.url}>Source</a></figcaption>
+</figure>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-control-scene]')) {
+    const tabs = root.querySelector<HTMLElement>('[data-views]')!;
+    const buttons = [...tabs.querySelectorAll<HTMLButtonElement>('button')];
+    for (const b of buttons) {
+      b.addEventListener('click', () => {
+        root.dataset.view = b.dataset.set;
+        buttons.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+        root.querySelector('[data-value-out]')!.textContent = b.dataset.value!;
+        root.querySelector('[data-note-out]')!.textContent = b.dataset.note!;
+      });
+    }
+    tabs.hidden = false;
+  }
+</script>
+
+<style>
+  .cs { container-type: inline-size; --att: #d5fa68; --def: #a9ccff; }
+  .chart-title { margin-bottom: var(--space-3); }
+  .map { width: 100%; margin-top: var(--space-4); }
+  /* Diverging and muted, so the players stay the brightest marks: blue for the defence, green for the attack. */
+  .b0 { fill: #2d5592; } .b1 { fill: #2b4f83; } .b2 { fill: #294973; } .b3 { fill: #274362; } .b4 { fill: #253f51; }
+  .b5 { fill: #25443a; } .b6 { fill: #30503a; } .b7 { fill: #3d5d3a; } .b8 { fill: #4c6b3a; } .b9 { fill: #5c7b3b; }
+  .surface { opacity: 0; transition: opacity 350ms ease; }
+  [data-view='actual'] .is-actual, [data-view='missed'] .is-missed, [data-view='swapped'] .is-swapped { opacity: 1; }
+  .lines { fill: none; stroke: #fff; stroke-opacity: 0.55; stroke-width: 2.2; }
+  .att, .def, .pick { stroke: var(--forest); stroke-width: 2.4; transition: fill 350ms ease; }
+  .att { fill: var(--att); }
+  .def, .pick { fill: var(--def); }
+  [data-view='missed'] .pick { fill: none; stroke: #fff; stroke-width: 2; stroke-dasharray: 4 3.5; }
+  [data-view='swapped'] .pick { fill: var(--att); rx: 8px; }
+  .lock { fill: none; stroke: #fff; stroke-width: 3; }
+  .ball { fill: #fff; stroke: var(--forest); stroke-width: 2; }
+  .key { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-xs); margin-top: var(--space-3); }
+  .key svg { flex: 1; height: 6px; }
+  .key span::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 2px; background: var(--def); }
+  .key .k-att::before { background: var(--att); border-radius: 50%; }
+  .out { margin: var(--space-5) 0 var(--space-4); }
+  .value strong { min-width: 2em; }
+  /* Room for the longest note, so the page does not move between views. */
+  .note { font-size: var(--text-sm); min-height: 3.2em; margin-top: var(--space-2); }
+  /* Wide figures: title beside the switch, value beside its explanation. */
+  @container (min-width: 600px) { .out { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-6); } .value { max-width: 20ch; } .note { min-height: 3.2em; margin: 0; } }
+  @media (max-width: 379px) { .note { min-height: 4.8em; } }
+</style>

@@ -1,0 +1,96 @@
+---
+/**
+ * What a head scan looks like in 3D pose data. The skeleton is a real player from SkillCorner's open data,
+ * because the competition's TRACAB skeletons may not be published. The threshold is the one behind AWI.
+ */
+import data from '../../data/viz/head-scan.json';
+import { awiFacts } from '../../data/charts/body-intelligence-awi';
+import PlayerControls from '../PlayerControls.astro';
+import { pose, ring, turns, type HeadScan } from '../../lib/viz/skeleton';
+
+const d = data as HeadScan;
+const still = 9;
+const s = pose(d, still);
+const found = turns(d, awiFacts.scanThresholdDeg, awiFacts.scanWindowS);
+const last = d.h.length - 1;
+const [W, H] = [420, 214];
+const x = (i: number) => 34 + (i / last) * (W - 44);
+const y = (deg: number) => 190 - ((deg + 20) / 110) * 172;
+const line = `M${d.h.map((h, i) => `${x(i).toFixed(1)} ${y(h).toFixed(1)}`).join('L')}`;
+---
+<figure class="hs" data-head-scan data-still={still} data-w={W}>
+  <div class="views">
+    <svg class="body" viewBox="-92 -192 184 232" aria-hidden="true" focusable="false">
+      <path class="ring" d={ring(78)} /><path class="ring" d={ring(40)} />
+      <path class="wedge" data-wedge d={s.wedge} />
+      <path class="bones" data-bones d={s.bones} />
+      <circle class="head" data-head-dot r="12" cx={s.head[0]} cy={s.head[1]} />
+      <path class="ray" data-ray d={s.ray} />
+    </svg>
+    <div class="trace">
+      <p class="fig-title title">Head direction over {(last / d.fps).toFixed(1)} seconds, scans numbered</p>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Head direction in degrees over time. ${found.length} stretches turn at least ${awiFacts.scanThresholdDeg} degrees within ${awiFacts.scanWindowS} seconds.`}>
+        {[0, 45, 90].map((g) => <><path class="grid" d={`M34 ${y(g)}H${W - 10}`} /><text x="28" y={y(g) + 4} text-anchor="end">{g}°</text></>)}
+        {found.map((t) => <rect class="turn" x={x(t.a)} y="10" width={x(t.b) - x(t.a)} height="180" />)}
+        <path class="line" d={line} />
+        <path class="cursor" data-cursor d={`M${x(still)} 10V190`} />
+        {found.map((t, i) => <text class="t" x={(x(t.a) + x(t.b)) / 2} y="208" text-anchor="middle">{i + 1}</text>)}
+      </svg>
+    </div>
+  </div>
+  <PlayerControls duration={last / d.fps} still={still / d.fps} label="Time in the head scan" />
+  <figcaption class="viz-note">The example player is from SkillCorner open data, because the competition’s skeletons may not be published. Head direction is not gaze.</figcaption>
+</figure>
+
+<script>
+  import { createPlayer } from '../../lib/viz/player';
+  import { pose, type HeadScan } from '../../lib/viz/skeleton';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-head-scan]')) {
+    const start = async () => {
+      const d = (await import('../../data/viz/head-scan.json')).default as HeadScan;
+      const last = d.h.length - 1;
+      const W = Number(root.dataset.w);
+      const q = (s: string) => root.querySelector<SVGElement>(s)!;
+      const [wedge, bones, head, ray, cursor] = ['[data-wedge]', '[data-bones]', '[data-head-dot]', '[data-ray]', '[data-cursor]'].map(q);
+      createPlayer({
+        root, duration: last / d.fps, still: Number(root.dataset.still) / d.fps, speed: 0.4, hold: 1,
+        draw: (t) => {
+          const i = Math.min(Math.round(t * d.fps), last);
+          const s = pose(d, i);
+          wedge!.setAttribute('d', s.wedge);
+          bones!.setAttribute('d', s.bones);
+          ray!.setAttribute('d', s.ray);
+          head!.setAttribute('cx', String(s.head[0]));
+          head!.setAttribute('cy', String(s.head[1]));
+          cursor!.setAttribute('d', `M${(34 + (i / last) * (W - 44)).toFixed(1)} 10V190`);
+        },
+      });
+    };
+    const near = new IntersectionObserver(([e]) => { if (e!.isIntersecting) { near.disconnect(); start(); } }, { rootMargin: '400px' });
+    near.observe(root);
+  }
+</script>
+
+<style>
+  .hs { container-type: inline-size; }
+  .views { display: grid; grid-template-columns: minmax(0, 0.65fr) minmax(0, 1.35fr); gap: var(--gap); align-items: center; }
+  .body { width: 100%; max-height: 460px; }
+  .ring { fill: none; stroke: var(--line); }
+  .wedge { fill: var(--data-focus); fill-opacity: 0.3; }
+  .bones { fill: none; stroke: var(--off-white); stroke-width: 4.2; stroke-linecap: round; stroke-linejoin: round; }
+  .head { fill: var(--bg); stroke: var(--data-focus); stroke-width: 3; }
+  .ray { stroke: var(--data-focus); stroke-width: 3; stroke-linecap: round; }
+  .title { margin-bottom: var(--space-4); }
+  .trace svg { width: 100%; }
+  .grid { stroke: var(--line); }
+  .turn { fill: var(--data-focus); fill-opacity: 0.2; rx: 4px; }
+  .line { fill: none; stroke: var(--off-white); stroke-width: 2; stroke-linejoin: round; }
+  .cursor { stroke: var(--data-focus); stroke-width: 2; }
+  text { fill: var(--muted); font: 14px var(--font-sans); }
+  .t { fill: var(--data-focus); }
+  figcaption { margin-top: var(--space-3); }
+  :global(.hs .player) { margin-top: var(--space-4); }
+  @container (max-width: 460px) { .views { grid-template-columns: minmax(0, 1fr); } .body { max-height: 300px; } text { font-size: 15px; } }
+  @container (min-width: 900px) { .views { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); } text { font-size: 8.5px; } .line { stroke-width: 1.4; } .cursor { stroke-width: 1.4; } }
+</style>

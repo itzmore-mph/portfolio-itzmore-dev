@@ -31,11 +31,12 @@ const source = z.object({
 });
 
 /** Fields every published case must state (BUILD-BRIEF: question, audience, contribution, status,
- *  finding, action, baseline, data rights, validation, limits, links). Drafts may omit them. */
+ *  finding and key numbers, action, baseline, data rights, validation, limits, links). Drafts may omit them. */
 export const publishedFields = [
   'audience',
   'contribution',
   'finding',
+  'keyFindings',
   'action',
   'baseline',
   'dataRights',
@@ -49,12 +50,21 @@ export const caseSchema = z
     title: z.string().min(1),
     order: z.number().int().min(1),
     kicker: z.string().min(1),
+    /** One line under the title: what the project looks at. */
+    subtitle: z.string().min(1),
+    /** Research question, stated on the case page. */
     question: z.string().min(1),
+    /** Two or three sentences for cards, the project index and the page description. */
     teaser: z.string().min(1),
+    /** At most three methods or data types. */
+    tags: z.array(z.string().min(1)).min(1).max(3),
+    /** Two or three numbers a reader should take away, each with its meaning. */
+    keyFindings: z.array(z.object({ value: z.string().min(1), text: z.string().min(1) })).min(2).max(3).optional(),
+    /** Slugs of related cases. */
+    related: z.array(z.string().min(1)).min(1).max(2).optional(),
     category: z.array(z.enum(categories)).min(1),
     status: z.enum(statuses),
     draft: z.boolean(),
-    teaserFigure: z.enum(['blindside-kappa', 'pitch-control-schematic']).optional(),
     /** Team entries are written with "we" (e.g. the AWS entry). Personal work keeps "I". */
     teamEntry: z.boolean().default(false),
     /** Short result line for competition entries, e.g. "Submitted entry, result pending". Never a placement unless published. */

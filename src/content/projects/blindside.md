@@ -1,19 +1,25 @@
 ---
 title: BLINDSIDE
-order: 2
-kicker: Research · Tracking and body pose
-question: Can movement tell us where a player is looking?
-teaser: Across 1,875 on-ball engagements in two matches, the movement proxy called 45.5% of pressures blind-side. Head pose called 20.5%. The two only agree when the carrier runs. A preregistered test found no detectable gain from pose for predicting possession loss.
+order: 1
+kicker: Pressing research
+question: Can the direction a player runs tell us which presses come from the blind side?
+teaser: A press is often called blind-side when it arrives from behind the carrier’s direction of travel. Checked against body pose in 1,875 presses, that label applies more than twice as often as head orientation suggests.
+subtitle: Movement direction and head orientation in pressing
+tags: [Tracking data, Body pose, Python]
+keyFindings:
+  - { value: 45.5% vs 20.5%, text: 'of presses count as blind-side by movement direction and by head orientation.' }
+  - { value: 0.09 to 0.58, text: 'agreement (kappa) between the two labels, from carriers below 2 m/s to carriers above 6 m/s.' }
+  - { value: No gain, text: 'from head orientation when predicting possession loss, in a test fixed in advance. With 217 losses, a moderate effect cannot be ruled out.' }
+related: [body-intelligence, pitch-control]
 category: [tracking, video]
 status: Competition entry
 draft: false
-teaserFigure: blindside-kappa
 result: Submitted to the SkillCorner X PySport Analytics Cup 2.0. Result pending.
 audience: Research leads and data scientists who label pressing from tracking data.
-contribution: Sole author of the entry, from the question and the preregistration to the orientation model with error propagation, the analysis, the Python package and the video.
-finding: The XY proxy calls 45.5% of 1,875 pressures blind-side, head pose 20.5%. The two agree only when the carrier runs, with kappa 0.09 below 2 m/s and 0.58 above 6 m/s. A preregistered test found no detectable gain from pose for predicting possession loss.
-action: Do not count blind-side pressures from XY alone when the carrier moves slower than 2 m/s, about a third of engagements. Check those clips on video before tagging them automatically.
-actionLabel: For the research lead
+contribution: Sole author of the question, preregistration, orientation model, analysis, Python package and video.
+finding: Movement direction flags more than twice as many blind-side presses as head orientation does. The two labels agree when the carrier runs and drift apart when the carrier is slow.
+action: Treat blind-side labels from tracking data with care when the carrier moves slower than 2 m/s, about a third of presses. Check those clips on video before counting them.
+actionLabel: For the analyst
 baseline: The XY proxy that analysts use without pose, which counts a presser as blind-side when arriving more than 100° off the carrier’s direction of travel. For the outcome test, an XY-only model trained on 18 matches without pose.
 dataRights: SkillCorner open data, with broadcast tracking and body pose for two matches, published openly by SkillCorner and pinned by checksum. No proprietary data.
 validation:
@@ -45,24 +51,20 @@ links:
   - { label: Video, href: 'https://youtu.be/gsqtVK8diJw', kind: video }
 ---
 
-## Two labels for the same press
+## Why the two labels differ
 
-Pressing a ball carrier from outside their field of view is a coaching staple. Tracking data has positions but no body orientation, so analysts use a proxy: the presser comes from behind the carrier’s direction of travel. SkillCorner’s open data adds broadcast body pose for two matches, 29 joints at 25 frames a second, which lets me check whom the proxy labels.
+Tracking data usually holds positions but no body orientation. Analysts therefore use the direction of travel as a stand-in for where a player faces. SkillCorner’s open data adds body pose for two matches, 29 joints at 25 frames a second, which makes it possible to check that stand-in.
 
-The proxy calls 45.5% of 1,875 engagements blind-side. Head pose calls 20.5%, torso pose 23.2%. The proxy flags more than twice as many.
+A running player mostly faces the direction of the run. Above 6 m/s, the hips point within 90° of it in 99.7% of poses. A player who jogs or backs away can face the presser while moving away from them. The first sequence above shows exactly that, and it is one of the clearest cases in the data, not a typical one.
 
-## When the proxy is good enough
+Torso orientation gives a similar share to the head, 23.2%. Across all speeds, kappa between movement and head labels is 0.28 (95% interval 0.24 to 0.31).
 
-The disagreement depends on speed. A carrier who runs usually faces the direction of the run: above 6 m/s the hips point within 90° of the direction of travel in 99.7% of poses. A carrier who jogs or backs away can face the presser while moving away. That is where the proxy fails, and it is a third of all engagements.
+## The test on possession loss
 
-Agreement by speed band is in the chart. Overall kappa is 0.28 (95% interval 0.24 to 0.31).
+Before joining any outcome to the pose data, I wrote down one question: does head orientation help predict whether the pressed team loses the ball, beyond what positions already tell us?
 
-## The preregistered test
+It did not, measurably. Adding pose changed the out-of-sample log loss by −0.0002, and ten robustness checks gave the same answer. The sample limits what this means. With 217 possession losses the effect could be slightly negative or clearly positive. Detecting an odds ratio of 1.25, a planning assumption, with 80% power would take about 700 losses, or roughly seven matches.
 
-Before any outcome was set against pose, I fixed the question in writing. Does pose explain whether the pressed team loses the ball, beyond what XY tracking already explains? The answer is no detectable increment. Adding the pose features changed the out-of-sample log loss by −0.0002, and ten robustness checks agreed.
+## Using it
 
-That is a null result, not evidence of no effect. With 217 possession losses, the effect of the blind-side probability could lie anywhere from a slight decrease to a clear increase in the odds of losing the ball. For an odds ratio of 1.25, an assumption for planning rather than a finding, about 700 losses would give 80% power. That is roughly seven matches. The design reruns unchanged once more pose matches are published.
-
-## What I would do with it
-
-Use XY labels for fast carriers and send slow-carrier presses to video before they enter any blind-side count. The package encodes that rule for matches without pose (`classify_xy_reliability`), and it installs on its own for anyone who wants to reuse the orientation model with its error bounds.
+The Python package includes a rule that marks movement-based labels as reliable or not by carrier speed (`classify_xy_reliability`). The orientation model, with its error bounds, can be installed on its own.

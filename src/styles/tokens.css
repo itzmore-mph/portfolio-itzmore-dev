@@ -1,50 +1,51 @@
-/* Design tokens · direction H "Paper and Pitch".
-   Rule: paper carries the argument, pitch plates carry the evidence.
-   Lime appears only on plates (selected player or value). Orange appears only on paper (indexes, focus). */
+/* Design tokens. Football visualisations sit on forest and pitch green, reading sits on off-white.
+   Lime marks the player, value or control that matters, always next to or under forest green. */
 :root {
-  /* Type */
-  --font-question: 'Source Serif 4', Georgia, 'Times New Roman', serif;
-  --font-fact: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-label: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  /* Type: Geist for headlines and text, IBM Plex Mono (as in the wordmark) for measured values and units */
+  --font-sans: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
-  --step--1: 0.8125rem;   /* 13px labels, captions */
-  --step-0: 1.0625rem;    /* 17px body */
-  --step-1: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);  /* lede */
-  --step-2: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);     /* teaser question */
-  --step-3: clamp(1.625rem, 1.3rem + 1.6vw, 2.5rem);      /* section, case question */
-  --step-4: clamp(1.875rem, 1.4rem + 2.4vw, 3rem);        /* feature heading */
-  --step-5: clamp(2.125rem, 1.3rem + 4.2vw, 4.5rem);      /* hero */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: clamp(1.125rem, 1.06rem + 0.3vw, 1.3125rem);
+  --text-xl: clamp(1.375rem, 1.25rem + 0.55vw, 1.75rem);
+  --text-2xl: clamp(1.75rem, 1.45rem + 1.3vw, 2.625rem);
+  --text-3xl: clamp(2.125rem, 1.6rem + 2.3vw, 3.625rem);
+  --text-hero: clamp(2.75rem, 1.55rem + 4.3vw, 5.25rem);
 
-  /* Paper */
-  --paper: #f6f5ee;
-  --ink: #102e28;
-  --ink-muted: #4f625b;
-  --rule: #b9c4bf;
-  --index: #a8441c;
-  --focus: #e8632b;
+  /* Palette */
+  --forest: #0b1915;
+  --pitch: #15352b;
+  --lime: #d5fa68;
+  --off-white: #f7f8f5;
+  --charcoal: #151b18;
 
-  /* Plate */
-  --plate: #103a31;
-  --plate-deep: #0a2822;
-  --plate-ink: #f3f1e6;
-  --plate-muted: #a9c2b8;
-  --plate-rule: #3c6559;
-  --select: #cefb79;
-  --select-ink: #102e28;
-  --track: #24504a;
-  --median: #c9d6cf;
-  --warm: #ffab81;
+  /* Data colours, one set per ground. Checked for colour vision deficiency; every use also has a label or shape. */
+  --data-focus: #1a5c41;
+  --data-compare: #2f6fd6;
+  --data-alert: #b8480f;
+  --pitch-line: #a9b9b0;
 
-  /* Pitch encoding: attackers circles, defenders squares */
-  --pitch-line: #7fa597;
-  --attacker: var(--select);
-  --defender: var(--paper);
-  --mask: #061c18;
+  /* Roles. A `.dark` section swaps them, so every component works on both grounds. */
+  --bg: var(--off-white);
+  --surface: #ffffff;
+  --fg: var(--charcoal);
+  --muted: #55635c;
+  --line: #d3dad5;
+  --accent: #1a5c41;
+  --accent-ink: #ffffff;
+  --mark: var(--accent);
+  --track: rgb(21 27 24 / 0.07);
+  --mark-quiet: #b4beb8;
+  --focus-ring: #1a5c41;
 
   /* Layout */
-  --max: 1140px;
-  --prose: 68ch;
-  --gutter: 24px;
+  --max: 1360px;
+  --prose: 66ch;
+  --gutter: clamp(20px, 4vw, 56px);
+  --gap: clamp(20px, 2.4vw, 36px);
+  --header: 64px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -52,9 +53,35 @@
   --space-5: 24px;
   --space-6: 32px;
   --space-7: 48px;
-  --space-8: 64px;
-  --space-9: 96px;
+  --space-8: 72px;
+  --space-9: clamp(72px, 9vw, 136px);
+
+  /* Shape: one radius per level, so nested corners stay concentric */
+  --radius-xl: clamp(26px, 3vw, 44px);
+  --radius-lg: clamp(20px, 2vw, 28px);
+  --radius: 14px;
+  --radius-pill: 999px;
 
   --target: 44px;
-  --ease: 150ms ease;
+  --ease: 180ms ease;
+  --glide: 700ms cubic-bezier(0.22, 0.8, 0.2, 1);
 }
+
+.dark {
+  --bg: var(--forest);
+  --surface: #11261f;
+  --fg: var(--off-white);
+  --muted: #a3b4ab;
+  --line: #29443a;
+  --accent: var(--lime);
+  --accent-ink: var(--forest);
+  --mark: var(--lime);
+  --track: rgb(247 248 245 / 0.09);
+  --mark-quiet: #6f877c;
+  --focus-ring: var(--lime);
+  --data-focus: var(--lime);
+  --data-compare: #8db9ff;
+  --data-alert: #ff9e6d;
+  --pitch-line: #37594c;
+}
+.dark.on-pitch { --bg: var(--pitch); --surface: #1b4034; --line: #345a4c; --muted: #b0c1b8; --pitch-line: #4b7464; }

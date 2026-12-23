@@ -1,0 +1,53 @@
+---
+/** Short introduction. The portrait fades into the panel, and the corners of the itzmore.dev mark frame the head. */
+import { Picture } from 'astro:assets';
+import CvLink from './CvLink.astro';
+import { portraitWide } from '../data/photos';
+---
+<section class="about" id="about" aria-labelledby="about-h">
+  <div class="wrap">
+    <div class="panel sheet dark rise">
+      <div class="photo">
+        <Picture src={portraitWide.image} alt={portraitWide.alt} formats={['avif', 'webp']} widths={[480, 800, 1200, 1583]} sizes="(max-width: 999px) 100vw, 900px" loading="lazy" decoding="async" />
+      </div>
+      <svg class="frame" viewBox="0 0 100 122" aria-hidden="true" focusable="false"><path d="M0 16V0H16M84 0H100V16M100 106V122H84M16 122H0V106" /></svg>
+      <div class="text">
+        <h2 id="about-h" class="h-section">Hi, I’m Moritz.</h2>
+        <p class="lede">I’m a data analyst and Football Data Scientist based in Vienna.</p>
+        <p>I learned how football data is captured inside stadiums, where I operated VAR systems for Hawk-Eye at UEFA and Austrian Bundesliga matches. I have also worked in analytics at Sportradar, Red Bull Media House and Publicis Media, and I completed an MSc in AI Applied to Sports.</p>
+        <ul role="list" class="creds" id="skills">
+          <li><strong>AWS World Sports Innovation Cup 2026</strong><span>Finalist</span></li>
+          <li><strong>MSc AI Applied to Sports</strong><span>Final grade 10/10</span></li>
+          <li><strong>Hawk-Eye Innovations</strong><span>Former Football Systems Operator</span></li>
+        </ul>
+        <p class="links" id="experience"><a class="go" href="/about/">More about me</a><a class="go" href="/experience/">Experience</a><CvLink variant="plain" /></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about { padding: 0 0 var(--space-9); }
+  .panel { position: relative; overflow: hidden; padding: 0; border-radius: var(--radius-xl); }
+  .photo { position: relative; }
+  .photo :global(img) { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; object-position: 17% 0; }
+  .photo { -webkit-mask: linear-gradient(#000 62%, transparent 99%); mask: linear-gradient(#000 62%, transparent 99%); }
+  .frame { position: absolute; left: 29%; top: 5vw; width: 42%; overflow: visible; }
+  .frame path { fill: none; stroke: var(--lime); stroke-width: 3; vector-effect: non-scaling-stroke; }
+  .text { position: relative; padding: 0 clamp(20px, 4vw, 72px) var(--space-6); }
+  .lede { font-size: var(--text-xl); font-weight: 500; letter-spacing: -0.02em; line-height: 1.3; margin: var(--space-4) 0 var(--space-5); }
+  .text > p { max-width: 56ch; }
+  .creds { border-top: 1px solid var(--line); margin: var(--space-5) 0 var(--space-3); }
+  .creds li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-5); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+  .creds strong { font-weight: 600; }
+  .creds span { color: var(--muted); }
+  @media (min-width: 1000px) {
+    .panel { display: flex; align-items: center; }
+    .photo { position: absolute; inset: 0 0 0 auto; width: 58%; -webkit-mask: linear-gradient(90deg, transparent 2%, #000 40%); mask: linear-gradient(90deg, transparent 2%, #000 40%); }
+    .photo :global(img) { height: 100%; aspect-ratio: auto; object-position: 12% 0; }
+    /* Panel and photo have a fixed height here, so the frame can sit on the head in fixed units. */
+    .panel { height: 680px; }
+    .frame { left: calc(42% + (58% - 1003px) * 0.12 + 262px); top: 30px; width: 290px; }
+    .text { width: 47%; padding: 0 0 0 clamp(32px, 4.5vw, 72px); }
+  }
+</style>

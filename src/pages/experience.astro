@@ -4,28 +4,27 @@ import CvLink from '../components/CvLink.astro';
 import { roles, kindLabel, periodLong, degrees, furtherTraining, languages } from '../data/experience';
 import { site } from '../data/site';
 ---
-<BaseLayout title={`Experience · ${site.name}`} description="Career chronology of Moritz Philipp Haaf: football analysis, stadium VAR operations, media data and advertising roles, and education.">
-  <header class="wrap head">
-    <p class="label">Experience</p>
-    <h1 class="section-title page-title">Stadium operations, media data and football analysis</h1>
-    <p class="intro prose">Each role carries its type, so advertising, operations, BI and football analysis stay distinct. Dates follow my CV.</p>
-    <p class="actions"><CvLink variant="secondary" /></p>
-  </header>
+<BaseLayout title={`Experience · ${site.name}, ${site.role}`} description="Roles and education of Moritz Philipp Haaf: football analysis, VAR operations, media analytics and an MSc in AI Applied to Sports.">
+  <header class="page-head dark"><div class="wrap">
+    <h1>Experience</h1>
+    <p class="lede">I have worked in media analytics, advertising data and VAR operations, and I now focus on football analysis.</p>
+    <p class="cv"><CvLink variant="secondary" /></p>
+  </div></header>
 
-  <section class="wrap" aria-labelledby="roles-h">
-    <h2 id="roles-h" class="sub-h">Roles</h2>
+  <section class="wrap work" aria-labelledby="roles-h">
+    <h2 id="roles-h">Roles</h2>
     <ol role="list" class="roles">
       {roles.map((r) => (
         <li class="role" id={r.id}>
-          <p class="label period">{periodLong(r)}</p>
+          <p class="period num">{periodLong(r)}</p>
           <div class="role-main">
             <h3 class="org">{r.org}</h3>
-            <p class="title">{r.role}{r.location && <span class="loc"> · {r.location}</span>}</p>
-            <p class={`kind is-${r.kind}`}>{kindLabel[r.kind]}</p>
+            <p class="title">{r.role}{r.location && <span class="loc"><span class="sep"> · </span>{r.location}</span>}</p>
+            <p class="kind">{kindLabel[r.kind]}</p>
           </div>
           <div class="role-body">
             <ul class="points">{r.points.map((p) => <li>{p}</li>)}</ul>
-            {r.link && <p class="link-row"><a href={r.link.href}>{r.link.label}</a></p>}
+            {r.link && <p class="more-link"><a class="go" href={r.link.href}>{r.link.label}</a></p>}
           </div>
         </li>
       ))}
@@ -33,18 +32,18 @@ import { site } from '../data/site';
   </section>
 
   <section class="wrap" id="education" aria-labelledby="edu-h">
-    <h2 id="edu-h" class="sub-h">Education</h2>
+    <h2 id="edu-h">Education</h2>
     <ol role="list" class="roles">
       {degrees.map((d) => (
         <li class="role">
-          <p class="label period">{d.period}</p>
+          <p class="period num">{d.period}</p>
           <div class="role-main">
             <h3 class="org">{d.degree}</h3>
             <p class="title">{d.school}</p>
           </div>
           <div class="role-body">
             <ul class="points">{d.notes.map((n) => <li>{n}</li>)}</ul>
-            {d.link && <p class="link-row"><a href={d.link.href}>{d.link.label}</a></p>}
+            {d.link && <p class="more-link"><a class="go" href={d.link.href}>{d.link.label}</a></p>}
           </div>
         </li>
       ))}
@@ -54,49 +53,47 @@ import { site } from '../data/site';
   <section class="wrap extra" aria-labelledby="more-h">
     <h2 id="more-h" class="visually-hidden">Recognition, training and languages</h2>
     <div>
-      <h3 class="label">Recognition</h3>
+      <h3>Recognition</h3>
       <ul class="plain">
-        <li><a href="/projects/body-intelligence/">Finalist, AWS World Sports Innovation Cup 2026</a>. Not a winner.</li>
+        <li><a href="/projects/body-intelligence/">Finalist, AWS World Sports Innovation Cup 2026</a></li>
         <li><a href="/projects/blindside/">Entry, SkillCorner X PySport Analytics Cup 2.0</a>. Result pending.</li>
       </ul>
     </div>
     <div>
-      <h3 class="label">Further training</h3>
+      <h3>Further training</h3>
       <ul class="plain">{furtherTraining.map((t) => <li>{t}</li>)}</ul>
     </div>
     <div>
-      <h3 class="label">Languages</h3>
-      <ul class="plain">{languages.map((l) => <li>{l.name} <span class="tnum lvl">{l.level}</span></li>)}</ul>
+      <h3>Languages</h3>
+      <ul class="plain">{languages.map((l) => <li>{l.name} <span class="lvl">{l.level}</span></li>)}</ul>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .head { padding: var(--space-8) 0 var(--space-6); }
-  .page-title { font-size: var(--step-4); margin: var(--space-3) 0 var(--space-4); }
-  .intro { font-size: var(--step-1); margin-bottom: var(--space-5); }
-  .sub-h { font: 400 var(--step-3) / 1.1 var(--font-question); letter-spacing: -0.02em; margin: var(--space-6) 0 var(--space-4); }
-  .roles { border-top: 2px solid var(--ink); }
-  .role { display: grid; grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--space-5); padding: var(--space-5) 0; border-bottom: 1px solid var(--rule); align-items: start; scroll-margin-top: var(--space-5); }
-  .period { color: var(--ink-muted); padding-top: 4px; }
-  .org { font: 400 1.375rem / 1.25 var(--font-question); }
-  .title { font-weight: 600; margin-top: 2px; }
-  .loc { font-weight: 400; color: var(--ink-muted); }
-  .kind { display: inline-block; margin-top: var(--space-2); font: 0.6875rem / 1.6 var(--font-label); letter-spacing: 0.06em; text-transform: uppercase; border: 1px solid currentColor; padding: 0 6px; }
-  .kind.is-football { color: var(--index); }
-  .kind.is-operations { color: var(--ink); border-style: dashed; }
-  .kind.is-bi, .kind.is-advertising, .kind.is-product { color: var(--ink-muted); }
-  .points { padding-left: 1.1em; font-size: 0.9375rem; }
+  .cv { margin-top: var(--space-6); }
+  .work { padding-top: var(--space-8); }
+  h2 { font-size: var(--text-2xl); margin-bottom: var(--space-4); }
+  #education { padding-top: var(--space-8); }
+  .roles { border-top: 1px solid var(--line); }
+  .role { display: grid; gap: var(--space-2) var(--gap); padding: var(--space-5) 0; border-bottom: 1px solid var(--line); }
+  .role:target { background: #e6eee6; box-shadow: 0 0 0 var(--space-4) #e6eee6; border-radius: 4px; }
+  .period { font-size: var(--text-sm); color: var(--muted); padding-top: 4px; }
+  .org { font-size: var(--text-xl); }
+  .title { font-weight: 550; margin-top: var(--space-1); }
+  .loc { font-weight: 400; color: var(--muted); }
+  @media (max-width: 40rem) { .loc { display: block; } .loc .sep { display: none; } }
+  .kind { font-size: var(--text-sm); color: var(--muted); }
+  .points { padding-left: 1.1em; }
   .points li { margin-bottom: var(--space-1); }
-  .role-body .link-row { margin-top: var(--space-1); }
-  .extra { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-6); padding: var(--space-7) 0 var(--space-8); }
-  .extra h3 { margin-bottom: var(--space-2); border-top: 1px solid var(--ink); padding-top: var(--space-3); }
-  .plain { list-style: none; padding: 0; font-size: 0.9375rem; }
+  .extra { display: grid; gap: var(--space-6) var(--gap); padding: var(--space-8) 0 var(--space-9); }
+  .extra h3 { font-size: var(--text-lg); letter-spacing: -0.02em; margin-bottom: var(--space-3); }
+  .extra > div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-5); }
+  .plain { list-style: none; padding: 0; }
   .plain li { margin-bottom: var(--space-2); }
-  .lvl { color: var(--ink-muted); margin-left: 6px; }
-  @media (max-width: 780px) {
-    .head { padding: var(--space-6) 0 var(--space-5); }
-    .role { grid-template-columns: 1fr; gap: var(--space-2); }
-    .extra { grid-template-columns: 1fr; gap: var(--space-4); padding: var(--space-6) 0 var(--space-7); }
+  .lvl { color: var(--muted); margin-left: 6px; }
+  @media (min-width: 1000px) {
+    .role { grid-template-columns: 170px minmax(0, 1fr) minmax(0, 1.4fr); }
+    .extra { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 </style>

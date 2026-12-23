@@ -1,34 +1,34 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<link rel="stylesheet" href="../../src/styles/fonts.css">
+<!-- Social image, 1200 x 630. The scene is the still frame of the homepage figure (SkillCorner open data), copied from the build. -->
 <style>
-@font-face { font-family: 'Source Serif 4'; src: url('../../public/fonts/source-serif-4-normal-400-600-latin.woff2'); font-weight: 400 600; }
-@font-face { font-family: 'Source Serif 4'; font-style: italic; src: url('../../public/fonts/source-serif-4-italic-400-latin.woff2'); }
-@font-face { font-family: 'Source Sans 3'; src: url('../../public/fonts/source-sans-3-normal-400-700-latin.woff2'); font-weight: 400 700; }
-@font-face { font-family: 'IBM Plex Mono'; src: url('../../public/fonts/ibm-plex-mono-normal-400-latin.woff2'); }
+@font-face { font-family: 'Geist'; src: url('../../public/fonts/geist-normal-100-900-latin.woff2'); font-weight: 100 900; }
+@font-face { font-family: 'IBM Plex Mono'; src: url('../../public/fonts/ibm-plex-mono-normal-500-latin.woff2'); font-weight: 500; }
 * { margin: 0; box-sizing: border-box; }
-body { width: 1200px; height: 630px; background: #f6f5ee; color: #102e28; font-family: 'Source Sans 3'; display: grid; grid-template-columns: 1.25fr 1fr; overflow: hidden; }
-.left { padding: 72px 64px; display: flex; flex-direction: column; justify-content: space-between; }
-.brand { display: flex; align-items: center; font-weight: 700; font-size: 28px; letter-spacing: -0.5px; }
-.mark { width: 30px; height: 30px; margin-right: 16px; fill: #102e28; }
-h1 { font: italic 400 64px/1.05 'Source Serif 4'; letter-spacing: -1.5px; }
-.kicker { font: 18px 'IBM Plex Mono'; letter-spacing: 2px; text-transform: uppercase; }
-.right { background: #103a31; display: flex; align-items: center; justify-content: center; padding: 40px; }
-svg { width: 100%; }
+body { position: relative; width: 1200px; height: 630px; background: #0b1915; color: #f7f8f5; font-family: 'Geist'; overflow: hidden; }
+.brand { position: absolute; left: 64px; top: 56px; display: flex; align-items: center; gap: 16px; font: 500 26px 'IBM Plex Mono'; letter-spacing: -0.8px; }
+.brand svg { width: 32px; height: 32px; fill: #d5fa68; }
+.text { position: absolute; left: 64px; bottom: 60px; }
+h1 { font-size: 92px; font-weight: 600; line-height: 0.95; letter-spacing: -5px; }
+p { font-size: 27px; color: #a3b4ab; margin-top: 28px; }
+.scene { position: absolute; right: 0; top: 0; width: 560px; height: 630px; }
+.pitch { fill: none; stroke: #37594c; stroke-width: 1.2; }
+.field-head { fill: #d5fa68; fill-opacity: 0.2; }
+.field-move { fill: none; stroke: #8db9ff; stroke-width: 1.3; stroke-dasharray: 5 4; }
+.arrow-head, .arrow-move { fill: none; stroke: #d5fa68; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.arrow-move { stroke: #8db9ff; }
+.trail { fill: none; stroke: #f7f8f5; stroke-opacity: 0.45; stroke-width: 1.4; }
+.sight { stroke: #f7f8f5; stroke-dasharray: 1 3; stroke-linecap: round; }
+.with-ball { fill: #8fa299; }
+.pressing { fill: #0b1915; stroke: #8fa299; stroke-width: 1.8; }
+.carrier { fill: #d5fa68; stroke: #0b1915; stroke-width: 1.4; }
+.presser { fill: #0b1915; stroke: #f7f8f5; stroke-width: 2.6; }
+.lock { fill: none; stroke: #f7f8f5; stroke-width: 1.5; }
+.ball { fill: #fff; }
+.scene text { display: none; }
 </style></head>
 <body>
-  <div class="left">
-    <div class="brand"><svg class="mark" viewBox="6 6 20 20"><path d="M6 14V6H14V8.5H8.5V14ZM26 18V26H18V23.5H23.5V18Z"/><circle cx="16" cy="16" r="2.7"/></svg>Moritz Philipp Haaf</div>
-    <h1>From the camera to the decision.</h1>
-    <p class="kicker">Football Data Scientist · Vienna</p>
-  </div>
-  <div class="right">
-    <svg viewBox="0 0 360 200" aria-hidden="true">
-      <path d="M22 208V16H338V208M50 16V142H310V16M119 16V62H241V16M154 16V6H206V16M140 142Q180 178 220 142M322 16Q322 32 338 32" fill="none" stroke="#7fa597" stroke-width="1.3"/>
-      <g fill="#f6f5ee"><rect x="175" y="25" width="10" height="10"/><rect x="134" y="51" width="10" height="10"/><rect x="206" y="63" width="10" height="10"/><rect x="240" y="89" width="10" height="10"/><rect x="161" y="100" width="10" height="10"/></g>
-      <g fill="#cefb79"><circle cx="120" cy="76" r="6"/><circle cx="188" cy="94" r="6"/><circle cx="274" cy="124" r="6"/><circle cx="328" cy="26" r="6"/></g>
-      <circle cx="218" cy="45" r="29" fill="#ffab81" fill-opacity=".14" stroke="#ffab81" stroke-width="2"/>
-      <path d="M270 114Q261 72 224 48M236 49L224 48L227 60" fill="none" stroke="#ffab81" stroke-width="3" stroke-dasharray="5 4"/>
-    </svg>
-  </div>
+  <svg class="scene" viewBox="125 -345 250 315" preserveAspectRatio="xMidYMid slice"><path class="pitch" d="M-525 -340H525V340H-525ZM0 -340V340M91.5 0A91.5 91.5 0 1 1 -91.5 0A91.5 91.5 0 1 1 91.5 0M525 -201.6H360V201.6H525M525 -91.6H470V91.6H525M-525 -201.6H-360V201.6H-525M-525 -91.6H-470V91.6H-525M360 -73.1A91.5 91.5 0 0 0 360 73.1M-360 -73.1A91.5 91.5 0 0 1 -360 73.1M525 -36.6H545V36.6H525M-525 -36.6H-545V36.6H-525"></path><g data-carrier transform="translate(230.0 -158.2)"><g data-head transform="rotate(-58.9)"><path class="field-head" d="M0 0L-16.0 -90.6A92 92 0 1 1 -16.0 90.6Z"></path><path class="arrow-head" d="M0 0H37M30 -5L38 0L30 5"></path></g><g data-move transform="rotate(128.4)"><path class="field-move" d="M0 0L-13.5 -76.8A78 78 0 1 1 -13.5 76.8Z"></path><path class="arrow-move" d="M0 0H37M30 -5L38 0L30 5"></path></g></g><path class="trail" data-trail="0" d="M238.6 -188.7L238.4 -187.2L238.2 -185.4L237.9 -183.4L237.6 -181.2L237.3 -178.8L236.9 -176.2L236.5 -173.6L236.1 -171.0L235.6 -168.5L235.1 -166.2L234.6 -164.0L233.9 -162.2L233.2 -160.6L232.3 -159.5L231.2 -158.7L230.0 -158.2L230.0 -158.2"></path><path class="trail" data-trail="1" d="M265.1 -262.6L265.3 -260.3L265.5 -257.7L265.6 -254.9L265.7 -251.8L265.6 -248.5L265.5 -245.1L265.3 -241.6L265.0 -238.0L264.6 -234.3L264.2 -230.5L263.8 -226.7L263.4 -222.8L262.9 -219.0L262.6 -215.2L262.2 -211.5L261.9 -207.9L261.9 -207.9"></path><path class="sight" data-sight d="M230 -158.2L261.90000000000003 -207.89999999999998"></path><circle class="pressing" data-p="2" r="5" transform="translate(183.3 -222.8)"></circle><circle class="pressing" data-p="3" r="5" transform="translate(289.8 -310.0)"></circle><circle class="with-ball" data-p="4" r="5" transform="translate(100.8 -129.0)"></circle><circle class="pressing" data-p="5" r="5" transform="translate(327.1 -242.9)"></circle><circle class="with-ball" data-p="6" r="5" transform="translate(373.8 -258.8)"></circle><circle class="pressing" data-p="7" r="5" transform="translate(354.4 40.8)"></circle><circle class="with-ball" data-p="8" r="5" transform="translate(295.0 164.0)"></circle><circle class="pressing" data-p="9" r="5" transform="translate(258.7 -161.6)"></circle><circle class="pressing" data-p="10" r="5" transform="translate(363.1 -152.7)"></circle><circle class="pressing" data-p="11" r="5" transform="translate(375.5 -222.0)"></circle><circle class="pressing" data-p="12" r="5" transform="translate(283.2 -77.2)"></circle><circle class="with-ball" data-p="13" r="5" transform="translate(195.1 -270.1)"></circle><circle class="with-ball" data-p="14" r="5" transform="translate(332.3 -136.3)"></circle><circle class="with-ball" data-p="15" r="5" transform="translate(245.9 4.8)"></circle><circle class="with-ball" data-p="16" r="5" transform="translate(-239.9 -65.3)"></circle><circle class="with-ball" data-p="17" r="5" transform="translate(112.7 -277.4)"></circle><circle class="pressing" data-p="18" r="5" transform="translate(487.2 -10.6)"></circle><circle class="with-ball" data-p="19" r="5" transform="translate(287.1 -212.1)"></circle><circle class="with-ball" data-p="20" r="5" transform="translate(264.4 -327.2)"></circle><circle class="pressing" data-p="21" r="5" transform="translate(364.6 -74.5)"></circle><g data-p="1" transform="translate(261.9 -207.9)"><circle class="presser" r="5.6"></circle><path class="lock" d="M-12 -6V-12H-6M6 -12H12V-6M12 6V12H6M-6 12H-12V6"></path><text x="17" y="-9" text-anchor="start">Presser</text></g><g data-p="0" transform="translate(230.0 -158.2)"><circle class="carrier" r="6.6"></circle><text x="13" y="19">Carrier</text></g><circle class="ball" data-ball r="2.8" transform="translate(247.8 -330.8)"></circle></svg>
+  <div class="brand"><svg viewBox="6 6 20 20"><path d="M6 14V6H14V8.5H8.5V14ZM26 18V26H18V23.5H23.5V18Z"/><circle cx="16" cy="16" r="2.7"/></svg>itzmore.dev</div>
+  <div class="text"><h1>Football<br>Data Scientist</h1><p>Moritz Philipp Haaf · Vienna, Austria</p></div>
 </body></html>

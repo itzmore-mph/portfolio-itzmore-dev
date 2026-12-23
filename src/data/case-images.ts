@@ -18,9 +18,8 @@ export interface CaseImage {
   /** Where the image leads, e.g. the full report. */
   href?: string;
   hrefLabel?: string;
-  /** Data credit shown with the image. `statsbomb: true` adds the logo (StatsBomb User Agreement, clause 1.4). */
+  /** Data credit shown with the image. The StatsBomb logo stands once per page, at the main figure. */
   credit: string;
-  statsbomb?: boolean;
   fictional?: boolean;
   source: ChartSource;
 }
@@ -38,7 +37,6 @@ export const caseImages: Record<string, CaseImage> = {
     href: `https://github.com/itzmore-mph/laimer-pressing-analysis/blob/${laimerCommit}/report/report.pdf`,
     hrefLabel: 'Open the full report (PDF)',
     credit: 'Data: Hudl StatsBomb Open Data, UEFA EURO 2024.',
-    statsbomb: true,
     source: {
       label: 'report/report.pdf, page 1',
       url: `https://github.com/itzmore-mph/laimer-pressing-analysis/blob/${laimerCommit}/report/report.pdf`,
@@ -63,7 +61,8 @@ export const caseImages: Record<string, CaseImage> = {
   blindside: {
     image: blindsideCaseStudy,
     alt: 'Two pressing engagements seen from above. A: a slow carrier at 1.5 m/s. The movement proxy calls the press blind-side, 174 degrees off the direction of travel, while head pose shows the presser in view. B: a running carrier at 4.6 m/s. Both labels call the press blind-side.',
-    title: 'One press, two labels',
+    title: 'The original figure from the study',
+    caption: 'Both sequences above as published, with every player and the error range of the head direction.',
     credit: 'Data: SkillCorner open data, A-League.',
     source: {
       label: 'docs/figures/tactical_case_study.png',

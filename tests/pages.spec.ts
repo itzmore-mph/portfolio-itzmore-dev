@@ -3,45 +3,70 @@ import { roles, degrees } from '../src/data/experience';
 import { writing } from '../src/data/writing';
 
 const nav = [
-  ['Projects', '/projects/'],
-  ['Experience', '/experience/'],
-  ['Writing', '/writing/'],
+  ['Work', '/projects/'],
   ['About', '/about/'],
+  ['Writing', '/writing/'],
+  ['Contact', '#contact'],
 ] as const;
 
-test.describe('final navigation', () => {
-  test('main navigation uses final routes only', async ({ page }) => {
+test.describe('navigation', () => {
+  test('main navigation has the four sections and the CV', async ({ page }) => {
     await page.goto('/');
     const links = page.locator('nav[aria-label="Main"] a');
-    await expect(links).toHaveCount(nav.length);
-    for (const [i, [label, href]] of nav.entries()) {
-      await expect(links.nth(i)).toHaveText(label);
-      await expect(links.nth(i)).toHaveAttribute('href', href);
-    }
-    // No interim homepage anchors remain in the main navigation.
-    await expect(page.locator('nav[aria-label="Main"] a[href^="#"], nav[aria-label="Main"] a[href^="/#"]')).toHaveCount(0);
+    await expect(links).toHaveText([...nav.map(([label]) => label), 'Download CV']);
+    for (const [i, [, href]] of nav.entries()) await expect(links.nth(i)).toHaveAttribute('href', href);
   });
 
-  for (const [label, href] of nav) {
+  for (const [label, href] of nav.filter(([, href]) => href.startsWith('/'))) {
     test(`${label} is marked as the current page on ${href}`, async ({ page }) => {
       await page.goto(href);
       const current = page.locator('nav[aria-label="Main"] a[aria-current]');
-      await expect(current).toHaveCount(1);
       await expect(current).toHaveText(label);
       await expect(current).toHaveAttribute('aria-current', 'page');
     });
   }
 
-  test('a case page marks Projects as the current section, not the page', async ({ page }) => {
-    await page.goto('/projects/laimer/');
-    const current = page.locator('nav[aria-label="Main"] a[aria-current]');
-    await expect(current).toHaveText('Projects');
-    await expect(current).toHaveAttribute('aria-current', 'true');
-  });
+  for (const [path, label] of [['/projects/laimer/', 'Work'], ['/experience/', 'About']] as const) {
+    test(`${path} marks ${label} as the current section, not the page`, async ({ page }) => {
+      await page.goto(path);
+      const current = page.locator('nav[aria-label="Main"] a[aria-current]');
+      await expect(current).toHaveText(label);
+      await expect(current).toHaveAttribute('aria-current', 'true');
+    });
+  }
 
   test('the homepage marks no navigation item as current', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('nav[aria-label="Main"] a[aria-current]')).toHaveCount(0);
+  });
+
+  test('the mobile menu opens by keyboard, closes with Escape and after following a link', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/projects/');
+    const summary = page.locator('header summary');
+    const menu = page.locator('nav[aria-label="Menu"]');
+    await expect(menu).toBeHidden();
+    await summary.focus();
+    await page.keyboard.press('Enter');
+    await expect(menu.locator('a')).toHaveText([...nav.map(([label]) => label), 'Download CV']);
+    await expect(menu).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+    await expect(summary).toBeFocused();
+    await summary.click();
+    await menu.getByText('Contact').click();
+    await expect(menu).toBeHidden();
+    await expect(page.locator('#contact')).toBeInViewport();
+  });
+});
+
+test.describe('mobile menu without JavaScript', () => {
+  test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  test('opens and links to every section', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('header summary').click();
+    await expect(page.locator('nav[aria-label="Menu"] a')).toHaveCount(5);
+    await expect(page.locator('nav[aria-label="Menu"]')).toBeVisible();
   });
 });
 
@@ -53,14 +78,13 @@ test.describe('experience', () => {
     for (const [i, r] of roles.entries()) await expect(items.nth(i)).toHaveAttribute('id', r.id);
   });
 
-  test('the Hawk-Eye entry links to the diagram, and the diagram to the pitch control case', async ({ page }) => {
+  test('the Hawk-Eye entry links to the camera coverage diagram in the OpticalPitch case', async ({ page }) => {
     await page.goto('/experience/');
     const hawk = page.locator('#hawk-eye');
     await expect(hawk).toContainText('Hawk-Eye');
-    await expect(hawk.locator('a[href="/#camera-to-decision"]')).toHaveCount(1);
-    await hawk.locator('a[href="/#camera-to-decision"]').click();
+    await expect(hawk.locator('a[href="/projects/opticalpitch/#camera-to-decision"]')).toHaveCount(1);
+    await hawk.locator('a[href="/projects/opticalpitch/#camera-to-decision"]').click();
     await expect(page.locator('#camera-to-decision')).toBeInViewport();
-    await expect(page.locator('#about a[href="/projects/pitch-control/"]')).toHaveCount(1);
   });
 
   test('the Hawk-Eye credit stays text only', async ({ page }) => {

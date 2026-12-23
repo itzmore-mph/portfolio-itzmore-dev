@@ -1,79 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
-import FeaturedAchievement from '../components/FeaturedAchievement.astro';
-import ProjectIndex from '../components/ProjectIndex.astro';
-import CameraToDecision from '../components/CameraToDecision.astro';
-import { roles, education, periodShort } from '../data/experience';
-import { writing } from '../data/writing';
+import SelectedWork from '../components/SelectedWork.astro';
+import AboutIntro from '../components/AboutIntro.astro';
+import WritingList from '../components/WritingList.astro';
 import { site } from '../data/site';
-
 ---
 <BaseLayout title={`${site.name} · ${site.role}, Vienna`} description={site.description}>
   <Hero />
-  <FeaturedAchievement />
-  <ProjectIndex />
-
-  <section class="story" id="about" aria-labelledby="story-h">
-    <div class="wrap">
-      <p class="label"><span class="idx">02</span>Background · Vienna</p>
-      <h2 id="story-h" class="story-title">From the camera to the decision.</h2>
-      <p class="bio prose">I started on the capture side. As a freelance Football Systems Operator for Hawk-Eye, I ran VAR systems at UEFA and Austrian Bundesliga matches. Today I am a Senior Data Analyst at Publicis Media Austria, and I build football analysis on video, tracking and event data. The corner below is my own illustration of why that order matters.</p>
-      <CameraToDecision caseHref="/projects/pitch-control/" caseLabel="Read the pitch control case" />
-      <p class="link-row more-link"><a href="/about/">More about me</a></p>
-    </div>
-  </section>
-
-  <section class="experience" id="experience" aria-labelledby="exp-h">
-    <div class="wrap">
-      <p class="label"><span class="idx">03</span>Experience</p>
-      <h2 id="exp-h" class="section-title">Stadium operations, media data and football analysis</h2>
-      <ol role="list" class="timeline" id="skills">
-        {roles.filter((r) => r.highlight).map((r) => (
-          <li>
-            <span class="label period">{periodShort(r)}</span>
-            <span class="org">{r.org}</span>
-            <span>{r.role}</span>
-            <span class="type">{r.type}</span>
-          </li>
-        ))}
-      </ol>
-      <p class="edu"><span class="label">Education</span> {education}</p>
-      <p class="link-row more-link"><a href="/experience/">Full experience and education</a></p>
-    </div>
-  </section>
-
-  <section class="writing" id="writing" aria-labelledby="wr-h">
-    <div class="wrap">
-      <p class="label"><span class="idx">04</span>Writing</p>
-      <h2 id="wr-h" class="section-title">Writing</h2>
-      <ul role="list" class="writing-list">
-        {writing.map((w) => <li><a href={w.href}>{w.title} <span class="ext">{w.where} ↗</span></a></li>)}
-      </ul>
-      <p class="link-row more-link"><a href="/writing/">All writing with authorship</a></p>
-    </div>
-  </section>
+  <SelectedWork />
+  <AboutIntro />
+  <WritingList />
 </BaseLayout>
-
-<style>
-  .story, .experience, .writing { padding: var(--space-8) 0; border-top: 2px solid var(--ink); }
-  .experience, .writing { border-top-width: 1px; border-color: var(--rule); }
-  .story-title { font: 400 clamp(2.125rem, 1.4rem + 3.4vw, 4rem) / 1.05 var(--font-question); letter-spacing: -0.025em; margin: var(--space-3) 0 var(--space-4); }
-  .bio { font-size: 1.125rem; margin-bottom: var(--space-6); }
-  .section-title { margin: var(--space-3) 0 var(--space-5); }
-  .timeline { border-top: 1px solid var(--ink); }
-  .timeline li { display: grid; grid-template-columns: 130px 1.2fr 1.4fr 1fr; gap: var(--space-4); padding: 14px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
-  .period { color: var(--ink-muted); }
-  .org { font-weight: 700; }
-  .type { font-size: 0.875rem; color: var(--ink-muted); }
-  .edu { margin-top: var(--space-5); font-size: 0.9375rem; max-width: var(--prose); }
-  .edu .label { margin-right: var(--space-2); }
-  .more-link { margin-top: var(--space-4); }
-  .writing-list li { border-bottom: 1px solid var(--rule); }
-  .writing-list a { display: block; padding: 14px 0; font: 400 1.3125rem / 1.35 var(--font-question); text-decoration: none; }
-  .writing-list a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
-  @media (max-width: 780px) {
-    .story, .experience, .writing { padding: var(--space-7) 0; }
-    .timeline li { grid-template-columns: 1fr; gap: 2px; }
-  }
-</style>

@@ -1,0 +1,171 @@
+---
+/**
+ * One free kick through four stages of the pipeline, drawn on the real camera picture. All marks are the pipeline's
+ * own unsmoothed output. No person is shown: the picture is the median of the video, so everyone who moves is gone,
+ * and the players are flat outlines (see scripts/data/opticalpitch_stages.py).
+ */
+import { Image } from 'astro:assets';
+import ground from '../../assets/opticalpitch-camera.webp';
+import data from '../../data/viz/opticalpitch-stages.json';
+import { phase1Lines, phase1Sample } from '../../data/charts/opticalpitch-phase1';
+import PlayerControls from '../PlayerControls.astro';
+import { pitchLines, corners } from '../../lib/viz/pitch';
+import { mark, metres, path, pitchTransform, shape, stages, CANVAS, FOLLOW, type StageData } from '../../lib/viz/stages';
+
+const d = data as unknown as StageData;
+const still = 4;
+const value = (line: string) => phase1Lines.find((l) => l.line === line)!.measured;
+const players = d.teams.map((team, k) => ({ k, team, p: mark(d, k, still, 0) })).sort((a, b) => Number(a.k === FOLLOW) - Number(b.k === FOLLOW));
+---
+<figure class="op" data-op-stages data-stage="0">
+  <div class="steps" role="group" aria-label="Pipeline stage">
+    {stages.map((s, i) => <button type="button" class="step" data-step={i} data-says-text={s.says} data-value={value(s.line)} data-unit={s.unit} aria-pressed={i === 0 ? 'true' : 'false'}><span class="n num">{i + 1}</span>{s.name}</button>)}
+  </div>
+  <div class="stage">
+    <div class="canvas">
+      <Image class="camera" src={ground} alt="" widths={[800, 1100, 1428]} sizes="(min-width: 1000px) 60vw, 780px" loading="lazy" decoding="async" />
+      <svg viewBox={`0 0 ${CANVAS.w} ${CANVAS.h}`} role="img" aria-label="A free kick seen by the match camera. The players are outlines. The pipeline finds them, follows them, sorts them into teams and places them on the pitch.">
+        <g class="pitch" transform={pitchTransform}><path d={pitchLines} /></g>
+        {players.map(({ k, team, p }) => (
+          <g class={`player t-${team}`} data-k={k}>
+            <path class="trail" d={path(d, k, still, 0)} />
+            <g class="at" transform={p ? `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})` : undefined}>
+              <path class="shape" d={shape(d, k, still)} />
+              {p && <rect class="box" rx="2" x={-p.w / 2} y={-p.h} width={p.w} height={p.h} />}
+              {p && <text class="id num" y={-p.h - 6} text-anchor="middle">{k + 1}</text>}
+              {team === 'B' ? <rect class="dot" x="-8" y="-8" width="16" height="16" rx="3" /> : <circle class="dot" r="9" />}
+              {k === FOLLOW && <g class="fix"><path class="lock" d={corners(19, 8)} /><text class="metres num" y="-30" text-anchor="middle">{p && metres(p.metres)}</text></g>}
+            </g>
+          </g>
+        ))}
+      </svg>
+    </div>
+  </div>
+  <div class="read">
+    <p class="fig-value"><strong data-value-out>{value(stages[0]!.line)}</strong> <span><span data-unit-out>{stages[0]!.unit}</span> on {phase1Sample.clips} test clips</span></p>
+    <p class="says" data-says aria-live="polite">{stages[0]!.says}</p>
+  </div>
+  <PlayerControls duration={(d.frames.length - 1) / d.fps} still={still} label="Time in the free kick" />
+  <figcaption class="viz-note">Pipeline output for one free kick, unsmoothed. The values come from separate test clips. Video: <a href="https://github.com/AtomScott/SoccerTrack-v2">SoccerTrack v2</a>, Scott et al., <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Players are removed from the picture and shown as outlines.</figcaption>
+</figure>
+
+<script>
+  import { createPlayer } from '../../lib/viz/player';
+  import { mark, metres, path, shape, FOLLOW, type StageData } from '../../lib/viz/stages';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-op-stages]')) {
+    const start = async () => {
+      const d = (await import('../../data/viz/opticalpitch-stages.json')).default as unknown as StageData;
+      const steps = [...root.querySelectorAll<HTMLButtonElement>('[data-step]')];
+      const out = (name: string) => root.querySelector<HTMLElement>(`[data-${name}]`)!;
+      const label = root.querySelector('.metres')!;
+      const players = [...root.querySelectorAll<SVGElement>('[data-k]')].map((g) => ({
+        k: Number(g.dataset.k), g, at: g.querySelector('.at')!, trail: g.querySelector('.trail')!,
+        shape: g.querySelector('.shape')!, box: g.querySelector('.box')!, id: g.querySelector('.id')!,
+      }));
+      const last = steps.length - 1;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      let stage = 0;
+      let m = 0;
+      let t = 4;
+      let chosen = false;
+      let raf = 0;
+
+      const draw = () => {
+        for (const p of players) {
+          const s = mark(d, p.k, t, m);
+          p.g.setAttribute('visibility', s ? 'visible' : 'hidden');
+          if (!s) continue;
+          p.at.setAttribute('transform', `translate(${s.x.toFixed(1)} ${s.y.toFixed(1)})`);
+          if (m < 1) {
+            p.shape.setAttribute('d', shape(d, p.k, t));
+            p.box.setAttribute('x', (-s.w / 2).toFixed(1));
+            p.box.setAttribute('y', (-s.h).toFixed(1));
+            p.box.setAttribute('width', s.w.toFixed(1));
+            p.box.setAttribute('height', s.h.toFixed(1));
+            p.id.setAttribute('y', (-s.h - 6).toFixed(1));
+          }
+          if (stage > 0) p.trail.setAttribute('d', path(d, p.k, t, m));
+          if (p.k === FOLLOW) label.textContent = metres(s.metres);
+        }
+      };
+      const go = (next: number) => {
+        stage = next;
+        root.dataset.stage = String(next);
+        steps.forEach((b, i) => b.setAttribute('aria-pressed', String(i === next)));
+        const { saysText, value, unit } = steps[next]!.dataset;
+        out('says').textContent = saysText!;
+        out('value-out').textContent = value!;
+        out('unit-out').textContent = unit!;
+        const goal = next === last ? 1 : 0;
+        cancelAnimationFrame(raf);
+        if (reduced.matches || m === goal) { m = goal; draw(); return; }
+        const from = m;
+        const t0 = performance.now();
+        const move = (now: number) => {
+          const f = Math.min((now - t0) / 900, 1);
+          m = from + (goal - from) * (1 - (1 - f) ** 3);
+          draw();
+          if (f < 1) raf = requestAnimationFrame(move);
+        };
+        raf = requestAnimationFrame(move);
+      };
+      steps.forEach((b, i) => b.addEventListener('click', () => { chosen = true; go(i); }));
+      // Until the visitor picks a stage, each repeat moves on to the next one.
+      createPlayer({
+        root, duration: (d.frames.length - 1) / d.fps, still: 4, speed: 1, hold: 0.8,
+        draw: (now) => { t = now; draw(); },
+        onLoop: () => { if (!chosen) go((stage + 1) % steps.length); },
+      });
+    };
+    const near = new IntersectionObserver(([e]) => { if (e!.isIntersecting) { near.disconnect(); start(); } }, { rootMargin: '400px' });
+    near.observe(root);
+  }
+</script>
+
+<style>
+  .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
+  .step { min-height: 48px; padding: 0; text-align: left; font-size: var(--text-sm); font-weight: 550; color: var(--muted); background: none; border: 0; border-bottom: 3px solid var(--track); cursor: pointer; transition: color var(--ease), border-color var(--ease); }
+  .step:hover, .step[aria-pressed='true'] { color: var(--fg); }
+  .step[aria-pressed='true'] { border-color: var(--accent); }
+  .n { margin-right: 8px; font-weight: 400; color: var(--muted); }
+
+  .stage { position: relative; overflow: hidden; height: 340px; margin-top: var(--space-4); border-radius: var(--radius); background: var(--surface); }
+  /* On phones the canvas stays larger than the screen and is centred on the free kick. */
+  .canvas { position: absolute; top: 0; left: calc(50% - 385px); width: 729px; aspect-ratio: 1200 / 560; }
+  .canvas svg, .canvas :global(.camera) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+  .canvas :global(.camera) { filter: saturate(0.62) brightness(0.72); transition: opacity 700ms ease; }
+  .canvas::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgb(11 25 21 / 0.55), transparent 22%, transparent 68%, rgb(11 25 21 / 0.75)); transition: opacity 700ms ease; pointer-events: none; }
+  .canvas svg { z-index: 1; }
+
+  .pitch { fill: none; stroke: var(--pitch-line); stroke-width: 2; opacity: 0; transition: opacity 700ms ease; }
+  .trail { fill: none; stroke: #fff; stroke-opacity: 0.8; stroke-width: 2.5; stroke-linejoin: round; opacity: 0; transition: opacity 300ms ease; }
+  .shape { fill: #f4f7f1; transition: fill 400ms ease, opacity 300ms ease; }
+  .box { fill: none; stroke: #fff; stroke-width: 2; transition: stroke 400ms ease, opacity 300ms ease; }
+  .id { fill: #fff; font: 600 15px var(--font-sans); paint-order: stroke; stroke: rgb(11 25 21 / 0.7); stroke-width: 4px; opacity: 0; transition: opacity 300ms ease; }
+  .dot { stroke: var(--surface); stroke-width: 2; opacity: 0; transition: opacity 300ms ease; }
+  .t-A { --team: var(--data-focus); } .t-B { --team: var(--data-compare); } .t-GK { --team: #fff; }
+  .dot { fill: var(--team); }
+  .t-GK .dot { fill: var(--surface); stroke: #fff; stroke-width: 3; }
+  .fix { opacity: 0; transition: opacity 300ms ease; }
+  .lock { fill: none; stroke: #fff; stroke-width: 2.5; }
+  .metres { fill: #fff; font: 600 20px var(--font-sans); paint-order: stroke; stroke: var(--surface); stroke-width: 6px; }
+
+  [data-stage='1'] .trail, [data-stage='1'] .id { opacity: 1; }
+  [data-stage='2'] .shape { fill: var(--team); }
+  [data-stage='2'] .box { stroke: var(--team); }
+  [data-stage='3'] :is(.shape, .box), [data-stage='3'] :global(.camera), [data-stage='3'] .canvas::after { opacity: 0; }
+  [data-stage='3'] :is(.pitch, .dot, .fix) { opacity: 1; }
+  [data-stage='3'] .trail { opacity: 0.75; stroke: var(--team); }
+
+  .read { margin: var(--space-4) 0 var(--space-3); }
+  .says { min-height: 3.2em; margin-top: var(--space-1); }
+  figcaption { margin-top: var(--space-3); }
+  @media (max-width: 479px) { .id { font-size: 20px; } .metres { font-size: 24px; } }
+  @media (min-width: 700px) {
+    .stage { height: auto; }
+    .canvas { position: relative; left: 0; width: 100%; }
+    .read { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-5); }
+    .says { min-height: 0; margin: 0; }
+  }
+</style>

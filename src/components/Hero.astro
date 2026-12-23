@@ -1,58 +1,52 @@
 ---
-import { Picture } from 'astro:assets';
+/** First screen: who, what and a real piece of analysis. The visualisation is the background, not a card. */
 import CvLink from './CvLink.astro';
-import portrait from '../assets/portrait.jpg';
-import { site, highlights } from '../data/site';
+import PressingSequence from './figures/PressingSequence.astro';
+import { site, credentials } from '../data/site';
 ---
-<section class="hero" id="home" aria-labelledby="hero-h">
-  <div class="wrap grid">
-    <div>
-      <p class="label kicker">{site.role} · {site.location}</p>
-      <h1 id="hero-h">{site.claim}</h1>
+<section class="hero dark" id="home" aria-labelledby="hero-h">
+  <div class="viz">
+    <PressingSequence sequence="slow" hero>
+      <a slot="link" href="/projects/blindside/">Read the BLINDSIDE case</a>
+    </PressingSequence>
+  </div>
+  <div class="wrap text">
+    <div class="copy">
+      <p class="who">{site.name} · {site.location}</p>
+      <h1 id="hero-h">Football <span>Data Scientist</span></h1>
       <p class="lede">{site.lede}</p>
       <div class="actions">
-        <a class="btn btn-primary" href="#projects">Explore my work</a>
+        <a class="btn btn-primary" href="#projects">View projects</a>
         <CvLink variant="secondary" />
       </div>
-    </div>
-    <div class="side">
-      <Picture
-        class="portrait"
-        src={portrait}
-        alt={`Portrait of ${site.name}`}
-        formats={['avif', 'webp']}
-        widths={[280, 420, 560, 840]}
-        sizes="(max-width: 780px) 160px, 280px"
-        loading="eager"
-        fetchpriority="high"
-      />
-    <ul role="list" class="highlights" aria-label="Highlights">
-      {highlights.map((h) => (
-        <li>
-          <span class="label">{h.label}</span>
-          {'href' in h && h.href ? <a href={h.href}>{h.text}</a> : <span>{h.text}</span>}
-        </li>
-      ))}
-    </ul>
+      <ul role="list" class="creds" aria-label="Credentials">
+        {credentials.map((c) => <li>{c}</li>)}
+      </ul>
     </div>
   </div>
 </section>
 
 <style>
-  .hero { padding: var(--space-8) 0 var(--space-7); }
-  .grid { display: grid; grid-template-columns: 1.7fr 1fr; gap: var(--space-8); align-items: end; }
-  .kicker { color: var(--ink); margin-bottom: var(--space-4); }
-  h1 { font: 400 var(--step-5) / 1.04 var(--font-question); letter-spacing: -0.03em; max-width: 15ch; }
-  .lede { font-size: var(--step-1); max-width: 46ch; margin: var(--space-5) 0 var(--space-6); }
-  .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
-  .portrait { display: block; width: 100%; max-width: 280px; height: auto; aspect-ratio: 4 / 5; object-fit: cover; margin-bottom: var(--space-5); border-radius: 2px; }
-  .highlights { border-top: 1px solid var(--rule); font-size: 0.9375rem; }
-  .highlights li { padding: var(--space-3) 0; border-bottom: 1px solid var(--rule); }
-  .highlights .label { display: block; font-size: 0.6875rem; }
-  .highlights a { text-decoration-color: var(--rule); }
-  @media (max-width: 780px) {
-    .hero { padding: var(--space-6) 0 var(--space-6); }
-    .grid { grid-template-columns: 1fr; gap: var(--space-6); }
-    .portrait { max-width: 160px; }
+  .hero { --gutter-x: max(var(--gutter), (100% - var(--max)) / 2); position: relative; display: flex; flex-direction: column-reverse; overflow: hidden; border-radius: 0 0 var(--radius-xl) var(--radius-xl); }
+  .copy { padding: var(--space-6) 0 var(--space-5); }
+  .who { font-size: var(--text-sm); color: var(--muted); }
+  h1 { font-size: var(--text-hero); letter-spacing: -0.055em; line-height: 0.94; margin: var(--space-4) 0; }
+  h1 span { display: block; white-space: nowrap; }
+  .lede { font-size: var(--text-lg); line-height: 1.5; max-width: 34ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
+  .creds { display: none; font-size: var(--text-sm); color: var(--muted); }
+  .viz { padding-bottom: var(--space-6); }
+  .viz :global(.panel) { width: calc(100% - 2 * var(--gutter)); margin: 0 auto; }
+  @media (max-width: 480px) { .actions { flex-wrap: nowrap; } .actions :global(.btn) { flex: 1; padding: 0 12px; } }
+  @media (min-width: 1000px) {
+    .hero { display: block; height: calc(100svh - var(--header)); min-height: 690px; max-height: 940px; }
+    .viz { position: absolute; inset: 0; padding: 0; }
+    .viz :global(.panel) { width: min(44%, 580px); margin: 0; }
+    .text { position: relative; height: 100%; display: flex; align-items: center; pointer-events: none; }
+    .copy { pointer-events: auto; width: 45%; padding: 0; }
+    .who { margin-bottom: var(--space-5); }
+    .lede { margin-top: var(--space-5); max-width: 36ch; }
+    .actions { margin-top: var(--space-6); }
+    .creds { display: grid; gap: 2px; margin-top: var(--space-7); }
   }
 </style>

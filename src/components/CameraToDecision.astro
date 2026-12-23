@@ -4,18 +4,15 @@
  * Independent research illustration: it does not describe any employer's workflow or systems.
  * Renders without JavaScript. Decorative SVGs are hidden from assistive technology; the text carries the meaning.
  */
-interface Props { caseHref: string; caseLabel: string }
-const { caseHref, caseLabel } = Astro.props;
 const pitch = 'M22 208V16H338V208M50 16V142H310V16M119 16V62H241V16M154 16V6H206V16M140 142Q180 178 220 142M322 16Q322 32 338 32';
 const defenders = [[175, 25], [134, 51], [206, 63], [240, 89], [161, 100]] as const;
 const attackers = [[120, 76], [188, 94], [328, 26]] as const;
 const stages = [
-  { n: '01', name: 'Capture', q: 'What can the camera see?', text: 'Before analysing a corner, I check whether the camera shows the start of the run. Here the runner starts outside the frame.' },
-  { n: '02', name: 'Track', q: 'Where did the run start?', text: 'I map visible players onto the pitch. The dashed line shows one possible route through the gap in coverage. Miss the runner, and the analysis misses the threat.' },
-  { n: '03', name: 'Review', q: 'Who covers the near post?', text: 'I would replay the corner with the coach: does the defender follow the runner, or hold the space in front of goal?' },
+  { name: 'Capture', text: 'The runner starts outside the camera frame. The video holds no information about the start of the run.' },
+  { name: 'Track', text: 'Visible players are placed on the pitch. The dashed line is one possible route through the gap in coverage.' },
+  { name: 'Review', text: 'With the run in view, the question becomes a coaching one: does the defender follow the runner or hold the space?' },
 ];
 ---
-<div class="c2d">
 <figure id="camera-to-decision">
   <ol role="list" class="sequence">
     {stages.map((s, i) => (
@@ -40,36 +37,31 @@ const stages = [
             <path class="run" d="M270 114Q261 72 224 48M236 49L224 48L227 60" />
           </>}
         </svg>
-        <p class="label"><span class="idx">{s.n}</span>{s.name}</p>
-        <h3 class="stage-q">{s.q}</h3>
+        <h3 class="stage-q"><span class="num">{i + 1}</span> {s.name}</h3>
         <p>{s.text}</p>
       </li>
     ))}
   </ol>
-  <figcaption class="illustrative">Illustrative corner with invented positions. Circles are attackers, squares are defenders. No match observation or model output is shown.</figcaption>
+  <figcaption class="viz-note illustrative">Illustrative corner with invented positions. Circles are attackers, squares are defenders. No match observation or model output is shown.</figcaption>
 </figure>
-<p class="link-row"><a href={caseHref}>{caseLabel}</a></p>
-</div>
 
 <style>
   .sequence { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
-  .pitch { background: var(--plate); margin-bottom: var(--space-4); width: 100%; }
+  .pitch { background: var(--surface); border-radius: var(--radius); margin-bottom: var(--space-4); width: 100%; }
   .pl { stroke: var(--pitch-line); stroke-width: 1.3; fill: none; }
   .spot { fill: var(--pitch-line); }
-  .def { fill: var(--defender); }
-  .def-focus { stroke: var(--warm); stroke-width: 2; }
-  .att { fill: var(--attacker); }
-  .runner-est { fill: var(--plate); stroke: var(--attacker); stroke-width: 2; }
-  .mask { fill: var(--mask); opacity: 0.82; }
+  .def { fill: var(--data-compare); }
+  .def-focus { stroke: var(--data-alert); stroke-width: 2; }
+  .att { fill: var(--data-focus); }
+  .runner-est { fill: var(--bg); stroke: var(--data-focus); stroke-width: 2; }
+  .mask { fill: var(--bg); opacity: 0.82; }
   .frame { stroke: #fff; stroke-width: 2; fill: none; }
-  .hl { fill: none; stroke: var(--warm); stroke-width: 2; }
-  .run { fill: none; stroke: var(--warm); stroke-width: 3; stroke-dasharray: 5 5; }
-  .zone { fill: var(--warm); fill-opacity: 0.14; stroke: var(--warm); stroke-width: 2; }
-  .runner, .runner-est, .run { transition: filter var(--ease); }
-  .sequence:hover .runner, .sequence:hover .runner-est, .sequence:hover .run { filter: drop-shadow(0 0 4px var(--warm)); }
-  .label { margin-bottom: var(--space-2); }
-  .stage-q { font: 400 1.375rem / 1.2 var(--font-question); margin-bottom: var(--space-2); }
+  .hl { fill: none; stroke: var(--data-alert); stroke-width: 2; }
+  .run { fill: none; stroke: var(--data-alert); stroke-width: 3; stroke-dasharray: 5 5; }
+  .zone { fill: var(--data-alert); fill-opacity: 0.14; stroke: var(--data-alert); stroke-width: 2; }
+  .stage-q { font-size: var(--text-xl); margin-bottom: var(--space-2); }
+  .stage-q span { color: var(--muted); margin-right: 6px; }
   li > p:last-child { font-size: 1rem; }
-  .illustrative { font: 0.8125rem / 1.6 var(--font-label); color: var(--ink-muted); margin: var(--space-5) 0 var(--space-2); padding-left: var(--space-3); border-left: 3px solid var(--index); }
+  .illustrative { margin-top: var(--space-5); }
   @media (max-width: 780px) { .sequence { grid-template-columns: 1fr; gap: var(--space-6); } }
 </style>

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 // 720 px approximates 1440 px at 200% zoom.
-const widths = [360, 390, 720, 768, 1440];
+const widths = [360, 390, 720, 768, 1024, 1280, 1440];
 
 const casePaths = ['laimer', 'body-intelligence', 'pitch-control', 'blindside', 'scouting', 'opticalpitch'].map((id) => `/projects/${id}/`);
 
@@ -16,6 +16,18 @@ for (const path of ['/', '/projects/', ...casePaths, ...pagePaths, '/404.html'])
       expect(overflow).toBeLessThanOrEqual(0);
     });
   }
+}
+
+for (const width of [360, 390, 1024]) {
+  test(`homepage figures stay inside their cards at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const outside = await page.locator('#projects article').evaluateAll((cards) => cards
+      .filter((c) => [...c.querySelectorAll('.visual > *, .visual button, .visual input, .visual figcaption')]
+        .some((el) => el.getBoundingClientRect().right > c.getBoundingClientRect().right + 0.5))
+      .map((c) => c.getAttribute('aria-labelledby')));
+    expect(outside).toEqual([]);
+  });
 }
 
 test('reduced motion removes transitions', async ({ page }) => {

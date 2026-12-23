@@ -1,48 +1,77 @@
 ---
 /**
- * Final navigation: Projects, Experience, Writing, About and CV.
- * Below 780 px the links move to a second row, so every route stays one tap away without JavaScript.
+ * Sticky header. Below 820 px the links sit in a native disclosure, so the menu works without JavaScript;
+ * the script only adds Escape and closing after a link was followed.
  */
 import CvLink from './CvLink.astro';
-import { site } from '../data/site';
 
 interface Props { onHome: boolean; path: string }
 const { onHome, path } = Astro.props;
 const items = [
-  { label: 'Projects', href: '/projects/' },
-  { label: 'Experience', href: '/experience/' },
-  { label: 'Writing', href: '/writing/' },
-  { label: 'About', href: '/about/' },
+  { label: 'Work', href: '/projects/', section: ['/projects/'] },
+  { label: 'About', href: '/about/', section: ['/about/', '/experience/'] },
+  { label: 'Writing', href: '/writing/', section: ['/writing/'] },
+  { label: 'Contact', href: '#contact', section: [] as string[] },
 ];
-// "page" on the section's own page, "true" inside it (e.g. a case under /projects/).
-const current = (href: string) => (path === href ? 'page' : path.startsWith(href) ? 'true' : undefined);
+// "page" on the section's own page, "true" inside it (a case under Work, the CV timeline under About).
+const current = (i: (typeof items)[number]) => (path === i.href ? 'page' : i.section.some((s) => path.startsWith(s)) ? 'true' : undefined);
 ---
-<header class="site-header">
+<header class="site-header dark">
   <div class="wrap row">
-    <a class="brand" href={onHome ? '#home' : '/'}><svg class="mark" viewBox="6 6 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 14V6H14V8.5H8.5V14ZM26 18V26H18V23.5H23.5V18Z" /><circle cx="16" cy="16" r="2.7" /></svg>{site.name}</a>
-    <nav aria-label="Main">
+    <a class="brand" href={onHome ? '#home' : '/'}>
+      <svg viewBox="6 6 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 14V6H14V8.5H8.5V14ZM26 18V26H18V23.5H23.5V18Z" /><circle cx="16" cy="16" r="2.7" /></svg>itzmore.dev
+    </a>
+    <nav class="wide" aria-label="Main">
       <ul role="list">
-        {items.map((i) => <li class="nav-item"><a href={i.href} aria-current={current(i.href)}>{i.label}</a></li>)}
+        {items.map((i) => <li><a href={i.href} aria-current={current(i)}>{i.label}</a></li>)}
       </ul>
+      <CvLink variant="nav" />
     </nav>
-    <CvLink variant="nav" />
+    <details class="menu" data-menu>
+      <summary>Menu</summary>
+      <nav aria-label="Menu">
+        <ul role="list">
+          {items.map((i) => <li><a href={i.href} aria-current={current(i)}>{i.label}</a></li>)}
+          <li><CvLink variant="plain" /></li>
+        </ul>
+      </nav>
+    </details>
   </div>
 </header>
 
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('[data-menu]')!;
+  menu.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) menu.open = false; });
+  document.addEventListener('click', (e) => { if (!menu.contains(e.target as Node)) menu.open = false; });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')!.focus(); }
+  });
+</script>
+
 <style>
-  .site-header { border-bottom: 2px solid var(--ink); }
-  .row { display: flex; align-items: center; gap: var(--space-2) var(--space-5); padding-block: 12px; }
-  .brand { display: inline-flex; align-items: center; min-height: var(--target); margin-right: auto; font-weight: 700; font-size: 1.0625rem; letter-spacing: -0.02em; text-decoration: none; }
-  /* The itzmore.dev mark: a camera frame around the point of decision (brand/logo). */
-  .mark { flex: none; margin-right: 10px; fill: currentColor; }
-  ul { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--space-5); }
-  .nav-item a { display: inline-flex; align-items: center; min-height: var(--target); text-decoration: none; font-size: 0.9375rem; }
-  .nav-item a:hover { text-decoration: underline; }
-  .nav-item a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--index); }
-  @media (max-width: 780px) {
-    .row { flex-wrap: wrap; padding-bottom: 0; row-gap: 0; }
-    nav { order: 3; flex-basis: 100%; border-top: 1px solid var(--rule); }
-    ul { gap: 0 var(--space-4); }
-    .nav-item a { font-size: 0.875rem; }
+  .site-header { position: sticky; top: 0; z-index: 30; height: var(--header); view-transition-name: site-header; }
+  .row { display: flex; align-items: center; justify-content: space-between; height: 100%; }
+  .brand { display: inline-flex; align-items: center; gap: 11px; min-height: var(--target); font: 500 1rem / 1 var(--font-mono); letter-spacing: -0.03em; text-decoration: none; }
+  .brand svg { fill: var(--lime); }
+  ul { display: flex; gap: 2px; }
+  .wide { display: flex; align-items: center; gap: var(--space-4); font-size: var(--text-sm); }
+  .wide a { position: relative; display: inline-flex; align-items: center; min-height: var(--target); padding: 0 16px; border-radius: var(--radius-pill); text-decoration: none; color: var(--muted); transition: color var(--ease), background-color var(--ease); }
+  .wide a:hover, .wide a[aria-current] { color: var(--fg); }
+  .wide a[aria-current] { background: var(--track); }
+  .wide :global(.cv-nav) { display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: var(--radius-pill); transition: background-color var(--ease), color var(--ease), border-color var(--ease); color: var(--fg); border: 1px solid var(--line); text-decoration: none; }
+  .wide :global(.cv-nav:hover) { background: var(--lime); border-color: var(--lime); color: var(--forest); }
+  .menu { display: none; }
+  @media (max-width: 819px) {
+    .wide { display: none; }
+    .menu { display: block; }
+    summary { display: inline-flex; align-items: center; gap: 10px; min-height: var(--target); padding: 0 4px; cursor: pointer; list-style: none; font-size: var(--text-sm); font-weight: 500; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: ''; width: 18px; height: 8px; border-block: 2px solid currentColor; transition: height var(--ease); }
+    [open] summary::after { height: 2px; border-bottom: 0; }
+    .menu nav { position: absolute; left: 0; right: 0; top: 100%; background: var(--forest); border-radius: 0 0 var(--radius-lg) var(--radius-lg); padding: 0 var(--gutter) var(--space-4); }
+    .menu ul { flex-direction: column; gap: 0; }
+    .menu li { border-top: 1px solid var(--line); }
+    .menu li a { display: flex; align-items: center; min-height: 54px; font-size: 1.25rem; font-weight: 500; letter-spacing: -0.02em; text-decoration: none; }
+    .menu a[aria-current] { color: var(--lime); }
   }
 </style>

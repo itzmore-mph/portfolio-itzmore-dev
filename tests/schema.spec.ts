@@ -5,8 +5,10 @@ const base = {
   title: 'Example',
   order: 1,
   kicker: 'Coaching report',
+  subtitle: 'What it looks at',
   question: 'Does it work?',
   teaser: 'Short teaser.',
+  tags: ['Event data'],
   category: ['coaching'],
   status: 'Course project',
   draft: false,
@@ -17,6 +19,7 @@ const published = {
   audience: 'Coach',
   contribution: 'Sole author.',
   finding: 'A finding.',
+  keyFindings: [{ value: '1 of 2', text: 'first.' }, { value: '2 of 2', text: 'second.' }],
   action: 'An action.',
   baseline: 'A baseline.',
   dataRights: 'Open data.',
@@ -63,4 +66,9 @@ test('a private source names its commit and has no URL', () => {
 test('defaults the action label to the coach', () => {
   const result = caseSchema.safeParse(published);
   expect(result.success && result.data.actionLabel).toBe('For the coach');
+});
+
+test('limits tags to three and key findings to two or three', () => {
+  expect(caseSchema.safeParse({ ...published, tags: ['a', 'b', 'c', 'd'] }).success).toBe(false);
+  expect(caseSchema.safeParse({ ...published, keyFindings: [published.keyFindings[0]] }).success).toBe(false);
 });

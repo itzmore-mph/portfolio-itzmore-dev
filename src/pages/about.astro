@@ -1,81 +1,84 @@
 ---
+import { Picture } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CvLink from '../components/CvLink.astro';
+import { portraitPhoto } from '../data/photos';
+import { education } from '../data/experience';
 import { site } from '../data/site';
 
-/** Evidence for each capability: a case or a role, never a bare skill list. */
+/** Each capability points to the work or role that shows it. */
 const capabilities = [
-  { area: 'Coaching questions from event data', evidence: [{ href: '/projects/laimer/', label: 'Laimer pressing case' }] },
-  { area: 'Tracking and pose data, with their measurement error', evidence: [{ href: '/projects/blindside/', label: 'BLINDSIDE' }, { href: '/projects/body-intelligence/', label: 'Football Body Intelligence' }] },
+  { area: 'Tracking and pose data', evidence: [{ href: '/projects/blindside/', label: 'BLINDSIDE' }, { href: '/projects/body-intelligence/', label: 'Football Body Intelligence' }] },
   { area: 'Computer vision on match video', evidence: [{ href: '/projects/pitch-control/', label: 'Pitch control thesis' }, { href: '/projects/opticalpitch/', label: 'OpticalPitch' }] },
-  { area: 'Recruitment reporting', evidence: [{ href: '/projects/scouting/', label: 'Scout Report Kit' }] },
-  { area: 'Data pipelines and BI in production', evidence: [{ href: '/experience/#publicis', label: 'Publicis Media Austria' }, { href: '/projects/body-intelligence/', label: 'AWS pipeline' }] },
+  { area: 'Event data and player analysis', evidence: [{ href: '/projects/laimer/', label: 'Konrad Laimer analysis' }] },
+  { area: 'Scouting reports', evidence: [{ href: '/projects/scouting/', label: 'Scout Report Kit' }] },
+  { area: 'Data pipelines and BI', evidence: [{ href: '/experience/#publicis', label: 'Publicis Media Austria' }, { href: '/projects/body-intelligence/', label: 'AWS pipeline' }] },
 ];
 const tools = 'Python (pandas, NumPy, scikit-learn, PyTorch), SQL, R · YOLO, ByteTrack, TVCalib · AWS (S3, SageMaker, Bedrock), Docker · Power BI, Tableau, Looker Studio';
 ---
-<BaseLayout title={`About · ${site.name}`} description="About Moritz Philipp Haaf: from VAR operations in the stadium to football data science, a way of working and the roles sought next.">
-  <header class="wrap head">
-    <p class="label">About · {site.location}</p>
-    <h1 class="section-title page-title">{site.claim}</h1>
+<BaseLayout title={`About · ${site.name}, ${site.role}`} description="Moritz Philipp Haaf is a data analyst and Football Data Scientist in Vienna with a background in VAR operations, media analytics and an MSc in AI Applied to Sports.">
+  <header class="page-head dark">
+    <div class="wrap head">
+      <div class="intro">
+        <h1>About me</h1>
+        <p class="lede">I’m Moritz, a data analyst and Football Data Scientist based in Vienna.</p>
+        <p class="actions"><a class="btn btn-primary" href="#contact">Contact</a><a class="btn btn-secondary" href="/experience/">Experience</a></p>
+      </div>
+      <div class="portrait">
+        <Picture src={portraitPhoto.image} alt={portraitPhoto.alt} formats={['avif', 'webp']} widths={[360, 560, 840]} sizes="(max-width: 999px) 90vw, 440px" loading="eager" decoding="async" />
+        <svg class="frame" viewBox="0 0 100 125" aria-hidden="true" focusable="false"><path d="M0 18V0H18M82 0H100V18M100 107V125H82M18 125H0V107" /></svg>
+      </div>
+    </div>
   </header>
-
-  <div class="wrap body">
-    <section class="prose" aria-labelledby="story-h">
-      <h2 id="story-h">How I got here</h2>
-      <p>My first football data job was a one-month internship at TorAlarm, a German live-score app, in 2016. After a business degree at WU Wien I spent several years in advertising data: ad operations for a sports betting odds product at E2 Communications, audience segmentation at Sportradar, and campaign and user data at Red Bull Media House, alongside a master’s in digital media management at FH St. Pölten.</p>
-      <p>From 2021 to 2022 I also worked as a freelance Football Systems Operator for Hawk-Eye Innovations and ran VAR systems at UEFA and Austrian Bundesliga matches. That is where I saw match data being made, from camera and feed checks before kick-off to live reviews with the video match officials. It is why my football work starts with the question of how a number was captured. The <a href="/#camera-to-decision">camera-to-decision diagram</a> on the homepage shows the idea with an invented corner.</p>
-      <p>In 2025 and 2026 I completed the MSc AI Applied to Sports at Sports Data Campus with a final grade of 10/10. My final project derived pitch control from broadcast video and measured where it breaks. Today I am a Senior Data Analyst at Publicis Media Austria, where I build automated reporting and BI tools, and I work on football analysis as a freelancer under itzmore.dev.</p>
-    </section>
-
-    <section class="prose" aria-labelledby="work-h">
-      <h2 id="work-h">How I work</h2>
-      <ul>
-        <li>Start from a football question and the person who has to act on the answer.</li>
-        <li>Name the baseline before the result, so a number always has something to be compared with.</li>
-        <li>Put the limits next to the finding, not in an appendix.</li>
-        <li>Keep every published number traceable to a pinned source.</li>
-      </ul>
-    </section>
-
-    <section aria-labelledby="skills-h" id="skills">
-      <h2 id="skills-h">What I can help with, and where to see it</h2>
-      <dl class="caps">
-        {capabilities.map((c) => (
-          <div>
-            <dt>{c.area}</dt>
-            <dd>{c.evidence.map((e) => <a href={e.href}>{e.label}</a>)}</dd>
-          </div>
-        ))}
-      </dl>
-      <p class="tools"><span class="label">Tools</span> {tools}</p>
-    </section>
-
-    <section class="prose" aria-labelledby="next-h">
-      <h2 id="next-h">What I am looking for</h2>
-      <p>Football analysis roles, at a club first. {site.availability}.</p>
-      <p class="link-row"><a href="#contact">Contact</a><a href="/experience/">Full experience</a><CvLink variant="plain" /></p>
-    </section>
+  <div class="wrap page">
+      <section aria-labelledby="bg-h">
+        <h2 id="bg-h">Background</h2>
+        <p>My first job in football data was a one-month internship at the live-score app TorAlarm in 2016. After a business degree at WU Wien I worked in advertising data at E2 Communications, Sportradar and Red Bull Media House.</p>
+        <p>From 2021 to 2022 I also ran VAR systems for Hawk-Eye at UEFA and Austrian Bundesliga matches, as a freelance Football Systems Operator. The work covered camera and feed checks before kick-off and live reviews with the video match officials. It taught me how much depends on what a camera records, and I still check that first when I work with tracking data.</p>
+        <p>In 2025 and 2026 I completed the MSc AI Applied to Sports at Sports Data Campus with a final grade of 10/10. For my thesis I estimated pitch control from broadcast video. Today I’m a Senior Data Analyst at Publicis Media Austria, where I build automated reporting and BI tools, and I work on football analysis as a freelancer.</p>
+      </section>
+      <section aria-labelledby="next-h">
+        <h2 id="next-h">What I’m looking for</h2>
+        <p>I’m interested in football data science roles, ideally at a club. {site.availability}.</p>
+        <p class="links"><CvLink variant="plain" /></p>
+      </section>
+      <section aria-labelledby="skills-h" id="skills">
+        <h2 id="skills-h">Skills</h2>
+        <dl>
+          {capabilities.map((c) => (
+            <div><dt>{c.area}</dt><dd>{c.evidence.map((e) => <a href={e.href}>{e.label}</a>)}</dd></div>
+          ))}
+        </dl>
+        <p class="tools"><strong>Tools.</strong> {tools}</p>
+        <p class="tools"><strong>Education.</strong> {education}</p>
+      </section>
   </div>
 </BaseLayout>
 
 <style>
-  .head { padding: var(--space-8) 0 var(--space-6); }
-  .page-title { font: italic 400 var(--step-4) / 1.1 var(--font-question); max-width: 22ch; margin-top: var(--space-3); }
-  .body { display: grid; gap: var(--space-7); padding-bottom: var(--space-8); }
-  h2 { font: 400 var(--step-2) / 1.2 var(--font-question); margin-bottom: var(--space-3); border-top: 2px solid var(--ink); padding-top: var(--space-4); }
-  .prose p { margin-bottom: var(--space-4); }
-  .prose ul { padding-left: 1.2em; }
-  .prose li { margin-bottom: var(--space-2); }
-  .caps { border-top: 1px solid var(--rule); max-width: 900px; }
-  .caps div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4); padding: var(--space-3) 0; border-bottom: 1px solid var(--rule); }
-  .caps dt { font-weight: 600; }
-  .caps dd { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
-  .caps dd a { display: inline-flex; align-items: center; min-height: var(--target); }
-  .tools { margin-top: var(--space-4); font-size: 0.9375rem; max-width: var(--prose); }
-  .tools .label { margin-right: var(--space-2); }
-  .link-row :global(.cv-plain) { display: inline-flex; align-items: center; min-height: var(--target); }
-  @media (max-width: 780px) {
-    .head { padding: var(--space-6) 0 var(--space-5); }
-    .caps div { grid-template-columns: 1fr; gap: 0; }
+  .page-head { overflow: hidden; }
+  .head { display: grid; gap: var(--space-7) var(--gap); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
+  .portrait { position: relative; width: min(100%, 400px); padding: 18px; }
+  .portrait :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-lg); }
+  .frame { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .frame path { fill: none; stroke: var(--lime); stroke-width: 0.9; }
+  .page { display: grid; gap: var(--space-8); padding: var(--space-8) 0 var(--space-9); }
+  h2 { font-size: var(--text-2xl); margin-bottom: var(--space-4); }
+  section p { max-width: var(--prose); margin-bottom: var(--space-4); }
+  dl { border-top: 1px solid var(--line); margin-bottom: var(--space-5); }
+  dl div { display: grid; gap: 0 var(--gap); padding: var(--space-2) 0; border-bottom: 1px solid var(--line); }
+  dt { font-weight: 550; padding: 8px 0; }
+  dd { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }
+  dd a { display: inline-flex; align-items: center; min-height: var(--target); }
+  .tools { font-size: var(--text-sm); }
+  @media (min-width: 700px) { dl div { grid-template-columns: 1fr 1.3fr; } }
+  @media (min-width: 1000px) {
+    .head { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); align-items: center; }
+    .portrait { justify-self: end; }
+    /* Heading left, content right, the same two columns for every section. */
+    .page > section { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 0 var(--gap); }
+    .page > section > :not(h2) { grid-column: 2; }
+    .page > section > h2 { grid-row: 1 / span 9; }
   }
 </style>

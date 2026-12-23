@@ -9,8 +9,8 @@ import { legal, site } from '../data/site';
 ---
 <BaseLayout title={`Privacy · ${site.name}`} description="Privacy policy for itzmore.dev: no cookies, no analytics, no tracking. What the host logs and how email is handled.">
   <div class="wrap legal prose">
-    <p class="label">Legal · Last updated {legal.updated}</p>
     <h1>Privacy policy</h1>
+    <p class="updated">Last updated {legal.updated}</p>
     <p class="lede">This site sets no cookies, runs no analytics and loads nothing from third parties. Fonts are served from this site. The only personal data involved are the technical logs of the host and any email you send me.</p>
 
     <h2>Controller</h2>
@@ -41,10 +41,11 @@ import { legal, site } from '../data/site';
 </BaseLayout>
 
 <style>
-  .legal { padding: var(--space-8) 0; }
-  h1 { font: 400 var(--step-4) / 1.1 var(--font-question); margin: var(--space-3) 0 var(--space-4); }
-  .lede { font-size: var(--step-1); }
-  h2 { font: 400 var(--step-2) / 1.2 var(--font-question); margin: var(--space-6) 0 var(--space-3); border-top: 1px solid var(--rule); padding-top: var(--space-4); }
+  .legal { padding: var(--space-8) 0 var(--space-9); }
+  h1 { font-size: var(--text-3xl); letter-spacing: -0.045em; margin-bottom: var(--space-4); }
+  .lede { font-size: var(--text-lg); }
+  h2 { font-size: var(--text-xl); margin: var(--space-7) 0 var(--space-3); }
+  .updated { font-size: var(--text-sm); color: var(--muted); }
   p { margin-bottom: var(--space-3); }
   @media (max-width: 780px) { .legal { padding: var(--space-6) 0; } }
 </style>
