@@ -29,18 +29,13 @@ export const site = {
   email,
   linkedin: 'https://www.linkedin.com/in/moritz-philipp-haaf/',
   github: 'https://github.com/itzmore-mph',
-  lede: 'I analyse how players move, press and control space using tracking data, event data and computer vision.',
+  headline: ['From the camera', 'to the decision.'],
+  lede: 'I understand how football data is captured in the stadium, how to model it, and how to turn it into insights that coaches, recruitment teams and sporting directors can act on.',
   availability: 'Based in Vienna and open to remote roles with regular on-site time',
   description:
-    'Moritz Philipp Haaf is a Football Data Scientist in Vienna. Projects on pressing, pitch control and player movement from tracking data, event data and computer vision.',
+    'Moritz Philipp Haaf is a football data scientist in Vienna. Projects on pressing, pitch control and player movement from tracking data, event data and computer vision.',
   cv,
 } as const;
-
-/** Shown once on the first screen. The About section carries the longer version. */
-export const credentials = [
-  'AWS World Sports Innovation Cup 2026 finalist',
-  'Former VAR systems operator at Hawk-Eye',
-] as const;
 
 /**
  * Legal notice data, taken from the Impressum of the current itzmore.dev and confirmed as current by Moritz on 2026-12-22.

@@ -1,11 +1,11 @@
 ---
-/** One project as a card: title, figure, then the summary and the way to the case. `ground` sets the card colour. */
+/** One project as a card: title, figure, then the summary and the way to the case. `ground` sets the card colour, `wide` puts the text beside the figure on large screens. */
 import type { CollectionEntry } from 'astro:content';
-interface Props { entry: CollectionEntry<'projects'>; id?: string; ground: 'dark' | 'dark on-pitch' | 'light' }
-const { entry, id, ground } = Astro.props;
+interface Props { entry: CollectionEntry<'projects'>; id?: string; ground: 'dark' | 'dark on-pitch' | 'light'; wide?: boolean }
+const { entry, id, ground, wide = false } = Astro.props;
 const d = entry.data;
 ---
-<article class:list={['card', 'sheet', 'rise', ground]} id={id} aria-labelledby={`card-${entry.id}`}>
+<article class:list={['card', 'sheet', 'rise', ground, { wide }]} id={id} aria-labelledby={`card-${entry.id}`}>
   <div class="text head">
     <p class="meta">{d.kicker} · {d.status}</p>
     <h3 id={`card-${entry.id}`}><a href={`/projects/${entry.id}/`}>{d.title}</a></h3>
@@ -28,6 +28,11 @@ const d = entry.data;
   .teaser { max-width: 62ch; margin-bottom: var(--space-3); }
   .open { display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--target); font-weight: 550; text-decoration: none; }
   .arrow { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); transition: background-color var(--ease), color var(--ease), border-color var(--ease), translate var(--ease); }
+  @media (min-width: 1000px) {
+    .wide { display: grid; grid-template: auto 1fr / minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-5) var(--space-7); }
+    .wide .visual { grid-area: 1 / 2 / 3 / 3; align-items: stretch; }
+    .wide .foot { align-self: end; }
+  }
   @media (hover: hover) {
     .card:hover { translate: 0 -5px; box-shadow: 0 24px 48px -24px rgb(11 25 21 / 0.45); }
     .card:hover .arrow { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); translate: 3px 0; }

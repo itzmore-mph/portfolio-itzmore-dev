@@ -22,7 +22,7 @@ finding: Players differ in how often they turn their head to scan, and they do s
 action: Compare scan rates within one position group, not across positions, and use video before drawing a conclusion about a player.
 actionLabel: For the analyst
 baseline: Each value is read against the mean of its position group, from 168 player-halves tracked for at least 50% of the half. Published pre-reception scan rates (Jordet et al., 2020, about 26 per minute in the ten seconds before receiving) serve as a range check, not as a like-for-like baseline.
-dataRights: TRACAB 3D skeleton data of five Bundesliga matches, provided to participants for the competition. Under its data rules derived metrics may be published and raw tracking data may not. This page shows derived, aggregated values only, and the public repository holds no match data or result files.
+dataRights: TRACAB 3D skeleton data of five Bundesliga matches, provided to participants for the competition. Under its data rules derived metrics may be published and raw tracking data may not. This page shows derived scan rates only, with names for the eight highest averages, and the public repository holds no match data or result files.
 validation:
   - The scan detector smooths the head direction over 11 frames and counts a scan when the head turns at least 45° within 0.5 seconds. One sustained turn counts once.
   - The 45° threshold was set so that scan rates fall in the published range, then checked against two players. That agreement is a sanity check, not independent validation.
@@ -70,8 +70,6 @@ Both are experimental, and neither has been compared with a coach’s view of th
 ## What the results mean
 
 A stable value between halves rules out a measure that is mostly noise. The measure could still be consistent about the wrong thing, such as heads following the ball. The rise before passes suggests scanning for a decision, but it comes from the same data.
-
-Scanning and pressing posture are only weakly related (r = −0.11 over 198 player-halves, r = −0.25 with the stricter coverage filter). We would read them side by side and not merge them into one score.
 
 ## Processing
 

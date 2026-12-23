@@ -3,8 +3,9 @@ import { readFileSync } from 'node:fs';
 import { stateAt, verdict, type PressingData } from '../src/lib/viz/pressing';
 import { swarm } from '../src/lib/viz/swarm';
 import { turns, type HeadScan } from '../src/lib/viz/skeleton';
-import { correlation, layout, mean, pairs, rows, sizes, rowY, type ScanPoint } from '../src/lib/viz/scan-rates';
+import { correlation, layout, mean, pairs, playerMean, rows, sizes, rowY, type ScanPlayer, type ScanPoint } from '../src/lib/viz/scan-rates';
 import { awiByPosition, awiFacts, awiSample } from '../src/data/charts/body-intelligence-awi';
+import { expected, median } from '../src/lib/viz/laimer-scatter';
 import { boxControl, type Scene } from '../src/lib/viz/control';
 import { phase1Lines } from '../src/data/charts/opticalpitch-phase1';
 
@@ -74,11 +75,19 @@ test.describe('figure data', () => {
     expect(Number(correlation(xy).toFixed(3))).toBe(awiFacts.crossHalfR);
   });
 
-  test('the scan rate file holds derived values only, no names, clubs or matches', () => {
-    const { points, ...rest } = json<{ points: Record<string, unknown>[] }>('scan-rates');
+  test('the ranking gives the averages published in the project', () => {
+    const { points, players } = json<{ points: ScanPoint[]; players: ScanPlayer[] }>('scan-rates');
+    expect(players.map((p, i) => `${p.name} ${playerMean(points, players, i).toFixed(1)}`)).toEqual([
+      'Hugo Larsson 26.3', 'Rani Khedira 22.6', 'Oscar Højlund 22.3', 'Joshua Kimmich 22.1', 'Aljoscha Kemlein 21.2', 'Rayan Philippe 20.0', 'Oliver Burke 19.6', 'Nicolai Remberg 19.6']);
+    expect(playerMean(points, players, 1, true)).toBeCloseTo(7.57, 2);
+  });
+
+  test('the scan rate file holds derived values only, and names for the published top eight only', () => {
+    const { points, players, ...rest } = json<{ points: Record<string, unknown>[]; players: ScanPlayer[] }>('scan-rates');
     expect(rest).toEqual({});
+    expect(players).toHaveLength(8);
     for (const p of points) {
-      expect(Object.keys(p).every((k) => ['g', 'h', 'v', 'p'].includes(k))).toBe(true);
+      expect(Object.keys(p).every((k) => ['g', 'h', 'v', 'p', 'n'].includes(k))).toBe(true);
       expect(['GK', 'CB', 'FB', 'DM', 'CM', 'WM', 'FW', '']).toContain(p.g);
     }
   });
@@ -94,6 +103,13 @@ test.describe('figure data', () => {
     }
   });
 
+  test('the expected zone and medians match figure 1 of the Laimer report', () => {
+    const { players } = json<{ players: { v: number; r: number }[] }>('laimer-cohort');
+    const zone = expected(players);
+    expect([zone.v, ...zone.r].map(Math.round)).toEqual([20, 10, 20]);
+    expect([median(players.map((p) => p.v)), median(players.map((p) => p.r))]).toEqual([15.9, 15]);
+  });
+
   test('swarm dots keep their value and never overlap', () => {
     const xs = [10, 10, 11, 12, 30, 31, 31];
     const ys = swarm(xs, 5);
@@ -101,12 +117,13 @@ test.describe('figure data', () => {
   });
 });
 
-const press = '#home [data-pressing]';
+const press = '#projects [data-pressing]';
 const time = (page: Page, root: string) => page.locator(`${root} [data-scrub]`).inputValue().then(Number);
 
 test.describe('pressing sequence', () => {
   test('pauses, replays and moves with the slider', async ({ page }) => {
     await page.goto('/');
+    await page.locator(`${press} .stage`).scrollIntoViewIfNeeded();
     const play = page.locator(`${press} [data-play]`);
     await expect(play).toHaveText(/Pause/);
     await play.click();
@@ -141,6 +158,7 @@ test.describe('pressing sequence', () => {
 
   test('stops while it is off screen', async ({ page }) => {
     await page.goto('/');
+    await page.locator(press).scrollIntoViewIfNeeded();
     await expect(page.locator(press)).toHaveAttribute('data-running', 'true');
     await page.locator('#contact').scrollIntoViewIfNeeded();
     await expect(page.locator(press)).toHaveAttribute('data-running', 'false');
@@ -173,9 +191,10 @@ test.describe('with reduced motion', () => {
   });
 
   test('the dots of both swarms are at their final place right away', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/projects/laimer/');
     const xs = (sel: string) => page.locator(sel).evaluateAll((els) => new Set(els.map((e) => e.getAttribute('cx'))).size);
     expect(await xs('[data-laimer] [data-dot]')).toBeGreaterThan(40);
+    await page.goto('/');
     expect(await xs('[data-scan-rates] .wide [data-i]')).toBeGreaterThan(100);
   });
 });
@@ -192,7 +211,7 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('[data-op-stages] .shape')).toHaveCount(22);
     await expect(page.locator('[data-scan-rates] [data-views]')).toBeHidden();
     await expect(page.locator('[data-scan-rates] .wide [data-i]')).toHaveCount(168);
-    await expect(page.locator('[data-scan-rates] [data-value-out]')).toHaveText('16.0');
+    await expect(page.locator('[data-scan-rates] [data-value-out]')).toHaveText('6 of 8');
   });
 });
 
@@ -232,18 +251,21 @@ test('OpticalPitch stages lead from boxes in the picture to positions, each with
 });
 
 for (const [width, size] of [[1440, 'wide'], [390, 'narrow']] as const) {
-  test(`scan rates switch from positions to halves at ${width}px, and a dot names its value`, async ({ page }) => {
+  test(`scan rates switch between players, positions and halves at ${width}px, and a dot names its value`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/projects/body-intelligence/');
     const fig = page.locator('[data-scan-rates]');
     await expect(fig.locator('svg:visible')).toHaveCount(1);
     await expect(fig.locator(`svg.${size}`)).toBeVisible();
-    const button = fig.getByRole('button', { name: 'First vs second half' });
+    // 15 halves in the ranked position and 5 in another one (Khedira 2, Kemlein 1, Burke 2).
+    await expect(fig.locator(`.${size} [data-i]:not(.off)`)).toHaveCount(20);
+    await expect(fig.locator(`.${size} .alt`)).toHaveCount(5);
+    const button = fig.getByRole('button', { name: 'Halves' });
     await button.focus();
     await page.keyboard.press('Enter');
     await expect(fig.locator('[data-value-out]')).toHaveText('r = 0.854');
     await expect(fig.locator(`.${size} [data-i]:not(.off)`)).toHaveCount(138);
-    await fig.getByRole('button', { name: 'By position' }).click();
+    await fig.getByRole('button', { name: 'Positions' }).click();
     await expect(fig.locator(`.${size} [data-i]:not(.off)`)).toHaveCount(168);
     const note = fig.locator('[data-note-out]');
     const before = await note.innerText();

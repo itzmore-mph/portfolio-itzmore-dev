@@ -129,7 +129,7 @@ test('the CV downloads as a PDF', async ({ page }) => {
 for (const path of ['/', '/projects/laimer/']) {
   test(`StatsBomb data is credited with the logo on ${path}`, async ({ page }) => {
     await page.goto(path);
-    const logo = page.locator('figure.laimer figcaption img[src="/brand/statsbomb-logo.png"]');
+    const logo = page.locator('figure.scatter figcaption img[src="/brand/statsbomb-logo.png"]');
     await expect(logo).toHaveAttribute('alt', 'StatsBomb');
     await logo.scrollIntoViewIfNeeded();
     // The image is lazy-loaded, so wait for it after scrolling.
@@ -137,9 +137,8 @@ for (const path of ['/', '/projects/laimer/']) {
   });
 }
 
-test('the portrait has alt text and loads, and the first screen shows analysis instead of a photo', async ({ page }) => {
+test('the portrait on the first screen has alt text and loads', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#home img')).toHaveCount(0);
   const img = page.locator('#about picture img');
   await expect(img).toHaveAttribute('alt', /Moritz Philipp Haaf/);
   await img.scrollIntoViewIfNeeded();
