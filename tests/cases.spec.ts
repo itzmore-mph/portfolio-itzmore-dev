@@ -112,7 +112,7 @@ test.describe('real project images on case pages', () => {
   test('the Laimer case carries the StatsBomb logo once, at the main figure', async ({ page }) => {
     await page.goto('/projects/laimer/');
     await expect(page.locator('main img[alt="StatsBomb"]')).toHaveCount(1);
-    await expect(page.locator('figure.laimer img[alt="StatsBomb"]')).toHaveCount(1);
+    await expect(page.locator('figure.scatter img[alt="StatsBomb"]')).toHaveCount(1);
     await expect(page.locator('[data-case-image] a[href$="report/report.pdf"]').first()).toBeVisible();
   });
 

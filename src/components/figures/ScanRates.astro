@@ -1,27 +1,33 @@
 ---
 /**
  * Head scans per minute, one dot per player and half, from the competition's own results.
- * Two views of the same dots: by position group, and first against second half. Derived values without names.
- * Without JavaScript the position view is complete. `withTable` adds the group averages for the case page.
+ * Three views of the same dots: the eight highest averages by name, all players by position group, and first
+ * against second half. The ranking is the one published in the project's figures/awi_analysis.png.
+ * Without JavaScript the players view is complete. `withTable` adds the group averages for the case page.
  */
 import data from '../../data/viz/scan-rates.json';
 import { awiByPosition, awiFacts, awiSample, awiSource } from '../../data/charts/body-intelligence-awi';
-import { bottom, layout, mean, px, py, rows, rowY, sizes, SCALE, type ScanPoint, type Size } from '../../lib/viz/scan-rates';
+import { bottom, layout, mean, px, py, playerMean, rows, rowY, sizes, SCALE, type ScanPlayer, type ScanPoint, type Size } from '../../lib/viz/scan-rates';
 
 interface Props { withTable?: boolean }
 const { withTable = false } = Astro.props;
 
 const points = data.points as ScanPoint[];
+const players = data.players as ScanPlayer[];
 const top = awiByPosition[0];
-const drawings = (['wide', 'narrow'] as Size[]).map((size) => ({ size, s: sizes[size], end: bottom(size), at: layout(points, size, 'groups') }));
+const overall = points.reduce((a, p) => a + p.v, 0) / points.length;
+const leaders = players.filter((p) => p.g === 'DM').length;
+const khedira = players.findIndex((p) => p.name === 'Rani Khedira');
+const drawings = (['wide', 'narrow'] as Size[]).map((size) => ({ size, s: sizes[size], end: bottom(size), at: layout(points, size, 'players'), hidden: layout(points, size, 'groups') }));
 const ticks = [0, 10, 20, 30];
 const views = [
-  { key: 'groups', label: 'By position', value: top.mean.toFixed(1), unit: 'scans per minute, average for defensive midfielders', note: 'Every dot is one player in one half. Defensive midfielders turn their head most often, goalkeepers least.' },
-  { key: 'halves', label: 'First vs second half', value: `r = ${awiFacts.crossHalfR}`, unit: 'between the two halves', note: `Every dot is now one player in one match, ${awiFacts.crossHalfPairs} in total. On the dashed line, both halves have the same scan rate.` },
+  { key: 'players', label: 'Players', value: `${leaders} of ${players.length}`, unit: 'players with the highest rates are defensive midfielders', note: `Same player, other role and match: Rani Khedira averaged ${playerMean(points, players, khedira).toFixed(1)} scans per minute in defensive midfield and ${playerMean(points, players, khedira, true).toFixed(1)} in central midfield. A hollow dot is a half in another position.` },
+  { key: 'groups', label: 'Positions', value: top.mean.toFixed(1), unit: 'scans per minute, average for defensive midfielders', note: 'Every dot is one player in one half. Defensive midfielders turn their head most often, goalkeepers least.' },
+  { key: 'halves', label: 'Halves', value: `r = ${awiFacts.crossHalfR}`, unit: 'between the two halves', note: `Every dot is now one player in one match, ${awiFacts.crossHalfPairs} in total. On the dashed line, both halves have the same scan rate.` },
 ] as const;
 const n = (v: number) => v.toFixed(1);
 ---
-<figure class="sr" data-scan-rates data-view="groups">
+<figure class="sr" data-scan-rates data-view="players">
   <div class="top">
     <p class="fig-title">How often do players turn their head?</p>
     <div class="seg" role="group" aria-label="Choose a view" data-views hidden>
@@ -32,9 +38,24 @@ const n = (v: number) => v.toFixed(1);
     <p class="fig-value"><strong class="num" data-value-out>{views[0].value}</strong> <span data-unit-out>{views[0].unit}</span></p>
   </div>
   <div class="plot">
-    {drawings.map(({ size, s, end, at }) => (
-      <svg class={size} data-size={size} viewBox={`0 0 ${s.w} ${end + 40}`} role="img" aria-label={`Head scans per minute for ${points.length} player-halves. Averages by position group: ${awiByPosition.map((g) => `${g.group} ${g.mean.toFixed(1)}`).join(', ')}.`}>
+    {drawings.map(({ size, s, end, at, hidden }) => (
+      <svg class={size} data-size={size} viewBox={`0 0 ${s.w} ${end + 40}`} role="img" aria-label={`Head scans per minute for ${points.length} player-halves. Highest averages: ${players.map((p, i) => `${p.name} ${playerMean(points, players, i).toFixed(1)}`).join(', ')}. Averages by position group: ${awiByPosition.map((g) => `${g.group} ${g.mean.toFixed(1)}`).join(', ')}.`}>
         {ticks.map((t) => <><path class="grid" d={`M${n(px(size, t))} ${s.top}V${end}`} /><text class="tick" x={n(px(size, t))} y={end + 16} text-anchor={t === 0 ? 'start' : t === SCALE ? 'end' : 'middle'}>{t}</text></>)}
+        <g class="by-player">
+          <path class="same" d={`M${n(px(size, overall))} ${s.top}V${end}`} />
+          {players.map((p, i) => {
+            const y = rowY(size, i);
+            const ly = size === 'wide' ? y + 4 : y - (s.row - s.label) / 2 - 2;
+            return (
+              <g class:list={['row', { hi: p.g === 'DM' }]}>
+                <path class="grid" d={`M${s.x0} ${y}H${s.x1}`} />
+                <text class="name" x={size === 'wide' ? 0 : s.x0} y={ly}>{p.name} <tspan class="club">{p.club}</tspan></text>
+                <text class="mean" x={size === 'wide' ? s.w : s.x1} y={ly} text-anchor="end">{playerMean(points, players, i).toFixed(1)}</text>
+              </g>
+            );
+          })}
+          <text class="tick axis" x={n(px(size, 15))} y={end + 34} text-anchor="middle">Head scans per minute, dashed line: all players {overall.toFixed(1)}</text>
+        </g>
         <g class="by-group">
           {rows.map((r, i) => {
             const m = mean(points, r.g);
@@ -59,7 +80,7 @@ const n = (v: number) => v.toFixed(1);
             : <text class="tick axis" x={s.x0 + 22} y={s.top + 13}>Second half</text>}
         </g>
         <g class="dots">
-          {points.map((p, i) => <circle class:list={[{ hi: p.g === 'DM', none: !p.g }]} data-i={i} r={s.r} cx={n(at[i]![0])} cy={n(at[i]![1])} />)}
+          {points.map((p, i) => <circle class:list={[{ hi: p.g === 'DM', none: !p.g, alt: p.n !== undefined && p.g !== players[p.n]!.g, off: !at[i] }]} data-i={i} r={s.r} cx={n((at[i] ?? hidden[i]!)[0])} cy={n((at[i] ?? hidden[i]!)[1])} />)}
         </g>
         <g class="by-group">{rows.map((r, i) => <path class:list={['avg', { hi: i === 0, none: !r.g }]} d={`M${n(px(size, mean(points, r.g)))} ${n(rowY(size, i) - 15)}v30`} />)}</g>
       </svg>
@@ -78,14 +99,15 @@ const n = (v: number) => v.toFixed(1);
       </table>
     </details>
   )}
-  <figcaption class="viz-note">{awiSample.activeRows} player-halves from {awiSample.matches} Bundesliga matches. Experimental metric, derived from the competition data and shown without names. <a href={awiSource.url}>Source</a></figcaption>
+  <figcaption class="viz-note">{awiSample.activeRows} player-halves from {awiSample.matches} Bundesliga matches. Experimental metric, derived from the competition data. The top eight are named, as in the project’s published ranking. <a href={awiSource.url}>Source</a></figcaption>
 </figure>
 
 <script>
   import data from '../../data/viz/scan-rates.json';
-  import { layout, px, rows, type ScanPoint, type ScanView, type Size } from '../../lib/viz/scan-rates';
+  import { layout, px, rows, type ScanPlayer, type ScanPoint, type ScanView, type Size } from '../../lib/viz/scan-rates';
 
   const points = data.points as ScanPoint[];
+  const players = data.players as ScanPlayer[];
   const nameOf = (g: string) => rows.find((r) => r.g === g)!.name;
   const partner = points.map((p, i) => (p.p === undefined ? -1 : points.findIndex((q, j) => q.p === p.p && j !== i)));
 
@@ -94,7 +116,7 @@ const n = (v: number) => v.toFixed(1);
     const buttons = [...tabs.querySelectorAll<HTMLButtonElement>('button')];
     const note = root.querySelector<HTMLElement>('[data-note-out]')!;
     const drawings = [...root.querySelectorAll<SVGSVGElement>('[data-size]')].map((svg) => ({ svg, size: svg.dataset.size as Size, dots: [...svg.querySelectorAll<SVGCircleElement>('[data-i]')] }));
-    let view: ScanView = 'groups';
+    let view: ScanView = 'players';
     let resting = note.textContent!;
 
     const place = () => {
@@ -138,7 +160,9 @@ const n = (v: number) => v.toFixed(1);
         if (best < 0) { clear(); return; }
         dots.forEach((d, i) => d.classList.toggle('hover', i === best));
         const p = points[best]!;
-        if (view === 'groups') { note.textContent = `${nameOf(p.g)}, ${p.h === 1 ? 'first' : 'second'} half: ${p.v.toFixed(1)} scans per minute.`; return; }
+        const half = p.h === 1 ? 'first' : 'second';
+        if (view === 'players') { note.textContent = `${players[p.n!]!.name}, ${half} half, ${nameOf(p.g).toLowerCase()}: ${p.v.toFixed(1)} scans per minute.`; return; }
+        if (view === 'groups') { note.textContent = `${nameOf(p.g)}, ${half} half: ${p.v.toFixed(1)} scans per minute.`; return; }
         const q = points[partner[best]!]!;
         const [first, second] = p.h === 1 ? [p, q] : [q, p];
         note.textContent = `${nameOf(p.g || q.g)}: ${first.v.toFixed(1)} in the first half, ${second.v.toFixed(1)} in the second.`;
@@ -171,6 +195,8 @@ const n = (v: number) => v.toFixed(1);
   .tick { font-variant-numeric: tabular-nums; }
   .name, .mean { fill: var(--fg); font-weight: 500; }
   .none .name, .none .mean { fill: var(--muted); font-weight: 400; }
+  /* Labels sit on the grid in the narrow drawing, so they carry a halo. */
+  .name, .mean { paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
   .mean { font-weight: 600; font-variant-numeric: tabular-nums; }
   .avg { stroke: var(--fg); stroke-width: 2.4; stroke-linecap: round; pointer-events: none; }
   .avg.none { stroke: var(--mark-quiet); }
@@ -180,8 +206,11 @@ const n = (v: number) => v.toFixed(1);
   circle.hi { fill: var(--mark); }
   circle.hover { stroke: var(--fg); stroke-width: 2; }
   circle.off { opacity: 0; }
-  .by-group, .by-half { transition: opacity 400ms ease; }
-  [data-view='groups'] .by-half, [data-view='halves'] .by-group { opacity: 0; }
+  .club { fill: var(--muted); font-weight: 400; }
+  [data-view='players'] circle:not(.off) { r: 5.2px; }
+  [data-view='players'] circle.alt { fill: var(--bg); stroke: var(--dot, #8fa299); stroke-width: 1.6; }
+  .by-player, .by-group, .by-half { transition: opacity 400ms ease; }
+  [data-view='players'] :is(.by-group, .by-half), [data-view='groups'] :is(.by-player, .by-half), [data-view='halves'] :is(.by-player, .by-group) { opacity: 0; }
   .readout { font-size: var(--text-sm); min-height: 3.2em; margin: var(--space-3) 0; max-width: 72ch; }
   .fold { margin-bottom: var(--space-2); }
   .fold .data-table { max-width: 620px; }

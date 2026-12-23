@@ -3,8 +3,8 @@
 import { getEntry } from 'astro:content';
 import ProjectCard from './ProjectCard.astro';
 import ReportPreview from './ReportPreview.astro';
-import LaimerComparison from './LaimerComparison.astro';
-import BlindsideShare from './figures/BlindsideShare.astro';
+import LaimerScatter from './figures/LaimerScatter.astro';
+import PressingSequence from './figures/PressingSequence.astro';
 import ControlScene from './figures/ControlScene.astro';
 import OpticalPitchStages from './figures/OpticalPitchStages.astro';
 import ScanRates from './figures/ScanRates.astro';
@@ -20,10 +20,10 @@ const [blindside, control, laimer, body, optical, scouting] = await Promise.all(
       <a class="btn btn-secondary" href="/projects/">View all projects</a>
     </div>
     <div class="gallery">
-      <div class="w5"><ProjectCard entry={blindside!} ground="dark"><BlindsideShare /></ProjectCard></div>
+      <div class="w12"><ProjectCard entry={blindside!} ground="dark"><figure><PressingSequence sequence="slow" /></figure></ProjectCard></div>
       <div class="w7"><ProjectCard entry={control!} ground="dark on-pitch"><ControlScene /></ProjectCard></div>
-      <div class="w5"><ProjectCard entry={laimer!} ground="light"><LaimerComparison /></ProjectCard></div>
-      <div class="w7"><ProjectCard entry={body!} id="recognition" ground="dark"><ScanRates /></ProjectCard></div>
+      <div class="w5"><ProjectCard entry={laimer!} ground="light"><LaimerScatter /></ProjectCard></div>
+      <div class="w12"><ProjectCard entry={body!} id="recognition" ground="dark" wide><ScanRates /></ProjectCard></div>
       <div class="w7" id="building">
         <!-- The capture diagram that used to sit on the homepage now lives in this case. The old anchor still lands on its card. -->
         <ProjectCard entry={optical!} id="camera-to-decision" ground="dark on-pitch">
@@ -47,6 +47,7 @@ const [blindside, control, laimer, body, optical, scouting] = await Promise.all(
   .gallery { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(16px, 1.6vw, 24px); margin-top: var(--space-6); }
   @media (min-width: 1000px) {
     .gallery { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .w12 { grid-column: 1 / -1; }
     .w7 { grid-column: span 7; }
     .w5 { grid-column: span 5; }
   }

@@ -1,0 +1,144 @@
+---
+/**
+ * Figure 1 of the coach report: pressing volume against quick-regain rate for 55 midfielders, with the zone the
+ * hypotheses named before the analysis. Redrawn from the notebook's own values, because the original image is set
+ * for print and too small to read on a phone. Complete without JavaScript; the script adds the player lookup.
+ */
+import cohort from '../../data/viz/laimer-cohort.json';
+import { laimerSample, laimerSource, pressingMeasures } from '../../data/charts/laimer-pressing';
+import { expected, median, plot, sx, sy } from '../../lib/viz/laimer-scatter';
+
+const [volume, rate] = [pressingMeasures[0]!, pressingMeasures[1]!];
+const n = (v: number) => v.toFixed(1);
+const ME = 'Konrad Laimer';
+const players = cohort.players.map((p) => ({ ...p, kind: p.n === ME ? 'me' : p.t === 'Austria' ? 'mate' : 'other' }));
+const rank = { other: 0, mate: 1, me: 2 } as const;
+const drawn = [...players].sort((a, b) => rank[a.kind as keyof typeof rank] - rank[b.kind as keyof typeof rank]);
+// The same players the report labels. dx and dy in drawing units.
+const labels = [
+  { n: 'Nicolas Seiwald', short: 'Seiwald', dx: 0, dy: -10, anchor: 'middle' },
+  { n: 'Florian Grillitsch', short: 'Grillitsch', dx: 9, dy: -5, anchor: 'start' },
+  { n: 'João Maria Lobo Alves Palhinha Gonçalves', short: 'Palhinha', dx: -9, dy: 4, anchor: 'end' },
+].map((l) => ({ ...l, p: players.find((p) => p.n === l.n)! }));
+const me = players.find((p) => p.kind === 'me')!;
+const zone = expected(cohort.players);
+const mid = { v: median(cohort.players.map((p) => p.v)), r: median(cohort.players.map((p) => p.r)) };
+const [left, right, top, bottom] = [plot.left, plot.w - plot.right, plot.top, plot.h - plot.bottom];
+const note = 'The shaded zone was set before the analysis: top quarter for pressing volume, middle half for regain rate. Laimer is inside it.';
+const alphabetical = [...players].filter((p) => p.kind !== 'me').sort((a, b) => a.t.localeCompare(b.t) || a.n.localeCompare(b.n));
+const teams = [...new Set(alphabetical.map((p) => p.t))];
+---
+<figure class="scatter" data-laimer-scatter>
+  <p class="fig-title">He presses more than most. The ball comes back at a typical rate.</p>
+  <dl class="values">
+    <div><dt>Pressures per 90, rank {volume.rank} of {volume.of}</dt><dd class="num">{n(volume.laimer)}</dd></div>
+    <div><dt>Quick-regain rate, rank {rate.rank} of {rate.of}</dt><dd class="num">{n(rate.laimer)}%</dd></div>
+  </dl>
+  <svg viewBox={`0 0 ${plot.w} ${plot.h}`} role="img" aria-label={`Scatter plot of ${players.length} midfielders at EURO 2024. Laimer made ${n(volume.laimer)} pressures per 90, the median is ${n(mid.v)}. Austria won the ball back within five seconds after ${n(rate.laimer)}% of them, the median is ${n(mid.r)}%. He is inside the zone expected before the analysis. Palhinha is far higher on both.`}>
+    <rect class="zone" x={n(sx(zone.v))} y={n(sy(zone.r[1]))} width={n(right - sx(zone.v))} height={n(sy(zone.r[0]) - sy(zone.r[1]))} />
+    <text class="zone-label" x={right - 4} y={n(sy(zone.r[1]) - 6)} text-anchor="end">Expected zone</text>
+    <path class="axis" d={`M${left} ${top}V${bottom}H${right}`} />
+    {[10, 20, 30].map((t) => <text class="tick" x={n(sx(t))} y={bottom + 15} text-anchor="middle">{t}</text>)}
+    {[0, 10, 20, 30].map((t) => <text class="tick" x={left - 6} y={n(sy(t) + 4)} text-anchor="end">{t}%</text>)}
+    <path class="median" d={`M${n(sx(mid.v))} ${top}V${bottom}M${left} ${n(sy(mid.r))}H${right}`} />
+    <text class="tick" x={n(sx(mid.v) + 5)} y={top + 9}>Median {n(mid.v)}</text>
+    <text class="tick" x={right - 4} y={n(sy(mid.r) - 5)} text-anchor="end">Median {n(mid.r)}%</text>
+    <text class="tick" x={right} y={plot.h - 3} text-anchor="end">Pressures per 90, adjusted to 50% possession</text>
+    {drawn.map((p) => <circle class={p.kind} data-dot={p.n} cx={n(sx(p.v))} cy={n(sy(p.r))} r={p.kind === 'me' ? 8 : p.kind === 'mate' ? 5.6 : 4.2} />)}
+    {labels.map((l) => <text class="name" x={n(sx(l.p.v) + l.dx)} y={n(sy(l.p.r) + l.dy)} text-anchor={l.anchor}>{l.short}</text>)}
+    <path class="lead" d={`M${n(sx(me.v) + 7)} ${n(sy(me.r) + 6)}L${n(sx(me.v) + 20)} ${n(sy(me.r) + 20)}`} />
+    <text class="me-label" x={n(sx(me.v) + 22)} y={n(sy(me.r) + 30)}>Laimer</text>
+  </svg>
+  <ul role="list" class="key">
+    <li><span class="dot me" aria-hidden="true"></span>Laimer</li>
+    <li><span class="dot mate" aria-hidden="true"></span>Austria teammates</li>
+    <li><span class="dot" aria-hidden="true"></span>Other midfielders</li>
+  </ul>
+  <p class="find" data-find hidden>
+    <label><span>Compare with</span>
+      <select data-pick>
+        <option value="">Choose a midfielder</option>
+        {teams.map((t) => <optgroup label={t}>{alphabetical.filter((p) => p.t === t).map((p) => <option value={p.n}>{p.n}</option>)}</optgroup>)}
+      </select>
+    </label>
+  </p>
+  <p class="readout" aria-live="polite" data-note>{note}</p>
+  <figcaption class="viz-note">
+    <span>{players.length} midfielders with at least 180 minutes, {laimerSample.competition}. Figure 1 of the report, redrawn from its data. Data: <a href={laimerSample.dataUrl}>{laimerSample.data}</a>. <a href={laimerSource.url}>Source</a></span>
+    <!-- The StatsBomb Public Data User Agreement (clause 1.4) requires the StatsBomb logo on published analysis. Once per page. -->
+    <span class="sb-credit"><img src="/brand/statsbomb-logo.png" alt="StatsBomb" width="100" height="16" loading="lazy" decoding="async" /></span>
+  </figcaption>
+</figure>
+
+<script>
+  import cohort from '../../data/viz/laimer-cohort.json';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-laimer-scatter]')) {
+    const svg = root.querySelector('svg')!;
+    const note = root.querySelector<HTMLElement>('[data-note]')!;
+    const pick = root.querySelector<HTMLSelectElement>('[data-pick]')!;
+    const dots = [...root.querySelectorAll<SVGCircleElement>('[data-dot]')];
+    const rest = note.textContent!;
+
+    const show = (name: string) => {
+      dots.forEach((d) => d.classList.toggle('on', d.dataset.dot === name));
+      const p = cohort.players.find((c) => c.n === name);
+      note.textContent = p ? `${p.n}, ${p.t}: ${p.v.toFixed(1)} pressures per 90, ${p.r.toFixed(1)}% followed by a quick regain, in ${p.m} minutes.` : rest;
+    };
+    pick.addEventListener('change', () => show(pick.value));
+    svg.addEventListener('pointerleave', () => show(pick.value));
+    svg.addEventListener('pointermove', (e) => {
+      const box = svg.getBoundingClientRect();
+      const k = svg.viewBox.baseVal.width / box.width;
+      const [x, y] = [(e.clientX - box.left) * k, (e.clientY - box.top) * k];
+      let best = pick.value;
+      let reach = 13;
+      for (const d of dots) {
+        const dist = Math.hypot(Number(d.getAttribute('cx')) - x, Number(d.getAttribute('cy')) - y);
+        if (dist < reach) { best = d.dataset.dot!; reach = dist; }
+      }
+      show(best);
+    });
+    root.querySelector<HTMLElement>('[data-find]')!.hidden = false;
+  }
+</script>
+
+<style>
+  .scatter { container-type: inline-size; }
+  .values { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin: var(--space-4) 0; }
+  .values div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+  .values dt { font-size: var(--text-sm); color: var(--muted); line-height: 1.35; }
+  .values dd { font-size: clamp(2.25rem, 1.6rem + 1.8vw, 3.25rem); font-weight: 600; letter-spacing: -0.045em; line-height: 1.1; color: var(--mark); }
+  svg { width: 100%; overflow: visible; }
+  text { font: 13px var(--font-sans); fill: var(--muted); font-variant-numeric: tabular-nums; }
+  .zone { fill: var(--mark); fill-opacity: 0.12; }
+  .zone-label { fill: var(--mark); font-weight: 600; }
+  .axis { fill: none; stroke: var(--mark-quiet); }
+  .median { fill: none; stroke: var(--fg); stroke-opacity: 0.55; stroke-dasharray: 2 4; }
+  .name { fill: var(--fg); font-weight: 500; }
+  .me-label { fill: var(--fg); font-size: 15px; font-weight: 600; }
+  .lead { stroke: var(--fg); }
+  circle { stroke: var(--bg); stroke-width: 1; }
+  .sheet circle { stroke: var(--surface); }
+  .other { fill: var(--mark-quiet); }
+  .mate { fill: var(--data-compare); }
+  .me { fill: var(--mark); }
+  circle.on { stroke: var(--fg); stroke-width: 2.4; }
+  .key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin-top: var(--space-4); font-size: var(--text-sm); }
+  .key li { display: inline-flex; align-items: center; gap: 8px; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--mark-quiet); }
+  .dot.me { background: var(--mark); }
+  .dot.mate { background: var(--data-compare); }
+  .find { margin-top: var(--space-4); }
+  .find[hidden] { display: block; visibility: hidden; }
+  .find label { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--text-sm); }
+  select { flex: 1 1 200px; min-width: 0; max-width: 340px; min-height: var(--target); padding: 0 var(--space-3); color: var(--fg); background: var(--surface); border: 1px solid var(--mark-quiet); border-radius: var(--radius-pill); font: inherit; }
+  .readout { font-size: var(--text-sm); min-height: 4.7em; margin: var(--space-3) 0; max-width: 62ch; }
+  figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-5); }
+  .sb-credit { flex: none; line-height: 0; }
+  .sb-credit img { width: 72px; }
+  /* The logo has dark parts, so it keeps a white ground on dark cards. */
+  :global(.dark) .sb-credit { padding: 5px 7px; background: #fff; border-radius: 6px; }
+  @container (min-width: 400px) { text { font-size: 11.5px; } .me-label { font-size: 14px; } }
+  @container (min-width: 520px) { text { font-size: 9.5px; } .me-label { font-size: 12px; } }
+</style>

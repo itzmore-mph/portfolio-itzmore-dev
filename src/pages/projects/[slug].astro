@@ -15,6 +15,7 @@ import PressingSequence from '../../components/figures/PressingSequence.astro';
 import ControlScene from '../../components/figures/ControlScene.astro';
 import HeadScan from '../../components/figures/HeadScan.astro';
 import OpticalPitchStages from '../../components/figures/OpticalPitchStages.astro';
+import LaimerScatter from '../../components/figures/LaimerScatter.astro';
 import PressureMap from '../../components/figures/PressureMap.astro';
 import ScanRates from '../../components/figures/ScanRates.astro';
 import PitchControlEvidence from '../../components/figures/PitchControlEvidence.astro';
@@ -71,7 +72,7 @@ const related = d.related?.map((r) => all.find((e) => e.id === r)!) ?? [];
         <div class="lead" data-lead-visual>
           {id === 'blindside' && <PressingSequence sequence="slow" />}
           {id === 'pitch-control' && <ControlScene />}
-          {id === 'laimer' && <LaimerComparison withTable />}
+          {id === 'laimer' && <LaimerScatter />}
           {id === 'body-intelligence' && <ScanRates withTable />}
           {id === 'opticalpitch' && <OpticalPitchStages />}
           {id === 'scouting' && <CaseImage item={image!} />}
@@ -110,7 +111,7 @@ const related = d.related?.map((r) => all.find((e) => e.id === r)!) ?? [];
         <div class="two"><div class="sheet rise"><BlindsideKappa withTable /></div><div class="sheet rise"><CaseImage item={image!} /></div></div>
       </>}
       {id === 'pitch-control' && <div class="two wide-left"><div class="sheet rise"><PitchControlEvidence /></div><Advice label={d.actionLabel} text={d.action!} /></div>}
-      {id === 'laimer' && <div class="two"><div class="column"><div class="sheet rise"><PressureMap /></div><Advice label={d.actionLabel} text={d.action!} /></div><div class="sheet rise"><CaseImage item={image!} /></div></div>}
+      {id === 'laimer' && <div class="two"><div class="column"><div class="sheet rise"><LaimerComparison withTable /></div><div class="sheet rise"><PressureMap /></div></div><div class="column"><div class="sheet rise"><CaseImage item={image!} /></div><Advice label={d.actionLabel} text={d.action!} /></div></div>}
       {id === 'body-intelligence' && <div class="two wide-left">
         <section class="sheet dark on-pitch rise" aria-labelledby="scan-h">
           <h2 id="scan-h">What counts as a scan</h2>

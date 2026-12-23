@@ -72,8 +72,6 @@ const me = order.at(-1)!;
   </table></details>}
   <figcaption class="viz-note">
     <span>{laimerSample.matches} matches, {laimerSample.minutes} minutes, {laimerSample.competition}. Data: <a href={laimerSample.dataUrl}>{laimerSample.data}</a></span>
-    <!-- The StatsBomb Public Data User Agreement (clause 1.4) requires the StatsBomb logo on published analysis. Once per page. -->
-    <span class="sb-credit"><img src="/brand/statsbomb-logo.png" alt="StatsBomb" width="100" height="16" loading="lazy" decoding="async" /></span>
   </figcaption>
 </figure>
 
@@ -207,10 +205,6 @@ const me = order.at(-1)!;
   .steps { margin-top: var(--space-2); }
   .nowrap, .base td:nth-child(3), .base td:nth-child(4) { white-space: nowrap; }
   figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-5); margin-top: var(--space-4); }
-  .sb-credit { flex: none; line-height: 0; }
-  .sb-credit img { width: 72px; }
-  /* The logo has dark parts, so it keeps a white ground on dark cards. */
-  :global(.dark) .sb-credit { padding: 5px 7px; background: #fff; border-radius: 6px; }
   /* Larger axis text on phones, because the chart is scaled down. */
   @media (max-width: 480px) {
     .tick { font-size: 15px; } .me-label { font-size: 17px; }

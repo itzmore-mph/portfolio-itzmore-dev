@@ -1,8 +1,10 @@
 import { swarm } from './swarm';
 
-/** One player in one half. `g` position group ('' without a position code), `h` half, `v` scans per minute, `p` links both halves. */
-export interface ScanPoint { g: string; h: 1 | 2; v: number; p?: number }
-export type ScanView = 'groups' | 'halves';
+/** One player in one half. `g` position group ('' without a position code), `h` half, `v` scans per minute, `p` links both halves, `n` points to a named player. */
+export interface ScanPoint { g: string; h: 1 | 2; v: number; p?: number; n?: number }
+/** One row of the ranking: a player in one position group, highest average first. */
+export interface ScanPlayer { name: string; club: string; g: string }
+export type ScanView = 'players' | 'groups' | 'halves';
 
 export const SCALE = 30;
 /** Rows from the highest to the lowest average. Points without a position code come last. */
@@ -29,6 +31,12 @@ export const mean = (points: readonly ScanPoint[], g: string) => {
   return v.reduce((a, b) => a + b, 0) / v.length;
 };
 
+/** Average of a ranked player in the position group of the ranking, and in any other group. */
+export function playerMean(points: readonly ScanPoint[], players: readonly ScanPlayer[], n: number, other = false): number {
+  const v = points.filter((p) => p.n === n && (p.g === players[n]!.g) !== other).map((p) => p.v);
+  return v.reduce((a, b) => a + b, 0) / v.length;
+}
+
 /** First- and second-half rate of every player-match with both halves, in the order of `p`. */
 export function pairs(points: readonly ScanPoint[]): [number, number][] {
   const out: [number, number][] = [];
@@ -44,12 +52,14 @@ export function correlation(xy: readonly [number, number][]): number {
   return sxy / Math.sqrt(sxx * syy);
 }
 
-/** Position of every point. In the halves view both dots of a pair meet in one place, single halves are null. */
+/** Position of every point. In the halves view both dots of a pair meet in one place, single halves are null.
+    In the players view only the ranked players have a place. */
 export function layout(points: readonly ScanPoint[], size: Size, view: ScanView): ([number, number] | null)[] {
   if (view === 'halves') {
     const xy = pairs(points);
     return points.map((p) => (p.p === undefined ? null : [px(size, xy[p.p]![0]), py(size, xy[p.p]![1])]));
   }
+  if (view === 'players') return points.map((p) => (p.n === undefined ? null : [px(size, p.v), rowY(size, p.n)]));
   const out: [number, number][] = [];
   rows.forEach((row, i) => {
     const idx = points.flatMap((p, k) => (p.g === row.g ? [k] : []));

@@ -47,7 +47,7 @@ test('Body Intelligence values match the notebook and README', () => {
     ['DM', 16.0, 43], ['CB', 13.5, 33], ['FW', 12.7, 24], ['WM', 12.4, 18], ['FB', 11.8, 9], ['CM', 11.3, 13], ['GK', 5.9, 12],
   ]);
   expect(awiByPosition.reduce((s, g) => s + g.n, 0)).toBeLessThanOrEqual(awiSample.activeRows);
-  expect([awiFacts.crossHalfR, awiFacts.crossHalfPairs, awiFacts.prePassUplift, awiFacts.awiPqiR, awiFacts.awiPqiN]).toEqual([0.854, 69, 59, -0.11, 198]);
+  expect([awiFacts.crossHalfR, awiFacts.crossHalfPairs, awiFacts.prePassUplift]).toEqual([0.854, 69, 59]);
   expect(awiSource.url).toContain(awiSource.commit);
 });
 

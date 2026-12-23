@@ -1,7 +1,7 @@
 ---
 /**
  * One free kick through four stages of the pipeline, drawn on the real camera picture. All marks are the pipeline's
- * own unsmoothed output. No person is shown: the picture is the median of the video, so everyone who moves is gone,
+ * own output, with unsmoothed positions; only the paths and arrows are averaged. No person is shown: the picture is the median of the video, so everyone who moves is gone,
  * and the players are flat outlines (see scripts/data/opticalpitch_stages.py).
  */
 import { Image } from 'astro:assets';
@@ -10,7 +10,7 @@ import data from '../../data/viz/opticalpitch-stages.json';
 import { phase1Lines, phase1Sample } from '../../data/charts/opticalpitch-phase1';
 import PlayerControls from '../PlayerControls.astro';
 import { pitchLines, corners } from '../../lib/viz/pitch';
-import { mark, metres, path, pitchTransform, shape, stages, CANVAS, FOLLOW, type StageData } from '../../lib/viz/stages';
+import { arrow, mark, metres, path, pitchTransform, shape, stages, CANVAS, FOLLOW, type StageData } from '../../lib/viz/stages';
 
 const d = data as unknown as StageData;
 const still = 4;
@@ -33,6 +33,7 @@ const players = d.teams.map((team, k) => ({ k, team, p: mark(d, k, still, 0) }))
               <path class="shape" d={shape(d, k, still)} />
               {p && <rect class="box" rx="2" x={-p.w / 2} y={-p.h} width={p.w} height={p.h} />}
               {p && <text class="id num" y={-p.h - 6} text-anchor="middle">{k + 1}</text>}
+              <path class="run" d={arrow(d, k, still)} />
               {team === 'B' ? <rect class="dot" x="-8" y="-8" width="16" height="16" rx="3" /> : <circle class="dot" r="9" />}
               {k === FOLLOW && <g class="fix"><path class="lock" d={corners(19, 8)} /><text class="metres num" y="-30" text-anchor="middle">{p && metres(p.metres)}</text></g>}
             </g>
@@ -46,12 +47,12 @@ const players = d.teams.map((team, k) => ({ k, team, p: mark(d, k, still, 0) }))
     <p class="says" data-says aria-live="polite">{stages[0]!.says}</p>
   </div>
   <PlayerControls duration={(d.frames.length - 1) / d.fps} still={still} label="Time in the free kick" />
-  <figcaption class="viz-note">Pipeline output for one free kick, unsmoothed. The values come from separate test clips. Video: <a href="https://github.com/AtomScott/SoccerTrack-v2">SoccerTrack v2</a>, Scott et al., <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Players are removed from the picture and shown as outlines.</figcaption>
+  <figcaption class="viz-note">Pipeline output for one free kick, positions unsmoothed, paths and arrows averaged. The values come from separate test clips. Video: <a href="https://github.com/AtomScott/SoccerTrack-v2">SoccerTrack v2</a>, Scott et al., <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Players are removed from the picture and shown as outlines.</figcaption>
 </figure>
 
 <script>
   import { createPlayer } from '../../lib/viz/player';
-  import { mark, metres, path, shape, FOLLOW, type StageData } from '../../lib/viz/stages';
+  import { arrow, mark, metres, path, shape, FOLLOW, type StageData } from '../../lib/viz/stages';
 
   for (const root of document.querySelectorAll<HTMLElement>('[data-op-stages]')) {
     const start = async () => {
@@ -60,7 +61,7 @@ const players = d.teams.map((team, k) => ({ k, team, p: mark(d, k, still, 0) }))
       const out = (name: string) => root.querySelector<HTMLElement>(`[data-${name}]`)!;
       const label = root.querySelector('.metres')!;
       const players = [...root.querySelectorAll<SVGElement>('[data-k]')].map((g) => ({
-        k: Number(g.dataset.k), g, at: g.querySelector('.at')!, trail: g.querySelector('.trail')!,
+        k: Number(g.dataset.k), g, at: g.querySelector('.at')!, trail: g.querySelector('.trail')!, run: g.querySelector('.run')!,
         shape: g.querySelector('.shape')!, box: g.querySelector('.box')!, id: g.querySelector('.id')!,
       }));
       const last = steps.length - 1;
@@ -85,7 +86,8 @@ const players = d.teams.map((team, k) => ({ k, team, p: mark(d, k, still, 0) }))
             p.box.setAttribute('height', s.h.toFixed(1));
             p.id.setAttribute('y', (-s.h - 6).toFixed(1));
           }
-          if (stage > 0) p.trail.setAttribute('d', path(d, p.k, t, m));
+          if (stage === 1) p.trail.setAttribute('d', path(d, p.k, t, m));
+          if (stage === last) p.run.setAttribute('d', arrow(d, p.k, t));
           if (p.k === FOLLOW) label.textContent = metres(s.metres);
         }
       };
@@ -147,6 +149,7 @@ const players = d.teams.map((team, k) => ({ k, team, p: mark(d, k, still, 0) }))
   .t-A { --team: var(--data-focus); } .t-B { --team: var(--data-compare); } .t-GK { --team: #fff; }
   .dot { fill: var(--team); }
   .t-GK .dot { fill: var(--surface); stroke: #fff; stroke-width: 3; }
+  .run { fill: none; stroke: var(--team); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity 300ms ease; }
   .fix { opacity: 0; transition: opacity 300ms ease; }
   .lock { fill: none; stroke: #fff; stroke-width: 2.5; }
   .metres { fill: #fff; font: 600 20px var(--font-sans); paint-order: stroke; stroke: var(--surface); stroke-width: 6px; }
@@ -155,8 +158,7 @@ const players = d.teams.map((team, k) => ({ k, team, p: mark(d, k, still, 0) }))
   [data-stage='2'] .shape { fill: var(--team); }
   [data-stage='2'] .box { stroke: var(--team); }
   [data-stage='3'] :is(.shape, .box), [data-stage='3'] :global(.camera), [data-stage='3'] .canvas::after { opacity: 0; }
-  [data-stage='3'] :is(.pitch, .dot, .fix) { opacity: 1; }
-  [data-stage='3'] .trail { opacity: 0.75; stroke: var(--team); }
+  [data-stage='3'] :is(.pitch, .dot, .run, .fix) { opacity: 1; }
 
   .read { margin: var(--space-4) 0 var(--space-3); }
   .says { min-height: 3.2em; margin-top: var(--space-1); }
@@ -165,7 +167,7 @@ const players = d.teams.map((team, k) => ({ k, team, p: mark(d, k, still, 0) }))
   @media (min-width: 700px) {
     .stage { height: auto; }
     .canvas { position: relative; left: 0; width: 100%; }
-    .read { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-5); }
+    .read { min-height: 6em; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-5); }
     .says { min-height: 0; margin: 0; }
   }
 </style>

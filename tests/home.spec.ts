@@ -1,29 +1,26 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('homepage', () => {
-  test('first screen at 390 px shows name, role, city, both actions and the start of the figure', async ({ page }) => {
+  test('first screen at 390 px introduces Moritz with the lead statement, role, city, portrait and both actions', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
     const box = async (sel: string) => (await page.locator(sel).first().boundingBox())!;
-    await expect(page.locator('#home h1')).toHaveText('Football Data Scientist');
-    await expect(page.locator('#home .who')).toHaveText('Moritz Philipp Haaf · Vienna, Austria');
+    await expect(page.locator('#home h1')).toHaveText('From the camera to the decision.');
+    await expect(page.locator('#home .who')).toHaveText('Hi, I’m Moritz Haaf, a football data scientist in Vienna.');
     for (const sel of ['#home h1', '#home [data-cv-link]', '#home a[href="#projects"]']) {
       const b = await box(sel);
       expect(b.y + b.height, sel).toBeLessThanOrEqual(844);
     }
-    // The figure follows the text and a good part of it is visible without scrolling.
-    const stage = await box('#home .stage');
-    expect(stage.y).toBeGreaterThan((await box('#home .actions')).y);
-    expect(stage.y).toBeLessThan(844 / 2 + 60);
+    expect((await box('#home picture img')).y).toBeLessThan((await box('#home h1')).y);
   });
 
-  test('CV access appears in navigation, hero, about and contact with one destination', async ({ page }) => {
+  test('CV access appears in navigation, introduction and contact with one destination', async ({ page }) => {
     await page.goto('/');
     const hrefs = await page.locator('[data-cv-link]').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
     expect(new Set(hrefs).size).toBe(1);
     // The header holds two links, one for the wide navigation and one for the menu. Only one is ever shown.
     await expect(page.locator('header [data-cv-link]:visible')).toHaveCount(1);
-    for (const id of ['home', 'about', 'contact']) await expect(page.locator(`#${id} [data-cv-link]`), id).toHaveCount(1);
+    for (const id of ['home', 'contact']) await expect(page.locator(`#${id} [data-cv-link]`), id).toHaveCount(1);
   });
 
   test('all six projects in the agreed order, each with a figure and one case link in view', async ({ page }) => {
@@ -37,6 +34,13 @@ test.describe('homepage', () => {
       expect(words).toBeGreaterThanOrEqual(25);
       expect(words).toBeLessThanOrEqual(45);
     }
+  });
+
+  test('the introduction comes first, the BLINDSIDE sequence belongs to its project card', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('main > section').first()).toHaveAttribute('id', 'home');
+    await expect(page.locator('#home [data-pressing]')).toHaveCount(0);
+    await expect(page.locator('#projects article').first().locator('[data-pressing]')).toHaveCount(1);
   });
 
   test('homepage links to code and reports only through the case pages', async ({ page }) => {

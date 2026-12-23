@@ -58,9 +58,6 @@ export const awiFacts = {
   crossHalfPairs: 69,
   /** AWI in the five seconds before a pass, relative to the player's whole-half rate. */
   prePassUplift: 59,
-  /** AWI against PQI on all player-halves where both are defined. */
-  awiPqiR: -0.11,
-  awiPqiN: 198,
   scanThresholdDeg: 45,
   scanWindowS: 0.5,
   pqiWeights: { orientation: 40, stance: 30, proximity: 30 },

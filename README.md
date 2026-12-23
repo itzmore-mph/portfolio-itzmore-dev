@@ -38,7 +38,7 @@ Astro 7 runs `astro preview` as a background daemon with a lock file. The Playwr
 
 **Pages and components**
 
-- `src/pages/index.astro`: hero, six project cards, about, writing, contact. `ProjectCard.astro` takes the figure of its own project; the anchors `#building` and `#camera-to-decision` land on the OpticalPitch card.
+- `src/pages/index.astro`: introduction with portrait and lead statement (`Hero.astro`, also `#about`), six project cards, writing, contact. `ProjectCard.astro` takes the figure of its own project, `wide` puts the text beside it; the anchors `#building` and `#camera-to-decision` land on the OpticalPitch card.
 - `src/pages/projects/[slug].astro`: one template for all cases. The `views` map sets background and layout per case; the page fails to build for a published case without a view.
 - `src/pages/projects/index.astro`: all cases with a still preview from `ProjectThumb.astro`, which draws from the same data files as the figures. The previews also link the related cases.
 - `src/components/CameraToDecision.astro`: the Capture, Track, Review diagram. It belongs to the OpticalPitch case and is linked from the Hawk-Eye entry on the Experience page.
@@ -52,10 +52,10 @@ Astro 7 runs `astro preview` as a background daemon with a lock file. The Playwr
 
 | Figure | File | What it shows | Source and terms |
 | --- | --- | --- | --- |
-| Hero, BLINDSIDE | `blindside-*.json` | Real tracking and pose data of two presses. The 200° field is an assumption | SkillCorner open data |
+| BLINDSIDE | `blindside-*.json` | Real tracking and pose data of two presses. The 200° field is an assumption | SkillCorner open data |
 | Pitch control | `pitch-control-scene.json` | Annotated positions at one real free kick (SNGS-066, frame 16). The surfaces are calculated at build time with the thesis model (`src/lib/viz/control.ts`). The two detection errors are added by hand | SoccerNet GSR annotations, public in soccernet-setpiece-vision |
-| Laimer | `laimer-cohort.json` | Rates of 55 midfielders, locations of 61 pressures | Hudl StatsBomb Open Data |
-| Body Intelligence | `scan-rates.json` | Scan rate of every player-half (168) by position, and first against second half (69 pairs). No names. Experimental | Derived from the competition data. `scan_rates.py` reads a results file that is not public |
+| Laimer | `laimer-cohort.json` | Rates of 55 midfielders, locations of 61 pressures. The scatter is figure 1 of the coach report, redrawn from its data | Hudl StatsBomb Open Data |
+| Body Intelligence | `scan-rates.json` | Scan rate of every player-half (168): the eight highest averages by name as published in the repository (`figures/awi_analysis.png`), all by position, and first against second half (69 pairs). Experimental | Derived from the competition data. `scan_rates.py` reads a results file that is not public |
 | Body Intelligence, method | `head-scan.json` | One player's head turn, as an example of the method. Not from the competition data | SkillCorner open data |
 | OpticalPitch | `opticalpitch-stages.json`, `src/assets/opticalpitch-camera.webp` | Unsmoothed pipeline output for one free kick in four stages, on the real camera picture. The picture is the median of 48 video frames, so no player is in it; the players are flat outlines | SoccerTrack v2, CC BY 4.0 |
 
