@@ -43,13 +43,10 @@ for (const c of drafts) {
   });
 }
 
-test('project index lists six cases, category anchors and the archive', async ({ page }) => {
+test('project index lists six captioned cases and the archive', async ({ page }) => {
   await page.goto('/projects/');
   await expect(page.locator('.cases > li')).toHaveCount(6);
-  for (const id of ['video', 'tracking', 'coaching', 'recruitment', 'archive']) {
-    await expect(page.locator(`#${id}`), id).toHaveCount(1);
-    await expect(page.locator(`.cats a[href="#${id}"]`), id).toHaveCount(1);
-  }
+  await expect(page.locator('.cases .shot .viz-note')).toHaveCount(6);
   await expect(page.locator('#archive li')).toHaveCount(4);
   for (const c of published) await expect(page.locator(`.cases a[href="/projects/${c.id}/"]`).first()).toBeVisible();
 });

@@ -1,15 +1,20 @@
 ---
-/** Project index: six cases with a preview and one number each, grouped by topic, and the earlier projects. */
+/** Project index: six cases each with a captioned preview, and the earlier projects. */
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectThumb from '../../components/ProjectThumb.astro';
-import { categories } from '../../lib/case-schema';
 import { archive } from '../../data/archive';
 import { site } from '../../data/site';
 
 const entries = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const categoryName: Record<(typeof categories)[number], string> = {
-  video: 'Match video', tracking: 'Tracking and body pose', coaching: 'Player analysis', recruitment: 'Recruitment',
+/** What each preview shows. The previews carry no labels of their own. */
+const captions: Record<string, string> = {
+  blindside: 'One press from above. The solid cone is where the ball carrier’s head faces, the dashed cone is where he is moving. The framed dot is the presser.',
+  'pitch-control': 'A free kick from above. Circles attack, squares defend. Green areas lean to the attack, blue areas to the defence.',
+  laimer: 'Pressures per 90 at EURO 2024, one dot per midfielder. Further right means more. The dark dot is Laimer.',
+  'body-intelligence': 'Head scans per minute, one dot per player and half. Rows from top: defensive midfield (highlighted), centre-back, forward, wide midfield, full-back, central midfield, goalkeeper.',
+  opticalpitch: 'Players located in a camera picture and marked by team.',
+  scouting: 'Page one of the demo report, for a fictional player.',
 };
 ---
 <BaseLayout title={`Work · ${site.name}, ${site.role}`} description="Football analytics projects on pressing, pitch control, head scanning, tracking from video and scouting, with methods, results and limits.">
@@ -17,49 +22,28 @@ const categoryName: Record<(typeof categories)[number], string> = {
     <div class="wrap">
       <h1>Work</h1>
       <p class="lede">Projects on pressing, space control, body orientation and scouting. Each case study covers the method, the results and the limits.</p>
-      <nav aria-label="Project topics" class="cats">
-        <ul role="list">
-          {categories.map((c) => <li><a href={`#${c}`}>{categoryName[c]}</a></li>)}
-          <li><a href="#archive">Earlier projects</a></li>
-        </ul>
-      </nav>
     </div>
   </header>
 
   <section class="wrap" aria-labelledby="cases-h">
     <h2 id="cases-h" class="visually-hidden">Case studies</h2>
     <ol role="list" class="cases">
-      {entries.map((e) => {
-        const k = e.data.keyFindings?.[0];
-        return (
+      {entries.map((e) => (
           <li class="rise">
-            <a class="preview" href={`/projects/${e.id}/`} tabindex="-1" aria-hidden="true"><ProjectThumb id={e.id} logo={false} /></a>
+            <div class="shot">
+              <a class="preview" href={`/projects/${e.id}/`} tabindex="-1" aria-hidden="true"><ProjectThumb id={e.id} logo={false} /></a>
+              <p class="viz-note">{captions[e.id]}</p>
+            </div>
             <div class="body">
               <p class="meta">{e.data.kicker} · {e.data.status}</p>
               <h3><a href={`/projects/${e.id}/`}>{e.data.title}</a></h3>
               <p class="teaser">{e.data.teaser}</p>
-              {k && <p class="stat"><span class="value">{k.value}</span><span>{k.text}</span></p>}
               <p class="tags">{e.data.tags.map((t) => <span>{t}</span>)}</p>
             </div>
           </li>
-        );
-      })}
+      ))}
     </ol>
     <p class="viz-note credits">Previews are drawn from the project data: SkillCorner open data, SoccerNet GSR annotations, Hudl StatsBomb Open Data, SoccerTrack v2 (CC BY 4.0) and derived scan rates from the AWS World Sports Innovation Cup entry. The player in the scout report is fictional. <img class="sb" src="/brand/statsbomb-logo.png" alt="StatsBomb" width="100" height="16" loading="lazy" decoding="async" /></p>
-  </section>
-
-  <section class="wrap topics" aria-labelledby="topic-h">
-    <h2 id="topic-h">By topic</h2>
-    <div class="topic-grid">
-      {categories.map((c) => (
-        <section id={c} aria-labelledby={`${c}-h`}>
-          <h3 id={`${c}-h`}>{categoryName[c]}</h3>
-          <ul role="list">
-            {entries.filter((e) => e.data.category.includes(c)).map((e) => <li><a href={`/projects/${e.id}/`}>{e.data.title}</a></li>)}
-          </ul>
-        </section>
-      ))}
-    </div>
   </section>
 
   <section class="wrap archive" id="archive" aria-labelledby="arch-h">
@@ -76,38 +60,27 @@ const categoryName: Record<(typeof categories)[number], string> = {
 </BaseLayout>
 
 <style>
-  .cats ul { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-6); }
-  .cats a { display: inline-flex; align-items: center; min-height: var(--target); padding: 0 18px; border: 1px solid var(--line); border-radius: var(--radius-pill); font-size: var(--text-sm); text-decoration: none; transition: border-color var(--ease); }
-  .cats a:hover { border-color: var(--fg); }
   .cases { display: grid; gap: var(--space-8); padding-top: var(--space-8); }
   .cases li { display: grid; gap: var(--space-5) var(--space-7); align-items: center; }
   .preview { display: block; }
+  .shot .viz-note { margin-top: var(--space-3); }
   .cases h3 { font-size: var(--text-3xl); letter-spacing: -0.045em; margin: var(--space-2) 0 var(--space-4); }
   h3 a { text-decoration: none; }
   h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
   .meta { font-size: var(--text-sm); color: var(--muted); }
-  .teaser { max-width: 58ch; }
-  .stat { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-4); align-items: center; font-size: var(--text-sm); color: var(--muted); margin: var(--space-5) 0; padding: var(--space-4) 0; border-block: 1px solid var(--line); }
-  .value { font-size: var(--text-xl); font-weight: 600; letter-spacing: -0.04em; line-height: 1.15; color: var(--fg); }
+  .teaser { max-width: 58ch; margin-bottom: var(--space-4); }
   .tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
   .tags span { padding: 5px 12px; border-radius: var(--radius-pill); background: var(--track); font-size: var(--text-xs); }
   .credits { margin-top: var(--space-7); max-width: 90ch; }
   .sb { display: inline-block; width: 72px; height: auto; margin-left: var(--space-2); vertical-align: middle; }
   h2 { font-size: var(--text-2xl); }
-  .topics { padding: var(--space-8) 0; }
-  .topic-grid { display: grid; gap: var(--space-5) var(--gap); margin-top: var(--space-5); }
-  .topic-grid h3 { font-size: var(--text-lg); letter-spacing: -0.02em; }
-  .topic-grid section { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-5); }
-  .topic-grid a { display: inline-flex; align-items: center; min-height: var(--target); }
   .archive { padding: 0 0 var(--space-9); }
   .archive ul { margin-top: var(--space-4); border-top: 1px solid var(--line); }
   .archive li { padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
   .archive p { font-size: var(--text-sm); max-width: var(--prose); }
-  @media (min-width: 700px) { .topic-grid { grid-template-columns: 1fr 1fr; } }
   @media (min-width: 1000px) {
     .cases li { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); }
-    .cases li:nth-child(even) .preview { order: 2; }
-    .topic-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .cases li:nth-child(even) .shot { order: 2; }
     .archive li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--gap); align-items: center; }
   }
 </style>
