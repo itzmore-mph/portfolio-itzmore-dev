@@ -13,7 +13,7 @@ import { site } from '../data/site';
       </div>
       <svg class="frame" viewBox="0 0 100 122" aria-hidden="true" focusable="false"><path d="M0 16V0H16M84 0H100V16M100 106V122H84M16 122H0V106" /></svg>
       <div class="text">
-        <p class="who">Hi, I’m Moritz Haaf, a football data scientist in Vienna.</p>
+        <p class="who">Hi, I’m Moritz Haaf, <span>a football data scientist in Vienna.</span></p>
         <h1 id="hero-h">{site.headline[0]} <span>{site.headline[1]}</span></h1>
         <p class="lede">{site.lede}</p>
         <div class="actions">
@@ -40,6 +40,7 @@ import { site } from '../data/site';
   .frame path { fill: none; stroke: var(--lime); stroke-width: 3; vector-effect: non-scaling-stroke; }
   .text { position: relative; margin-top: calc(-1 * var(--space-5)); padding: 0 clamp(20px, 4vw, 72px) var(--space-6); }
   .who { font-weight: 500; }
+  .who span { display: inline-block; }
   h1 { font-size: clamp(2.375rem, 1.3rem + 3.6vw, 4.375rem); letter-spacing: -0.05em; line-height: 0.98; margin: var(--space-3) 0 var(--space-4); }
   h1 span { display: block; white-space: nowrap; }
   .lede { line-height: 1.5; max-width: 52ch; }
