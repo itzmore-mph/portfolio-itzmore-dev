@@ -34,9 +34,9 @@ import { site } from '../data/site';
 <style>
   .hero { padding-top: var(--space-3); }
   .panel { position: relative; overflow: hidden; padding: 0; border-radius: var(--radius-xl); }
-  .photo { position: relative; -webkit-mask: linear-gradient(#000 62%, transparent 99%); mask: linear-gradient(#000 62%, transparent 99%); }
-  .photo :global(img) { width: 100%; aspect-ratio: 1 / 0.86; object-fit: cover; object-position: 17% 0; }
-  .frame { position: absolute; left: 32%; top: 4vw; width: 36%; overflow: visible; }
+  .photo { position: relative; -webkit-mask: linear-gradient(#000 48%, transparent 91%); mask: linear-gradient(#000 48%, transparent 91%); }
+  .photo :global(img) { width: 100%; aspect-ratio: 1 / 0.86; object-fit: cover; object-position: 2% 0; }
+  .frame { position: absolute; left: 32%; top: 0; margin-top: 4.4%; width: 36%; overflow: visible; }
   .frame path { fill: none; stroke: var(--lime); stroke-width: 3; vector-effect: non-scaling-stroke; }
   .text { position: relative; margin-top: calc(-1 * var(--space-5)); padding: 0 clamp(20px, 4vw, 72px) var(--space-6); }
   .who { font-weight: 500; }
@@ -49,13 +49,19 @@ import { site } from '../data/site';
   .creds strong { font-weight: 600; }
   .creds span { color: var(--muted); }
   @media (max-width: 480px) { .actions { flex-wrap: nowrap; } .actions :global(.btn) { flex: 1; padding: 0 12px; } }
+  /* Phones: the panel runs edge to edge and continues the dark header. */
+  @media (max-width: 599px) {
+    .hero { padding-top: 0; }
+    .hero .wrap { width: 100%; }
+    .panel { border-radius: 0 0 var(--radius-xl) var(--radius-xl); }
+  }
   @media (min-width: 1000px) {
     /* The photo is scaled by the panel height, so the frame follows the head in shares of that height.
        The height stays fixed: the original photo is 1073 px high and turns soft when shown larger. */
     .panel { --h: 690px; height: var(--h); display: flex; align-items: center; }
     .photo { position: absolute; inset: 0 0 0 auto; width: 58%; -webkit-mask: linear-gradient(90deg, transparent 2%, #000 40%); mask: linear-gradient(90deg, transparent 2%, #000 40%); }
     .photo :global(img) { height: 100%; aspect-ratio: auto; object-position: 12% 0; }
-    .frame { left: calc(42% + (58% - 1.475 * var(--h)) * 0.12 + 0.385 * var(--h)); top: calc(0.044 * var(--h)); width: calc(0.4265 * var(--h)); }
+    .frame { margin: 0; left: calc(42% + (58% - 1.475 * var(--h)) * 0.12 + 0.385 * var(--h)); top: calc(0.044 * var(--h)); width: calc(0.4265 * var(--h)); }
     .text { width: 48%; margin: 0; padding: 0 0 0 clamp(32px, 4.5vw, 72px); }
     h1 { font-size: clamp(3rem, 5vw, 4.375rem); }
     .lede { font-size: 1.125rem; }
