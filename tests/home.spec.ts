@@ -6,7 +6,7 @@ test.describe('homepage', () => {
     await page.goto('/');
     const box = async (sel: string) => (await page.locator(sel).first().boundingBox())!;
     await expect(page.locator('#home h1')).toHaveText('From the camera to the decision.');
-    await expect(page.locator('#home .who')).toHaveText('Hi, I’m Moritz Haaf, a football data scientist in Vienna.');
+    await expect(page.locator('#home .who')).toHaveText('Hi, I’m Moritz Philipp Haaf, a football data scientist in Vienna.');
     for (const sel of ['#home h1', '#home [data-cv-link]', '#home a[href="#projects"]']) {
       const b = await box(sel);
       expect(b.y + b.height, sel).toBeLessThanOrEqual(844);
